@@ -1,0 +1,50 @@
+# Sem VII - Question Banks & Answers
+
+**[Live site: https://karthikeyapodicheti.github.io/exam-question-bank/](https://karthikeyapodicheti.github.io/exam-question-bank/)**
+
+Question banks, previous papers and crash notes for the B.E. Sem VII backlog exams.
+Methodist College of Engineering & Technology (MCET), Abids, Hyderabad - AI & DS - M21 scheme - Osmania University.
+
+Every question is in exam order, marked as SAQ or LAQ, with the paper code on the page.
+
+## Pages
+
+| Paper | Code | What it is |
+|---|---|---|
+| [Data Science - Question Bank](https://karthikeyapodicheti.github.io/exam-question-bank/data-science-qb.html) | 1PC509AD | Units 1-5, SAQ + LAQ |
+| [Data Science - Crash Notes](https://karthikeyapodicheti.github.io/exam-question-bank/ds-crash-all-units.html) | 1PC509AD | All units, condensed |
+| [Maths-II - Jan 2025 Paper](https://karthikeyapodicheti.github.io/exam-question-bank/m2-previous-paper-jan2025.html) | BS202HS | Actual previous paper, Part A + Part B |
+| [Maths-II - QB mapped to M21](https://karthikeyapodicheti.github.io/exam-question-bank/qb-m2-mapped.html) | BS202HS | M24 question bank remapped to your syllabus units |
+| [Maths-II - Friend's QB](https://karthikeyapodicheti.github.io/exam-question-bank/qb-m2-friend.html) | BS202HS | Peer question bank, unit by unit |
+| [Maths-II - Crash Notes](https://karthikeyapodicheti.github.io/exam-question-bank/m2-crash-all-units.html) | BS202HS | All units, condensed |
+| [Laplace Transforms - Unit V](https://karthikeyapodicheti.github.io/exam-question-bank/m2-unit5-laplace.html) | BS202HS | Notes + worked problems |
+| [Laplace - Cheat Sheet](https://karthikeyapodicheti.github.io/exam-question-bank/m2-unit5-laplace-cheatsheet.html) | BS202HS | Formula sheet and drills |
+
+Home page: <https://karthikeyapodicheti.github.io/exam-question-bank/>
+
+## Repo layout
+
+```
+sources/    the markdown question banks and notes (edit these)
+build.py    markdown -> static site, no dependencies
+docs/       generated site, served by GitHub Pages
+```
+
+`docs/source/` holds a copy of each markdown file so every page has a
+**Raw markdown** link.
+
+## Rebuild
+
+```bash
+python build.py
+```
+
+Then commit and push `docs/`. GitHub Pages serves `docs/` from `main`
+(Settings > Pages > Deploy from a branch > main / docs).
+
+## Notes
+
+- Content is for revision, not a substitute for the official M21 syllabus.
+- No answers are graded; check anything numeric against your textbook.
+
+Built with [Cloudroom](https://cloudroom.dev)

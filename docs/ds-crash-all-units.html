@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Science - Crash Notes - Sem VII Q&amp;A</title>
+<meta name="description" content="All units, condensed - 1PC509AD exam preparation question bank with answers.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body style="--accent:#4c8dff">
+<header class="top">
+  <a class="back" href="index.html">&larr; All papers</a>
+  <span class="code">1PC509AD</span>
+</header>
+<div class="wrap">
+  <aside class="toc">
+    <p class="toc-h">On this page</p>
+    <nav><a class="l2" href="#a-part-a-answers-2-marks-each">A. Part A answers (2 marks each)</a>
+<a class="l2" href="#b-part-b-model-answers">B. Part B model answers</a>
+<a class="l3" href="#q-complete-data-science-process-all-eight-stages-with-an-example-8">Q. Complete Data Science process, all eight stages, with an example (8)</a>
+<a class="l3" href="#q-gradient-descent-and-optimisation-8">Q. Gradient descent and optimisation (8)</a>
+<a class="l3" href="#q-eigen-values-and-eigen-vectors-for-a-2-1-1-2-8">Q. Eigen values and eigen vectors for A = [[2, 1], [1, 2]] (8)</a>
+<a class="l3" href="#q-vector-operations-distance-dot-product-normalisation-8">Q. Vector operations, distance, dot product, normalisation (8)</a>
+<a class="l3" href="#q-types-of-correlation-with-examples-8">Q. Types of correlation with examples (8)</a>
+<a class="l3" href="#q-probability-bayes-worked-example">Q. Probability / Bayes worked example</a>
+<a class="l2" href="#a-part-a-answers">A. Part A answers</a>
+<a class="l2" href="#b-part-b-model-answers-209">B. Part B model answers</a>
+<a class="l3" href="#q-data-preparation-in-full-8">Q. Data preparation in full (8)</a>
+<a class="l3" href="#q-eda-in-detail-summarisation-8">Q. EDA in detail + summarisation (8)</a>
+<a class="l3" href="#q-hypothesis-testing-in-full-8">Q. Hypothesis testing in full (8)</a>
+<a class="l3" href="#q-worked-numbers-on-x-2-3-5-7-12">Q. Worked numbers on x = [2, 3, 5, 7, 12]</a>
+<a class="l3" href="#q-data-cleaning-code-8">Q. Data cleaning code (8)</a>
+<a class="l2" href="#a-part-a-answers-320">A. Part A answers</a>
+<a class="l2" href="#b-part-b-model-answers-366">B. Part B model answers</a>
+<a class="l3" href="#q-r-objects-three-types-with-examples-8">Q. R objects, three types, with examples (8)</a>
+<a class="l3" href="#q-arrays-in-r-8">Q. Arrays in R (8)</a>
+<a class="l3" href="#q-matrices-in-r-8">Q. Matrices in R (8)</a>
+<a class="l3" href="#q-visualisation-suite-in-r-8-memorise-this-block">Q. Visualisation suite in R (8) — memorise this block</a>
+<a class="l3" href="#q-data-frame-manipulation-8">Q. Data frame manipulation (8)</a>
+<a class="l3" href="#q-univariate-analysis-on-mtcars-file-formats-8">Q. Univariate analysis on mtcars + file formats (8)</a>
+<a class="l3" href="#q-control-structures-and-functions-8">Q. Control structures and functions (8)</a>
+<a class="l3" href="#q-install-r-and-rstudio-describe-the-interface-8">Q. Install R and RStudio, describe the interface (8)</a>
+<a class="l2" href="#a-part-a-answers-560">A. Part A answers</a>
+<a class="l2" href="#b-part-b-model-answers-609">B. Part B model answers</a>
+<a class="l3" href="#q-simple-linear-regression-assumptions-example-8">Q. Simple linear regression, assumptions, example (8)</a>
+<a class="l3" href="#q-multiple-linear-regression-8">Q. Multiple linear regression (8)</a>
+<a class="l3" href="#q-linear-vs-logistic-regression-8">Q. Linear vs logistic regression (8)</a>
+<a class="l3" href="#q-logistic-regression-in-r-simulation-interpret-output-8">Q. Logistic regression in R, simulation, interpret output (8)</a>
+<a class="l3" href="#q-model-evaluation-r-rmse-mae-8">Q. Model evaluation: R², RMSE, MAE (8)</a>
+<a class="l3" href="#q-predicting-new-values-simulation-to-validate-8">Q. Predicting new values / simulation to validate (8)</a>
+<a class="l3" href="#q-stepwise-regression-8">Q. Stepwise regression (8)</a>
+<a class="l3" href="#q-overfitting-8">Q. Overfitting (8)</a>
+<a class="l2" href="#a-part-a-answers-751">A. Part A answers</a>
+<a class="l2" href="#b-part-b-model-answers-804">B. Part B model answers</a>
+<a class="l3" href="#q-classification-performance-measures-confusion-matrix-in-r-8">Q. Classification performance measures + confusion matrix in R (8)</a>
+<a class="l3" href="#q-knn-algorithm-and-implementation-8">Q. KNN algorithm and implementation (8)</a>
+<a class="l3" href="#q-k-means-clustering-with-r-implementation-8">Q. K-Means clustering with R implementation (8)</a>
+<a class="l3" href="#q-k-means-vs-hierarchical-clustering-8">Q. K-Means vs hierarchical clustering (8)</a>
+<a class="l3" href="#q-time-series-analysis-in-r-8">Q. Time series analysis in R (8)</a>
+<a class="l3" href="#q-social-network-analysis-in-r-8">Q. Social network analysis in R (8)</a>
+<a class="l3" href="#q-read-mysql-data-in-r-8">Q. Read MySQL data in R (8)</a>
+<a class="l3" href="#q-read-mongodb-data-in-r-8">Q. Read MongoDB data in R (8)</a>
+<a class="l3" href="#q-end-to-end-classification-workflow-8">Q. End-to-end classification workflow (8)</a></nav>
+    <a class="raw" href="source/1PC509AD-ds-crash-all-units.md">Raw markdown</a>
+  </aside>
+  <main>
+    <h1 class="page-title">Data Science - Crash Notes</h1>
+    <p class="page-sub">All units, condensed</p>
+    <article class="md">
+<p>Written to be <em>finished now</em> and <em>revised only</em> on 19 Dec. Every Part A answer is writable in 2–3 lines under exam pressure. Every Part B answer has the exact sequence to reproduce, plus R code.</p>
+<p>Paper: <strong>Sat 19 Dec 2026, 2–5 pm</strong>, SEE 60 marks. Part A 20 (2×10, two per unit), Part B 40 (5 × 8). Attempt <strong>all 10 Part A</strong>, then <strong>5 Part B</strong> — one per unit is the safe pattern.</p>
+<hr>
+<h1 id="unit-i-data-science-process-linear-algebra">UNIT I — Data Science, process, linear algebra</h1>
+<h2 id="a-part-a-answers-2-marks-each">A. Part A answers (2 marks each)</h2>
+<p><strong>1. Define Data Science.</strong> Data Science is the interdisciplinary field that uses scientific methods, algorithms, statistics and computing to extract knowledge and insights from structured and unstructured data, and to turn those insights into decisions.</p>
+<p><strong>2. Five real-world applications.</strong> Fraud detection in banking, recommendation systems (Amazon/Netflix), medical image diagnosis, demand forecasting in retail, traffic and route optimisation, sentiment analysis on social media.</p>
+<p><strong>3. Data Scientist vs Data Engineer.</strong> Data Engineer builds and maintains the pipelines, warehouses and ETL that make data available, clean and reliable. Data Scientist consumes that data to model, test hypotheses and produce insights/predictions. Engineer → plumbing, Scientist → analysis.</p>
+<p><strong>4. Bayes' Theorem.</strong> P(A|B) = P(B|A)·P(A) / P(B). P(A) = prior, P(B|A) = likelihood, P(B) = evidence (marginal), P(A|B) = posterior.</p>
+<p><strong>5. Contribution in healthcare / finance.</strong> Healthcare: predicting disease risk from records, reading scans, drug response. Finance: credit scoring, fraud detection, algorithmic trading, risk modelling.</p>
+<p><strong>6. Life cycle of the Data Science process.</strong> Problem definition → data collection → data cleaning/preparation → exploratory data analysis → modelling → model evaluation → deployment → monitoring.</p>
+<p><strong>7. Data Cleaning vs Data Preparation.</strong> Cleaning fixes defects in the data (missing values, duplicates, outliers, wrong types, inconsistent formats). Preparation shapes it for modelling (joining, aggregation, encoding, scaling, feature creation, train/test split). Cleaning is a subset of the wider preparation stage.</p>
+<p><strong>8. Importance of EDA before modelling.</strong> EDA reveals distributions, outliers, missingness and relationships, checks assumptions, suggests which features and model family to use, and prevents garbage-in-garbage-out. If you skip it you fit a model to problems you never saw.</p>
+<p><strong>9. Correlation and its three types.</strong> Correlation measures the strength and direction of a linear association between two variables, r ∈ [−1, 1]. Three types: <strong>positive</strong> (both rise together), <strong>negative</strong> (one rises, other falls), <strong>zero/no</strong> correlation (no linear relationship).</p>
+<p><strong>10. Eigen value and eigen vector formulas.</strong> For square matrix A, a scalar λ and non-zero vector v satisfying <strong>A·v = λ·v</strong>. Found from the characteristic equation <strong>det(A − λI) = 0</strong>; then solve (A − λI)v = 0 for each λ.</p>
+<h2 id="b-part-b-model-answers">B. Part B model answers</h2>
+<h3 id="q-complete-data-science-process-all-eight-stages-with-an-example-8">Q. Complete Data Science process, all eight stages, with an example (8)</h3>
+<ol>
+<li><strong>Problem definition</strong> — state the business question and success metric. <em>Example: reduce customer churn by 10%.</em>
+</li>
+<li><strong>Data collection</strong> — pull from databases, logs, APIs, surveys, sensors. <em>CRM records, app logs, support tickets.</em>
+</li>
+<li><strong>Data cleaning</strong> — remove duplicates, fix missing values, correct types, handle outliers. <em>Drop blank rows, impute missing age with median.</em>
+</li>
+<li><strong>Exploratory data analysis</strong> — summarise, visualise, find correlations, test hypotheses. <em>Plot churn rate by tenure; churn is high in first 3 months.</em>
+</li>
+<li><strong>Modelling</strong> — choose and train an algorithm (regression, classification, clustering). <em>Fit logistic regression for churn probability.</em>
+</li>
+<li><strong>Model evaluation</strong> — accuracy, precision, recall, R², RMSE; validate on held-out data. <em>Recall 0.82 on the test set.</em>
+</li>
+<li><strong>Deployment</strong> — put the model behind an API/dashboard so it is used.
+</li>
+<li><strong>Monitoring and maintenance</strong> — watch drift, retrain on new data.
+</li></ol>
+<p>Close with one line: the process is <strong>iterative</strong>, not a straight line — a bad EDA sends you back to collection, a bad evaluation sends you back to modelling.</p>
+<h3 id="q-gradient-descent-and-optimisation-8">Q. Gradient descent and optimisation (8)</h3>
+<p>Idea: we have a cost function J(θ) measuring error. We want the θ that minimises it. Gradient descent walks downhill using the slope.</p>
+<p>Update rule: <strong>θ := θ − α · ∂J/∂θ</strong>, where α is the learning rate.</p>
+<ul>
+<li>α too large → overshoot/diverge.
+</li>
+<li>α too small → very slow convergence.
+</li>
+<li>Repeat until J stops decreasing (or a fixed number of iterations).
+</li></ul>
+<p>Worked mini-example: minimise J(θ) = (θ − 3)². Then dJ/dθ = 2(θ − 3). Start θ = 0, α = 0.1: θ₁ = 0 − 0.1(−6) = 0.6; θ₂ = 0.6 − 0.1(−4.8) = 1.08; θ₃ = 1.464 … converging to 3. Variants: batch (all data per step), stochastic (one row per step), mini-batch.</p>
+<h3 id="q-eigen-values-and-eigen-vectors-for-a-2-1-1-2-8">Q. Eigen values and eigen vectors for A = [[2, 1], [1, 2]] (8)</h3>
+<p>Characteristic equation: det(A − λI) = 0 → (2 − λ)(2 − λ) − 1 = 0 → λ² − 4λ + 3 = 0 → (λ − 3)(λ − 1) = 0 → <strong>λ₁ = 3, λ₂ = 1</strong>.</p>
+<p>For λ = 3: (A − 3I)v = 0 → [−1, 1; 1, −1]·[x, y] = 0 → −x + y = 0 → y = x → <strong>v₁ = [1, 1]</strong>. For λ = 1: (A − I)v = 0 → [1, 1; 1, 1]·[x, y] = 0 → x + y = 0 → y = −x → <strong>v₂ = [1, −1]</strong>.</p>
+<p>Unit vectors: v₁ = (1/√2)[1, 1], v₂ = (1/√2)[1, −1]. Check: A·[1,1]ᵀ = [3,3]ᵀ = 3·[1,1]ᵀ ✓. Since A is symmetric, the eigen vectors are orthogonal. Note: SVD generalises this to non-square matrices — A = UΣVᵀ, singular values = √eigenvalues of AᵀA.</p>
+<h3 id="q-vector-operations-distance-dot-product-normalisation-8">Q. Vector operations, distance, dot product, normalisation (8)</h3>
+<p>For a = [a₁…aₙ], b = [b₁…bₙ]:</p>
+<ul>
+<li>Magnitude (L2 norm): ‖a‖ = √(Σaᵢ²). For a = [1,2,3]: ‖a‖ = √14 ≈ 3.742.
+</li>
+<li>Dot product: a·b = Σaᵢbᵢ. For b = [4,6,3]: a·b = 4 + 12 + 9 = 25.
+</li>
+<li>Euclidean distance: d = ‖a − b‖ = √(Σ(aᵢ − bᵢ)²) = √((1−4)² + (2−6)² + (3−3)²) = √(9 + 16 + 0) = <strong>5</strong>.
+</li>
+<li>Manhattan distance: Σ|aᵢ − bᵢ| = 3 + 4 + 0 = 7.
+</li>
+<li>Cosine similarity: (a·b)/(‖a‖‖b‖). ‖b‖ = √(16+36+9) = √61 ≈ 7.810 → 25/(3.742 × 7.810) ≈ 0.855.
+</li>
+<li>Normalisation: â = a/‖a‖ = [0.267, 0.535, 0.802]. Min-max scaling: x' = (x − min)/(max − min).
+</li></ul>
+<p>Why it matters: distances are what KNN and K-means actually compute; dot products drive regression and neural nets; normalisation stops large-scale features from dominating.</p>
+<h3 id="q-types-of-correlation-with-examples-8">Q. Types of correlation with examples (8)</h3>
+<ul>
+<li><strong>Positive</strong> — r &gt; 0: height and weight; study hours and marks.
+</li>
+<li><strong>Negative</strong> — r &lt; 0: car age and resale price; exercise and resting heart rate.
+</li>
+<li><strong>Zero / none</strong> — r ≈ 0: shoe size and IQ.
+</li>
+<li><strong>Linear vs non-linear</strong> — a perfect U-shape can give r = 0 while being fully dependent; always plot.
+</li>
+<li><strong>Pearson</strong> r measures linear association; <strong>Spearman</strong> measures monotonic association using ranks (robust to outliers and non-linearity).
+</li></ul>
+<p>Formula: r = Σ(xᵢ − x̄)(yᵢ − ȳ) / √[Σ(xᵢ − x̄)² · Σ(yᵢ − ȳ)²].</p>
+<h3 id="q-probability-bayes-worked-example">Q. Probability / Bayes worked example</h3>
+<p>Box: 3 red, 2 blue, draw two <strong>without replacement</strong>. P(both red) = (3/5)(2/4) = 6/20 = 0.3. P(second red) = 0.3 + (2/5)(3/4) = 0.3 + 0.3 = 0.6 (law of total probability). P(first red | second red) = P(both red)/P(second red) = 0.3/0.6 = 0.5 (Bayes).</p>
+<hr>
+<h1 id="unit-ii-descriptive-statistics-eda-inference">UNIT II — Descriptive statistics, EDA, inference</h1>
+<h2 id="a-part-a-answers">A. Part A answers</h2>
+<p><strong>1. Mean, Median, Mode formulas.</strong> Mean x̄ = (1/n)Σxᵢ. Median = middle value of the sorted data (average of the two middle values if n is even). Mode = the value with the highest frequency.</p>
+<p><strong>2. Range, Variance, Standard Deviation.</strong> Range = max − min. Sample variance s² = Σ(xᵢ − x̄)²/(n − 1). Standard deviation s = √s². (Population versions divide by n.)</p>
+<p><strong>3. Squared and cubed deviations.</strong> Squared deviation (xᵢ − x̄)² measures spread and is always ≥ 0; its average is variance. Cubed deviation (xᵢ − x̄)³ keeps its sign, so positive values cancel negative ones — its average m₃ drives <strong>skewness</strong>. Example with x̄ = 5: x = 8 gives +27, x = 2 gives −27.</p>
+<p><strong>4. Covariance from sample data.</strong> cov(x, y) = Σ(xᵢ − x̄)(yᵢ − ȳ)/(n − 1). Positive → move together, negative → opposite, ~0 → no linear relation. It is scale-dependent, hence correlation.</p>
+<p><strong>5. Steps to compute a correlation line.</strong> Plot scatter → compute r → slope b = r·(s_y/s_x) → intercept a = ȳ − b·x̄ → line ŷ = a + b·x → check residuals.</p>
+<p><strong>6. Skewness vs Kurtosis.</strong> Skewness measures <strong>asymmetry</strong> (tail on one side): right-skewed means mean &gt; median. Kurtosis measures <strong>tail heaviness / peakedness</strong>: leptokurtic (high peak, fat tails), platykurtic (flat), mesokurtic (normal, excess kurtosis = 0).</p>
+<p><strong>7. Mean–median relation in skewed data.</strong> Symmetric: mean ≈ median. Right/positively skewed: mean &gt; median &gt; mode (pulled by the long right tail). Left/negatively skewed: mean &lt; median &lt; mode. Rule of thumb: mode ≈ 3·median − 2·mean.</p>
+<p><strong>8. SD vs Variance usefulness.</strong> Variance is in squared units, mathematically convenient (adds, splits into components) but hard to interpret. SD is in the original units, so it is what you report ("marks vary by ±8"). Use variance for algebra, SD for communication.</p>
+<p><strong>9. Normal distribution in real-world modelling.</strong> Bell-shaped, symmetric, mean = median = mode, 68–95–99.7% within 1–2–3 SD. Used for measurement error, heights, IQ scores, quality control limits, and as the assumption behind t-tests and confidence intervals.</p>
+<p><strong>10. A dataset that is Gaussian, and why.</strong> Heights of 1000 adult men: mean 170 cm, SD 6 cm. Most cluster near the mean, symmetric, tails thin out — matches the 68–95–99.7 rule (≈68% between 164 and 176). Sums/averages of many independent small effects tend to be normal (central limit theorem).</p>
+<h2 id="b-part-b-model-answers-209">B. Part B model answers</h2>
+<h3 id="q-data-preparation-in-full-8">Q. Data preparation in full (8)</h3>
+<ol>
+<li><strong>Data collection / loading</strong> — <code>read.csv</code>, DB query.
+</li>
+<li><strong>Profiling</strong> — <code>str()</code>, <code>summary()</code>, <code>dim()</code>, <code>head()</code>.
+</li>
+<li><strong>Missing values</strong> — detect <code>is.na()</code>, <code>colSums(is.na(df))</code>; options: drop rows (<code>na.omit</code>), drop columns, impute mean/median/mode, or model-based imputation.
+</li>
+<li><strong>Outliers</strong> — IQR rule: below Q1 − 1.5·IQR or above Q3 + 1.5·IQR; boxplot; z-score |z| &gt; 3. Handle by removing, capping (winsorising) or transforming.
+</li>
+<li><strong>Duplicates</strong> — <code>duplicated()</code>, <code>df[!duplicated(df), ]</code>.
+</li>
+<li><strong>Transformation</strong> — log/sqrt for skewed data, scaling (<code>scale</code>), normalisation, type conversion (<code>as.factor</code>, <code>as.numeric</code>).
+</li>
+<li><strong>Feature engineering</strong> — new ratios, date parts, binning, one-hot encoding, interaction terms.
+</li>
+<li><strong>Split and document</strong> — train/test split, record every step so it is reproducible.
+</li></ol>
+<p>Part (b): data 12, 15, 18, 20, 22, 25, 30 → n = 7, sum = 142, <strong>mean = 20.29</strong>. Sorted already; median = 4th value = <strong>20</strong>. All values appear once → <strong>no mode</strong> (or say "all values are modes"). Note mean &gt; median → mild right skew.</p>
+<h3 id="q-eda-in-detail-summarisation-8">Q. EDA in detail + summarisation (8)</h3>
+<p>EDA = systematically exploring data before modelling, using summary statistics and plots, to understand structure, spot problems and form hypotheses.</p>
+<p>Central tendency — mean (symmetric numeric data), median (skewed data or with outliers; income, house prices), mode (categorical data; most-sold size).</p>
+<p>Dispersion — range (quick, crude), IQR (robust spread; report with median), variance/SD (standard spread for symmetric data), coefficient of variation (SD/mean, compares spread across different units).</p>
+<p>Shape — skewness, kurtosis, histogram.</p>
+<p>Relationships — scatter plots, correlation matrix, <code>pairs()</code>, cross-tabs for categorical variables.</p>
+<p>Code: <code>summary(df)</code>, <code>str(df)</code>, <code>hist(df$x)</code>, <code>boxplot(df$x)</code>, <code>pairs(df)</code>, <code>cor(df)</code>, <code>table(df$cat)</code>.</p>
+<h3 id="q-hypothesis-testing-in-full-8">Q. Hypothesis testing in full (8)</h3>
+<p><strong>(a)</strong> H₀ = null hypothesis (no effect / no difference, the default). H₁ = alternative (what you want to show). Type I error α: rejecting H₀ when it is true (false alarm, "producer's risk"). Type II error β: failing to reject a false H₀ (missed detection); power = 1 − β.</p>
+<p><strong>(b) Confidence intervals.</strong> A 95% CI for the mean is x̄ ± t·(s/√n). If the CI for a difference excludes 0, reject H₀. CI is better than a bare p-value because it also shows the size of the effect.</p>
+<p><strong>(c) p-values.</strong> p = probability of data at least as extreme as observed, if H₀ were true. Reject H₀ if p &lt; α (usually 0.05).</p>
+<p><strong>A/B test example.</strong> Old page converts 100/1000 = 10%; new page 130/1000 = 13%. Pooled p̂ = 0.115, SE = √(0.115 × 0.885 × 2/1000) = 0.01427, z = 0.03/0.01427 = <strong>2.10</strong>, so <strong>p ≈ 0.036 &lt; 0.05</strong> → reject H₀, the new page is better. The 95% CI for the lift is 0.03 ± 1.96 × 0.01425 = <strong>0.2% to 5.8%</strong>. Decision: ship it, but confirm the sample was random and the run long enough.</p>
+<h3 id="q-worked-numbers-on-x-2-3-5-7-12">Q. Worked numbers on x = [2, 3, 5, 7, 12]</h3>
+<p>n = 5, Σx = 29, <strong>mean = 5.8</strong>. Sorted; median = <strong>5</strong>. No repeated value → no mode.</p>
+<p>Deviations: −3.8, −2.8, −0.8, 1.2, 6.2. Σ(x − x̄)² = 14.44 + 7.84 + 0.64 + 1.44 + 38.44 = <strong>62.8</strong>. Sample variance s² = 62.8/4 = <strong>15.7</strong>; s = <strong>3.962</strong>. Population variance 62.8/5 = 12.56.</p>
+<p><strong>Skewness.</strong> m₂ = 62.8/5 = 12.56. m₃ = Σ(x − x̄)³ /5 = (−54.872 − 21.952 − 0.512 + 1.728 + 238.328)/5 = 162.72/5 = 32.544. Skewness = m₃/m₂^{3/2} = 32.544/44.513 = <strong>+0.731 → positively (right) skewed</strong>, consistent with mean 5.8 &gt; median 5.</p>
+<p><strong>Kurtosis.</strong> m₄ = (−3.8)⁴ + (−2.8)⁴ + (−0.8)⁴ + (1.2)⁴ + (6.2)⁴ = 208.51 + 61.47 + 0.41 + 2.07 + 1477.63 = 1750.10; m₄/5 = 350.02. Kurtosis = m₄/m₂² = 350.02/157.75 = <strong>2.22</strong>; excess = 2.22 − 3 = <strong>−0.78 → platykurtic</strong> (flatter than normal, lighter tails).</p>
+<p><strong>Covariance and correlation.</strong> Take y = [4, 5, 9, 10, 20], ȳ = 9.6. Σ(x − x̄)(y − ȳ) = 21.28 + 12.88 + 0.48 + 0.48 + 64.48 = 99.6 → cov = 99.6/4 = <strong>24.9</strong>. Σ(y − ȳ)² = 161.2 → s_y² = 40.3, s_y = 6.348. r = 24.9/(3.962 × 6.348) = <strong>0.99</strong> → very strong positive linear relation.</p>
+<p>R one-liners: <code>mean(x)</code>, <code>median(x)</code>, <code>var(x)</code>, <code>sd(x)</code>, <code>cov(x, y)</code>, <code>cor(x, y)</code>, <code>IQR(x)</code>, <code>summary(x)</code>. Skew/kurtosis need <code>library(e1071)</code>: <code>skewness(x)</code>, <code>kurtosis(x)</code>.</p>
+<h3 id="q-data-cleaning-code-8">Q. Data cleaning code (8)</h3>
+<pre><code class="language-r">df &lt;- read.csv("data.csv", stringsAsFactors = FALSE)
+str(df); summary(df)                  # profile
+colSums(is.na(df))                    # count missing per column
+df &lt;- na.omit(df)                     # remove rows with NA
+df$age[is.na(df$age)] &lt;- median(df$age, na.rm = TRUE)   # replace
+df &lt;- df[!duplicated(df), ]           # remove duplicates
+names(df)[names(df) == "old"] &lt;- "new"                  # rename
+df$salary[df$salary &lt; 0] &lt;- NA        # impossible values
+q &lt;- quantile(df$salary, c(.25, .75), na.rm = TRUE)
+iqr &lt;- q[2] - q[1]
+df &lt;- subset(df, salary &gt; q[1] - 1.5*iqr &amp; salary &lt; q[2] + 1.5*iqr)  # outliers
+df$salary &lt;- as.numeric(df$salary)    # type fix</code></pre>
+<hr>
+<h1 id="unit-iii-r-programming">UNIT III — R programming</h1>
+<h2 id="a-part-a-answers-320">A. Part A answers</h2>
+<p><strong>1. Variable types, operators, data types, R objects.</strong> Data types: numeric, integer, character, logical, complex, raw. Operators: arithmetic <code>+ - * / ^ %% %/%</code>, relational <code>== != &lt; &gt; &lt;= &gt;=</code>, logical <code>&amp; | !</code>, assignment <code>&lt;-</code>, special <code>%in%</code>, <code>%*%</code> (matrix multiply). R objects: vector, list, matrix, array, factor, data frame.</p>
+<p><strong>2. Vector operations on (10, 20, 30, 40).</strong> <code>v &lt;- c(10,20,30,40)</code>; <code>v + 5</code> → 15 25 35 45; <code>v * 2</code>; <code>v[2]</code> → 20; <code>v[c(1,3)]</code>; <code>sum(v)</code> = 100; <code>length(v)</code> = 4; <code>v &gt; 20</code> → FALSE FALSE TRUE TRUE.</p>
+<p><strong>3. Steps to install R.</strong> Download from CRAN → choose the build for your OS → run the installer → accept defaults → finish → open RGui/RStudio → verify with <code>R.version.string</code>. Install a package with <code>install.packages(&quot;ggplot2&quot;)</code>, load with <code>library(ggplot2)</code>.</p>
+<p><strong>4. Matrix creation and operations.</strong> <code>m &lt;- matrix(1:6, nrow = 2, byrow = TRUE)</code>; <code>t(m)</code> transpose; <code>m %*% t(m)</code> multiplication (<code>*</code> is element-wise); <code>solve(m2)</code> inverse.</p>
+<p><strong>5. How to create a vector in R.</strong> <code>c()</code>: <code>x &lt;- c(1, 2, 3)</code>; sequences <code>1:10</code>, <code>seq(0, 1, by = 0.1)</code>; repetition <code>rep(5, 3)</code>; named <code>c(a = 1, b = 2)</code>.</p>
+<p><strong>6. Basic statistical measures.</strong> <code>mean(x)</code>, <code>median(x)</code>, mode via <code>names(sort(table(x), decreasing = TRUE))[1]</code>, <code>sd(x)</code>, <code>IQR(x)</code>, <code>summary(x)</code>.</p>
+<p><strong>7. Mathematical functions.</strong> <code>sqrt(16)</code>=4, <code>abs(-7)</code>=7, <code>log(exp(1))</code>=1, <code>log10(100)</code>=2, <code>exp(1)</code>≈2.718, <code>sin(pi/2)</code>=1, <code>cos(0)</code>=1, <code>tan(pi/4)</code>=1. Also <code>round</code>, <code>ceiling</code>, <code>floor</code>.</p>
+<p><strong>8. Descriptive statistics on a dataset.</strong> <code>summary(mtcars)</code>, <code>mean(mtcars$mpg)</code>, <code>sd(mtcars$mpg)</code>, <code>table(mtcars$cyl)</code>. Interpretation: mpg averages ≈20.1 with SD ≈6.0, so most cars fall 14–26 mpg; cyl is most commonly 8.</p>
+<p><strong>9. Check class of a variable.</strong> <code>class(x)</code> returns "numeric"/"character"/"data.frame"; <code>typeof(x)</code> gives the internal storage type; <code>is.numeric(x)</code> etc. return logicals.</p>
+<p><strong>10. Display structure of an object.</strong> <code>str(x)</code> — shows type, dimensions and the first few values of each element.</p>
+<h2 id="b-part-b-model-answers-366">B. Part B model answers</h2>
+<h3 id="q-r-objects-three-types-with-examples-8">Q. R objects, three types, with examples (8)</h3>
+<p>An R object is any entity R stores in memory and names with <code>&lt;-</code>. Everything in R is an object, and R is <strong>case-sensitive</strong>.</p>
+<ul>
+<li><strong>Vector</strong> — 1-D collection of the same type. <code>v &lt;- c(10, 20, 30)</code>; <code>class(v)</code> → "numeric".
+</li>
+<li><strong>List</strong> — ordered collection that can mix types. <code>l &lt;- list(name = &quot;Ram&quot;, marks = c(80, 90), pass = TRUE)</code>; access <code>l$name</code> or <code>l[[&quot;marks&quot;]]</code>; <code>l[2]</code> returns a <em>list</em>, <code>l[[2]]</code> returns the <em>content</em>.
+</li>
+<li><strong>Matrix</strong> — 2-D, single type. <code>m &lt;- matrix(1:6, nrow = 2, byrow = TRUE)</code>.
+</li>
+<li><strong>Array</strong> — n-D. <code>a &lt;- array(1:12, dim = c(3, 2, 2))</code>.
+</li>
+<li><strong>Factor</strong> — categorical variable stored as integer codes with labels. <code>f &lt;- factor(c(&quot;low&quot;,&quot;high&quot;,&quot;low&quot;))</code>.
+</li>
+<li><strong>Data frame</strong> — table of columns that may have different types; the workhorse of data analysis. <code>df &lt;- data.frame(id = 1:3, name = c(&quot;A&quot;,&quot;B&quot;,&quot;C&quot;))</code>.
+</li></ul>
+<p><strong>List operations (needed for LAQ 2):</strong></p>
+<pre><code class="language-r">l &lt;- list(a = 1:3, b = "text", c = TRUE)
+l$a                  # index by name
+l[[2]]               # content of second element
+l[1]                 # sub-list
+length(l); str(l)
+l$d &lt;- 4:6           # add / update
+l$b &lt;- NULL          # remove
+l2 &lt;- c(l, list(e = 5))       # concatenate
+rep(list(1), 3)               # repeat
+mod &lt;- modifyList(l, list(a = 9:11))   # merge / update</code></pre>
+<h3 id="q-arrays-in-r-8">Q. Arrays in R (8)</h3>
+<p><strong>(a)</strong> An array is a multi-dimensional, <strong>homogeneous</strong> data structure created with <code>array(data, dim = c(...))</code>. Purpose: to hold data indexed by 2, 3 or more dimensions (e.g. subjects × variables × time).</p>
+<p><strong>(b)</strong></p>
+<pre><code class="language-r">a &lt;- array(1:18, dim = c(3, 3, 2))
+dim(a)              # 3 3 2
+a[1, , 1]           # first row of first slice
+a[, , 2]            # second slice
+apply(a, c(1, 2), sum)     # sums across slices
+a * 2; a + 10</code></pre>
+<p><strong>(c) Indexing.</strong> <code>a[i, j, k]</code> — one index per dimension; a blank index means "all". <code>a[, , 1]</code> = whole first slice; <code>a[1, ]</code> = first row of a matrix; <code>dimnames(a) &lt;- list(c(&quot;r1&quot;,&quot;r2&quot;,&quot;r3&quot;), c(&quot;c1&quot;,&quot;c2&quot;,&quot;c3&quot;), c(&quot;S1&quot;,&quot;S2&quot;))</code> lets you index by name. Logical indexing <code>a[a &gt; 10]</code> and <code>drop = FALSE</code> to keep the structure are also valid.</p>
+<h3 id="q-matrices-in-r-8">Q. Matrices in R (8)</h3>
+<p><strong>(a)</strong> A matrix is a 2-D, homogeneous array created with <code>matrix(data, nrow, ncol, byrow)</code>. It has <code>nrow</code>, <code>ncol</code>, <code>dim</code>, <code>dimnames</code>; the type is checked with <code>is.matrix()</code>. R stores it <strong>column-wise</strong> by default, which is why <code>byrow = TRUE</code> matters.</p>
+<p><strong>(b)</strong></p>
+<pre><code class="language-r">A &lt;- matrix(c(1,2,3,4), nrow = 2, byrow = TRUE)
+B &lt;- matrix(c(5,6,7,8), nrow = 2, byrow = TRUE)
+A + B                 # addition
+A * B                 # element-wise
+A %*% B               # matrix multiplication
+t(A)                  # transpose
+solve(A)              # inverse
+det(A)                # determinant
+diag(A)               # diagonal</code></pre>
+<p><strong>(c) Real-life uses.</strong> Covariance/correlation matrices in statistics; rotation and transformation of coordinates in graphics and robotics; design matrices in regression (<code>XᵀX</code>); transition matrices in Markov chains / page ranking; distance matrices in clustering.</p>
+<h3 id="q-visualisation-suite-in-r-8-memorise-this-block">Q. Visualisation suite in R (8) — memorise this block</h3>
+<pre><code class="language-r"># Histogram
+hist(mtcars$mpg, breaks = 10, col = "skyblue", main = "MPG distribution",
+     xlab = "mpg")
+
+# Box plot
+boxplot(mpg ~ cyl, data = mtcars, col = "orange", main = "MPG by cylinder")
+
+# Bar plot
+counts &lt;- table(mtcars$cyl)
+barplot(counts, col = "green", main = "Cylinder counts", xlab = "cyl")
+
+# Pie chart
+pie(counts, labels = names(counts), main = "Cylinder share")
+
+# Stem and leaf
+stem(mtcars$mpg)
+
+# Strip chart
+stripchart(mtcars$mpg ~ mtcars$cyl, vertical = TRUE, method = "jitter",
+           pch = 19)
+
+# Frequency polygon
+h &lt;- hist(mtcars$mpg, plot = FALSE)
+plot(h$mids, h$counts, type = "l", lwd = 2, xlab = "mpg", ylab = "Frequency")
+
+# Scatter + regression line (bonus)
+plot(mtcars$wt, mtcars$mpg, pch = 19)
+abline(lm(mpg ~ wt, data = mtcars), col = "red")</code></pre>
+<h3 id="q-data-frame-manipulation-8">Q. Data frame manipulation (8)</h3>
+<pre><code class="language-r">df &lt;- data.frame(id = 1:4, name = c("A","B","C","D"),
+                 marks = c(45, 67, 89, 52), city = c("Hyd","Del","Hyd","Pune"))
+df$marks                # column
+df[, "marks"]           # column by name
+df[2, ]                 # row
+df[df$marks &gt; 60, ]     # filter
+df[order(df$marks), ]   # sort ascending
+df[order(-df$marks), ]  # descending
+df$grade &lt;- ifelse(df$marks &gt;= 60, "Pass", "Fail")   # add
+df$city &lt;- NULL         # remove column
+df2 &lt;- rbind(df, data.frame(id = 5, name = "E", marks = 75, city = "Hyd"))
+df$marks[df$id == 1] &lt;- 50                          # update
+subset(df, city == "Hyd" &amp; marks &gt; 60)</code></pre>
+<h3 id="q-univariate-analysis-on-mtcars-file-formats-8">Q. Univariate analysis on mtcars + file formats (8)</h3>
+<p>Univariate = one variable at a time:</p>
+<pre><code class="language-r">data(mtcars)
+str(mtcars); summary(mtcars$mpg)
+mean(mtcars$mpg); median(mtcars$mpg); sd(mtcars$mpg); range(mtcars$mpg)
+hist(mtcars$mpg); boxplot(mtcars$mpg); stem(mtcars$mpg)
+table(mtcars$cyl); prop.table(table(mtcars$cyl))</code></pre>
+<p>Expect: mean ≈ 20.1, median ≈ 19.2, SD ≈ 6.0, range 10.4–33.9; slightly right-skewed; 8-cylinder cars dominate (14 of 32).</p>
+<p>File formats: <strong>CSV</strong> (<code>read.csv</code>/<code>write.csv</code>) — plain text, portable, good for sharing, no types. <strong>Excel</strong> (<code>readxl::read_excel</code>) — business-friendly, messy. <strong>TSV</strong> — tab separated, same idea as CSV. <strong>RDS</strong> (<code>saveRDS</code>/<code>readRDS</code>) — native single object, compressed, keeps types; best for R-only pipelines. <strong>RData</strong> (<code>save</code>/<code>load</code>) — multiple objects. <strong>JSON</strong> (<code>jsonlite::fromJSON</code>) — nested, web APIs. <strong>Databases</strong> (DBI/RMySQL) — large, live data.</p>
+<h3 id="q-control-structures-and-functions-8">Q. Control structures and functions (8)</h3>
+<pre><code class="language-r"># if-else
+if (x &gt; 0) { print("positive") } else if (x == 0) { print("zero") } else { print("negative") }
+
+# for
+for (i in 1:5) print(i^2)
+
+# while
+i &lt;- 1; while (i &lt;= 5) { print(i); i &lt;- i + 1 }
+
+# repeat + break
+i &lt;- 1; repeat { if (i &gt; 5) break; print(i); i &lt;- i + 1 }
+
+# function
+sq &lt;- function(x) { x^2 }
+sq(4)          # 16
+
+# apply family
+apply(mtcars[, 1:4], 2, mean)     # column means
+sapply(1:5, function(x) x^2)      # returns vector
+lapply(mtcars[, 1:4], mean)       # returns list</code></pre>
+<h3 id="q-install-r-and-rstudio-describe-the-interface-8">Q. Install R and RStudio, describe the interface (8)</h3>
+<ol>
+<li>Go to <strong>cran.r-project.org</strong> → Download R for your OS → run installer → default options → finish.
+</li>
+<li>Go to <strong>posit.co/download/rstudio-desktop</strong> → download the free Desktop version → install → launch; RStudio finds R automatically.
+</li>
+<li>Verify: <code>R.version.string</code> in the console; <code>install.packages(&quot;tidyverse&quot;)</code>.
+</li></ol>
+<p>RStudio panes: <strong>Source/editor</strong> (write and save scripts), <strong>Console</strong> (run commands immediately), <strong>Environment/History</strong> (objects in memory, command history), <strong>Files/Plots/Packages/Help</strong> (browse files, view graphs, install packages, read documentation). Console prompt <code>&gt;</code> means ready; <code>+</code> means incomplete command — press Esc to cancel.</p>
+<hr>
+<h1 id="unit-iv-predictive-modelling-regression">UNIT IV — Predictive modelling (regression)</h1>
+<h2 id="a-part-a-answers-560">A. Part A answers</h2>
+<p><strong>1. Define linear regression.</strong> A supervised technique that models a continuous target as a linear combination of input variables, to predict values and quantify each feature's effect.</p>
+<p><strong>2. Simple vs multiple.</strong> Simple: one predictor, y = β₀ + β₁x + ε. Multiple: two or more predictors, y = β₀ + β₁x₁ + … + βₖxₖ + ε. Multiple also lets you hold other variables constant while reading one coefficient.</p>
+<p><strong>3. Simple linear regression formula.</strong> ŷ = β₀ + β₁x, with β₁ = Σ(x − x̄)(y − ȳ)/Σ(x − x̄)² and β₀ = ȳ − β₁x̄.</p>
+<p><strong>4. Slope and intercept meaning.</strong> Slope β₁: change in y for a one-unit increase in x. Intercept β₀: predicted y when x = 0 — often not meaningful if x = 0 is outside the data range.</p>
+<p><strong>5. Interpreting multiple regression coefficients.</strong> Each βᵢ is the expected change in y for a one-unit change in xᵢ <strong>holding all other predictors fixed</strong>. Sign gives direction, magnitude gives effect size (depends on units), p-value says whether it is distinguishable from zero.</p>
+<p><strong>6. Logistic regression purpose + example.</strong> Used for <strong>binary</strong> outcomes: it models the probability of belonging to a class. Example: predicting whether a loan applicant defaults (yes/no) from income, credit score and existing debt.</p>
+<p><strong>7. Logistic regression equation.</strong> p = 1/(1 + e^−(β₀ + β₁x₁ + … + βₖxₖ)); equivalently log(p/(1 − p)) = β₀ + Σβᵢxᵢ. p = probability of the event, p/(1 − p) = odds, left side = log-odds (logit). Coefficients are changes in log-odds; e^β is the odds ratio.</p>
+<p><strong>8. Two regression evaluation metrics.</strong> R² = 1 − SS_res/SS_tot (share of variance explained); RMSE = √(mean squared error), in target units, punishes big errors. Also MAE and adjusted R².</p>
+<p><strong>9. R² vs adjusted R².</strong> R² always rises when you add a predictor, even a useless one. Adjusted R² penalises for the number of predictors: 1 − (1 − R²)(n − 1)/(n − k − 1). Use adjusted R² to compare models with different numbers of predictors.</p>
+<p><strong>10. (extra) What is overfitting?</strong> The model memorises training noise: excellent training error, poor test error. Fixed with more data, cross-validation, regularisation (ridge/lasso), simpler models.</p>
+<h2 id="b-part-b-model-answers-609">B. Part B model answers</h2>
+<h3 id="q-simple-linear-regression-assumptions-example-8">Q. Simple linear regression, assumptions, example (8)</h3>
+<p>Model ŷ = β₀ + β₁x + ε. Fit by <strong>ordinary least squares</strong> — choose β to minimise Σ(yᵢ − ŷᵢ)².</p>
+<p>Assumptions (<strong>LINE</strong>):</p>
+<ul>
+<li><strong>L</strong>inearity — the relationship is linear in the parameters.
+</li>
+<li><strong>I</strong>ndependence of errors — no autocorrelation.
+</li>
+<li><strong>N</strong>ormality of errors — residuals ≈ normal (needed for tests/CIs).
+</li>
+<li><strong>E</strong>qual variance (homoscedasticity) of errors.
+</li></ul>
+<p>Plus: no serious measurement error, and no extreme leverage points.</p>
+<pre><code class="language-r">model &lt;- lm(mpg ~ wt, data = mtcars)
+summary(model)
+# Coefficients:
+# (Intercept)  37.285       wt  -5.344
+# Interpretation: each extra 1000 lb cuts mileage by about 5.34 mpg.
+# R-squared ≈ 0.753</code></pre>
+<p>Show <code>plot(model)</code> diagnostics in words: residuals-vs-fitted (look for a pattern), normal Q-Q (points near the line), scale-location (equal spread), residuals-vs-leverage (influential points).</p>
+<h3 id="q-multiple-linear-regression-8">Q. Multiple linear regression (8)</h3>
+<p>ŷ = β₀ + β₁x₁ + β₂x₂ + … . Used when an outcome depends on several factors — for example predicting house price from area, bedrooms, location and age; or salary from experience, education and department.</p>
+<pre><code class="language-r">fit &lt;- lm(mpg ~ wt + hp + cyl, data = mtcars)
+summary(fit)              # coefficients, p-values, R², adj R², F-statistic
+confint(fit)              # 95% CIs</code></pre>
+<p>Read the output in four steps: (1) overall F-test p-value — is the model useful at all; (2) adjusted R² — how much variance it explains; (3) each coefficient's estimate and p-value; (4) residual diagnostics. Multicollinearity check: <code>car::vif(fit)</code> — VIF &gt; 10 is a problem.</p>
+<h3 id="q-linear-vs-logistic-regression-8">Q. Linear vs logistic regression (8)</h3>
+<div class="tw"><table><thead><tr><th></th><th>Linear</th><th>Logistic</th></tr></thead><tbody><tr><td>Target</td><td>continuous</td><td>binary (0/1)</td></tr><tr><td>Output</td><td>any real value</td><td>probability 0–1</td></tr><tr><td>Link</td><td>identity</td><td>logit</td></tr><tr><td>Fitted by</td><td>OLS (minimise SSE)</td><td>maximum likelihood</td></tr><tr><td>Evaluation</td><td>R², RMSE, MAE</td><td>accuracy, precision, recall, AUC</td></tr><tr><td>Example</td><td>predict mpg from weight</td><td>predict default from income</td></tr></tbody></table></div>
+<p>Why not linear for a binary target: predictions escape [0,1], and the constant-variance assumption fails. Logistic maps the linear combination through the sigmoid, giving valid probabilities.</p>
+<h3 id="q-logistic-regression-in-r-simulation-interpret-output-8">Q. Logistic regression in R, simulation, interpret output (8)</h3>
+<pre><code class="language-r">set.seed(123)
+n &lt;- 200
+x &lt;- rnorm(n)
+lin &lt;- -1 + 2*x
+p &lt;- 1/(1 + exp(-lin))
+y &lt;- rbinom(n, 1, p)
+d &lt;- data.frame(x = x, y = y)
+
+m &lt;- glm(y ~ x, data = d, family = binomial)
+summary(m)
+exp(coef(m))                          # odds ratios
+prob &lt;- predict(m, type = "response") # probabilities
+pred &lt;- ifelse(prob &gt; 0.5, 1, 0)
+table(Predicted = pred, Actual = d$y)
+mean(pred == d$y)                     # accuracy</code></pre>
+<p>Interpretation: intercept −1 → baseline log-odds; slope ≈ 2 → each unit of x raises log-odds by 2, i.e. multiplies odds by e² ≈ 7.4. Null deviance vs residual deviance shows how much the predictor improved the fit; AIC compares models.</p>
+<h3 id="q-model-evaluation-r-rmse-mae-8">Q. Model evaluation: R², RMSE, MAE (8)</h3>
+<pre><code class="language-r">pred &lt;- predict(model, mtcars)
+actual &lt;- mtcars$mpg
+r2   &lt;- 1 - sum((actual - pred)^2)/sum((actual - mean(actual))^2)
+rmse &lt;- sqrt(mean((actual - pred)^2))
+mae  &lt;- mean(abs(actual - pred))</code></pre>
+<ul>
+<li>R²: fraction of variance explained, 0–1, higher better; can go negative on test data if the model is worse than predicting the mean.
+</li>
+<li>RMSE: same units as y, squares the error → sensitive to large misses.
+</li>
+<li>MAE: average absolute error, robust, easy to explain to a business user.
+</li></ul>
+<p>Always report these on a <strong>held-out</strong> set, never on training data.</p>
+<h3 id="q-predicting-new-values-simulation-to-validate-8">Q. Predicting new values / simulation to validate (8)</h3>
+<pre><code class="language-r">train &lt;- mtcars[1:24, ]; test &lt;- mtcars[25:32, ]
+m &lt;- lm(mpg ~ wt + hp, data = train)
+newd &lt;- data.frame(wt = c(2.5, 3.5), hp = c(110, 180))
+predict(m, newdata = newd)                     # point predictions
+predict(m, newdata = newd, interval = "confidence")   # CI of the mean
+predict(m, newdata = newd, interval = "prediction")   # CI of a single car
+rmse &lt;- sqrt(mean((test$mpg - predict(m, test))^2))</code></pre>
+<p>Simulation validation: generate data from a known model (<code>y &lt;- 3 + 2*x + rnorm(n, 0, 1)</code>), fit, and check that the recovered coefficients are close to 3 and 2. Repeat many times to see the sampling distribution — this verifies the method itself, not just one dataset.</p>
+<h3 id="q-stepwise-regression-8">Q. Stepwise regression (8)</h3>
+<p>Automatic selection of predictors by adding or removing variables according to a criterion (AIC):</p>
+<pre><code class="language-r">full &lt;- lm(mpg ~ ., data = mtcars)
+step(full, direction = "both")      # AIC-based stepwise
+step(full, direction = "backward")
+step(lm(mpg ~ 1, data = mtcars), scope = ~ ., direction = "forward")</code></pre>
+<p>Forward: start empty, add the best variable each step. Backward: start with all, drop the least useful. Both: alternate. Importance: it produces a simpler, interpretable, less overfit model — but it can overfit the sample, ignores domain knowledge, and gives unstable selections with correlated predictors.</p>
+<h3 id="q-overfitting-8">Q. Overfitting (8)</h3>
+<p>Symptoms: training R² near 1, test error much worse; coefficients unstable. Causes: too many parameters vs observations, noise treated as signal, leaking test data into training. Fixes: more data; k-fold cross-validation; simpler models; regularisation (ridge = L2 shrinks coefficients, lasso = L1 also selects); <code>trainControl</code>/<code>cv.glmnet</code>; hold-out validation. Diagnostic: compare training vs test RMSE; learning curves.</p>
+<hr>
+<h1 id="unit-v-classification-clustering-time-series-databases">UNIT V — Classification, clustering, time series, databases</h1>
+<h2 id="a-part-a-answers-751">A. Part A answers</h2>
+<p><strong>1. Define classification.</strong> A supervised learning task that assigns inputs to one of a set of <strong>discrete, known</strong> classes, learned from labelled examples (spam/not-spam, disease/no disease).</p>
+<p><strong>2. Performance measures for classification.</strong> Accuracy, precision, recall (sensitivity), specificity, F1-score, confusion matrix, ROC curve and AUC. For imbalanced data, prefer precision/recall/F1 over accuracy.</p>
+<p><strong>3. Define KNN.</strong> A lazy, instance-based classifier: to classify a new point, find its k nearest training points (usually Euclidean distance) and take the majority class (mean for regression). No training phase; k odd avoids ties; features must be scaled.</p>
+<p><strong>4. Time series analysis.</strong> Analysis of data recorded in time order, to describe trend, seasonality and cyclical/irregular components, and to forecast future values. Methods: moving average, decomposition, exponential smoothing (Holt-Winters), ARIMA.</p>
+<p><strong>5. Social Network Analysis.</strong> Study of social structures as graphs — nodes (people) and edges (relationships). Measures: degree (connections), betweenness (bridge position), closeness (reach), clustering coefficient (how cliquish), community detection. Used for influencer finding, fraud rings, recommendation.</p>
+<p><strong>6. What is logistic regression?</strong> (repeat of Unit IV — same answer.) A binary classification model that estimates class probability via the sigmoid of a linear combination: p = 1/(1 + e^−z), z = β₀ + Σβᵢxᵢ.</p>
+<p><strong>7. Define clustering.</strong> An <strong>unsupervised</strong> task that groups objects so that items in a group (cluster) are more similar to each other than to items in other groups, without labels.</p>
+<p><strong>8. K-Means briefly.</strong> Choose k; place k centroids (often random points); assign each point to the nearest centroid; recompute each centroid as the mean of its points; repeat until assignments stop changing. Minimises within-cluster sum of squares.</p>
+<p><strong>9. Types of correlation used in classification evaluation.</strong> Correlation between predicted and actual labels (Matthews correlation coefficient, a balanced measure for binary tasks), point-biserial correlation between a binary and a continuous variable, and feature–target correlation used for feature selection.</p>
+<p><strong>10. Purpose of reading data from MySQL in R.</strong> To analyse live, large, centrally maintained operational data without exporting CSV files — data stays consistent, is filtered with SQL before loading, and can be written back. Uses the <code>RMySQL</code>/<code>RMariaDB</code> package.</p>
+<h2 id="b-part-b-model-answers-804">B. Part B model answers</h2>
+<h3 id="q-classification-performance-measures-confusion-matrix-in-r-8">Q. Classification performance measures + confusion matrix in R (8)</h3>
+<p>Confusion matrix for binary:</p>
+<ul>
+<li>TP: predicted 1, actual 1
+</li>
+<li>FP: predicted 1, actual 0 (Type I)
+</li>
+<li>FN: predicted 0, actual 1 (Type II)
+</li>
+<li>TN: predicted 0, actual 0
+</li></ul>
+<p>Formulas:</p>
+<ul>
+<li>Accuracy = (TP + TN)/(TP + TN + FP + FN)
+</li>
+<li>Precision = TP/(TP + FP) — of those flagged, how many were right
+</li>
+<li>Recall/Sensitivity = TP/(TP + FN) — of the real positives, how many were caught
+</li>
+<li>Specificity = TN/(TN + FP)
+</li>
+<li>F1 = 2·(P·R)/(P + R)
+</li></ul>
+<p>Worked example: TP = 40, FP = 10, FN = 5, TN = 45. Accuracy = 85/100 = 0.85. Precision = 40/50 = 0.80. Recall = 40/45 = 0.889. F1 = 2(0.8×0.889)/(0.8+0.889) = 0.842.</p>
+<pre><code class="language-r">cm &lt;- table(Predicted = pred, Actual = actual)
+cm
+accuracy  &lt;- sum(diag(cm))/sum(cm)
+precision &lt;- cm["1","1"]/sum(cm["1",])
+recall    &lt;- cm["1","1"]/sum(cm[,"1"])
+f1        &lt;- 2*precision*recall/(precision + recall)
+
+library(caret)
+confusionMatrix(factor(pred), factor(actual))   # everything at once
+
+library(pROC)                                   # ROC + AUC
+roc_obj &lt;- roc(actual, prob)
+auc(roc_obj); plot(roc_obj)</code></pre>
+<p>Trade-off line: lowering the threshold raises recall and lowers precision — choose by cost of a miss vs cost of a false alarm.</p>
+<h3 id="q-knn-algorithm-and-implementation-8">Q. KNN algorithm and implementation (8)</h3>
+<p>Algorithm: (1) choose k; (2) compute the distance from the query point to every training point; (3) take the k closest; (4) majority vote (or mean); (5) assign that class.</p>
+<pre><code class="language-r">library(class)
+data(iris)
+set.seed(123)
+idx   &lt;- sample(1:nrow(iris), 0.7*nrow(iris))
+train &lt;- iris[idx, ]; test &lt;- iris[-idx, ]
+
+tr_x &lt;- scale(train[, 1:4])
+te_x &lt;- scale(test[, 1:4],
+              center = attr(tr_x, "scaled:center"),
+              scale  = attr(tr_x, "scaled:scale"))
+
+pred &lt;- knn(train = tr_x, test = te_x, cl = train$Species, k = 3)
+table(Predicted = pred, Actual = test$Species)
+mean(pred == test$Species)</code></pre>
+<p>Points to state: scaling is mandatory (otherwise the largest-range feature dominates); small k = noisy/overfit, large k = over-smoothed; KNN is slow at prediction and degrades in high dimensions (curse of dimensionality).</p>
+<h3 id="q-k-means-clustering-with-r-implementation-8">Q. K-Means clustering with R implementation (8)</h3>
+<p>Algorithm: (1) pick k; (2) initialise k centroids; (3) assign each point to the nearest centroid; (4) recompute centroids as cluster means; (5) repeat steps 3–4 until membership is stable; (6) report clusters and WCSS.</p>
+<pre><code class="language-r">df &lt;- iris[, 1:4]
+set.seed(123)
+
+wss &lt;- sapply(1:10, function(k) kmeans(df, k, nstart = 25)$tot.withinss)
+plot(1:10, wss, type = "b", xlab = "k", ylab = "Within-cluster SS")  # elbow
+
+km &lt;- kmeans(df, centers = 3, nstart = 25)
+km$centers; km$size; km$cluster
+table(km$cluster, iris$Species)
+
+plot(df$Sepal.Length, df$Petal.Length, col = km$cluster, pch = 19)
+points(km$centers[, 1], km$centers[, 2], pch = 4, cex = 2, lwd = 2)</code></pre>
+<p>Choose k by the elbow in WCSS or silhouette width; <code>nstart</code> restarts avoid bad local minima. Weakness: you must pick k, sensitive to outliers and initial centroids, assumes spherical clusters.</p>
+<h3 id="q-k-means-vs-hierarchical-clustering-8">Q. K-Means vs hierarchical clustering (8)</h3>
+<div class="tw"><table><thead><tr><th></th><th>K-Means</th><th>Hierarchical</th></tr></thead><tbody><tr><td>Type</td><td>partitional</td><td>agglomerative (tree/dendrogram)</td></tr><tr><td>k</td><td>fixed in advance</td><td>choose after seeing the tree</td></tr><tr><td>Output</td><td>flat clusters</td><td>dendrogram, cut at any level</td></tr><tr><td>Speed</td><td>fast, O(n·k·i)</td><td>slow, O(n²) or worse</td></tr><tr><td>Determinism</td><td>random start</td><td>deterministic</td></tr><tr><td>Assumes</td><td>spherical, similar size</td><td>any distance metric</td></tr><tr><td>Best for</td><td>large data</td><td>small data, unknown k</td></tr></tbody></table></div>
+<pre><code class="language-r">hc &lt;- hclust(dist(scale(iris[, 1:4])), method = "ward.D2")
+plot(hc)
+rect.hclust(hc, k = 3, border = "red")
+cutree(hc, k = 3)</code></pre>
+<h3 id="q-time-series-analysis-in-r-8">Q. Time series analysis in R (8)</h3>
+<p>Components: <strong>trend</strong> (long-term direction), <strong>seasonality</strong> (fixed period pattern), <strong>cyclical</strong> (longer irregular swings), <strong>irregular</strong> (noise).</p>
+<pre><code class="language-r">library(forecast)
+tsd &lt;- ts(AirPassengers, start = c(1949, 1), frequency = 12)
+plot(tsd)
+
+dec &lt;- decompose(tsd)          # additive by default
+plot(dec)                      # trend, seasonal, random panels
+
+fit &lt;- HoltWinters(tsd)        # exponential smoothing with seasonality
+plot(fit)
+fc &lt;- forecast(fit, h = 12); plot(fc)
+
+ar  &lt;- auto.arima(tsd)         # ARIMA(p,d,q)
+summary(ar); checkresiduals(ar)
+plot(forecast(ar, h = 12))
+
+acf(tsd)                       # autocorrelation
+ma  &lt;- filter(tsd, rep(1/12, 12), sides = 2)   # 12-month moving average</code></pre>
+<p>Read the output: AirPassengers shows a clear upward trend plus a summer peak — decomposition separates them; forecast the seasonal component 12 months ahead. Multiplicative version: <code>decompose(tsd, type = &quot;multiplicative&quot;)</code>.</p>
+<h3 id="q-social-network-analysis-in-r-8">Q. Social network analysis in R (8)</h3>
+<pre><code class="language-r">library(igraph)
+g &lt;- graph_from_literal(A - B, A - C, B - C, C - D, D - E)
+plot(g, vertex.color = "lightblue", vertex.size = 30)
+
+degree(g)            # number of connections
+degree(g, mode = "in")     # for directed graphs
+betweenness(g)       # how often a node lies on shortest paths
+closeness(g)         # how close to all others
+transitivity(g)      # clustering coefficient (triangle density)
+components(g)$no    # number of connected components
+commun &lt;- cluster_fast_greedy(g); membership(commun)</code></pre>
+<p>Interpretation: high degree = popular/local hub; high betweenness = broker or bridge (critical for information flow); high clustering coefficient = tight clique. Applications: influence campaigns, community detection, fraud rings.</p>
+<h3 id="q-read-mysql-data-in-r-8">Q. Read MySQL data in R (8)</h3>
+<pre><code class="language-r">install.packages("RMySQL")
+library(RMySQL)
+
+con &lt;- dbConnect(MySQL(),
+                 user = "root", password = "pass",
+                 dbname = "college", host = "localhost", port = 3306)
+
+dbListTables(con)                       # tables in the schema
+dbListFields(con, "students")            # columns
+res  &lt;- dbSendQuery(con, "SELECT dept, AVG(marks) FROM students GROUP BY dept")
+df   &lt;- fetch(res, n = -1); dbClearResult(res)
+df &lt;- dbGetQuery(con, "SELECT * FROM students WHERE marks &gt; 60")
+
+dbWriteTable(con, "top_students", df, overwrite = TRUE)  # write back
+dbDisconnect(con)</code></pre>
+<p>Why it matters: query-side filtering means you never load a million rows into RAM, the data is always current, and R can join SQL results locally.</p>
+<h3 id="q-read-mongodb-data-in-r-8">Q. Read MongoDB data in R (8)</h3>
+<pre><code class="language-r">install.packages("mongolite")
+library(mongolite)
+
+m &lt;- mongo(collection = "students", db = "college",
+           url = "mongodb://localhost:27017")
+
+m$insert(data.frame(name = c("A", "B"), marks = c(80, 90)))
+m$count()
+df  &lt;- m$find('{}')                               # all documents
+df2 &lt;- m$find('{"marks": {"$gt": 60}}')           # filtered query
+df3 &lt;- m$find(fields = '{"_id": 0, "name": 1}')   # projection
+m$update('{"name": "A"}', '{"$set": {"marks": 85}}')
+m$remove('{"name": "B"}')</code></pre>
+<p>Then treat <code>df</code> as a normal data frame: <code>str(df)</code>, <code>summary(df)</code>, <code>plot(df)</code>. MySQL is relational/tabular with a fixed schema; MongoDB is document-based and schema-less — so JSON nesting may need flattening in R.</p>
+<h3 id="q-end-to-end-classification-workflow-8">Q. End-to-end classification workflow (8)</h3>
+<ol>
+<li>Load and inspect: <code>str</code>, <code>summary</code>, <code>table(target)</code>.
+</li>
+<li>Clean: missing values, duplicates, outliers, type conversion.
+</li>
+<li>EDA: distributions, class balance, correlations, plots.
+</li>
+<li>Feature engineering + <strong>scaling</strong> for distance-based models.
+</li>
+<li>Split: 70/30 train/test (<code>sample</code>), or k-fold CV.
+</li>
+<li>Train model(s): <code>glm(..., family = binomial)</code>, <code>knn</code>, <code>randomForest</code>.
+</li>
+<li>Predict and threshold.
+</li>
+<li>Evaluate: confusion matrix, accuracy, precision, recall, F1, AUC.
+</li>
+<li>Compare models, pick one, retrain on all data.
+</li>
+<li>Deploy and monitor for drift.
+</li></ol>
+<p>Wording that earns marks: "the split must happen <strong>before</strong> any cleaning that uses the target", "report metrics on the test set only", "accuracy is misleading when classes are imbalanced".</p>
+<hr>
+<h1 id="exam-day-play-19-dec-2-5-pm">Exam-day play (19 Dec, 2–5 pm)</h1>
+<p>You have just finished Maths-II. Do not re-learn anything.</p>
+<ul>
+<li><strong>13:30–14:00</strong> — re-read this pack's Part A answers only (20 marks, fast).
+</li>
+<li><strong>14:00–14:15</strong> — memorise the R block for the unit you plan to attempt.
+</li>
+<li><strong>In the hall:</strong> Part A first, all 10, 2–3 lines each, 2 minutes each.
+</li>
+<li><strong>Part B:</strong> attempt <strong>all five units</strong>, start with Unit III (code you know cold), then IV, V, then I, II.
+</li>
+<li><strong>If a Part B asks for code you cannot recall:</strong> write the algorithm in numbered steps, then the function names, then a skeleton with comments. Structure earns partial marks.
+</li></ul>
+<p><strong>Never leave a Part B blank.</strong> An algorithm + formula + one example line is worth 3–4 marks on its own.</p>
+    </article>
+  </main>
+</div>
+<footer>MCET &middot; AI &amp; DS &middot; M21 &middot; Osmania University</footer>
+</body>
+</html>

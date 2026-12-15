@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laplace Transforms - Unit V - Sem VII Q&amp;A</title>
+<meta name="description" content="Notes + worked problems - BS202HS exam preparation question bank with answers.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body style="--accent:#ff9f43">
+<header class="top">
+  <a class="back" href="index.html">&larr; All papers</a>
+  <span class="code">BS202HS</span>
+</header>
+<div class="wrap">
+  <aside class="toc">
+    <p class="toc-h">On this page</p>
+    <nav><a class="l2" href="#1-the-8-standard-pairs">1. The 8 standard pairs</a>
+<a class="l2" href="#2-the-7-properties">2. The 7 properties</a>
+<a class="l2" href="#3-the-four-traps-worked-out">3. The four traps, worked out</a>
+<a class="l3" href="#trap-a-products-of-sin-and-cos">Trap A — products of sin and cos</a>
+<a class="l3" href="#trap-b-shift-applies-to-everything">Trap B — shift applies to everything</a>
+<a class="l3" href="#trap-c-multiply-by-t-means-differentiate">Trap C — multiply by t means differentiate</a>
+<a class="l3" href="#trap-d-inverse-complete-the-square">Trap D — inverse: complete the square</a>
+<a class="l2" href="#4-inverse-by-partial-fractions">4. Inverse by partial fractions</a>
+<a class="l2" href="#5-convolution-results-worth-memorising">5. Convolution results worth memorising</a>
+<a class="l2" href="#6-solving-an-ode-by-laplace-always-the-same-5-steps">6. Solving an ODE by Laplace — always the same 5 steps</a>
+<a class="l3" href="#worked-example">Worked example</a>
+<a class="l3" href="#resonance-the-one-case-that-catches-people">Resonance — the one case that catches people</a>
+<a class="l2" href="#7-exam-time-checklist">7. Exam-time checklist</a></nav>
+    <a class="raw" href="source/m2-unit5-laplace.md">Raw markdown</a>
+  </aside>
+  <main>
+    <h1 class="page-title">Laplace Transforms - Unit V</h1>
+    <p class="page-sub">Notes + worked problems</p>
+    <article class="md">
+<p><strong>Provenance note — read this first.</strong></p>
+<p>The question bank I used is titled "M24 Mathematics-II QB", but the Laplace unit is identical in both regulations:</p>
+<ul>
+<li>Your BS202HS (M21) Unit V: Laplace transforms, inverse LT, properties of LT and inverse LT, convolution theorem (without proof), solution of ODEs.
+</li>
+<li>M24 QB Unit V: the same list.
+</li></ul>
+<p>Proof that the bank fits your paper — your <strong>January-2025 BS202HS paper</strong> has questions taken straight from it:</p>
+<ul>
+<li>Part A (i) "Find L{sin 2t cos 3t}" = QB short answer 6. Identical.
+</li>
+<li>Q9 convolution of s^2/((s^2+a^2)(s^2+b^2)) = QB long answer 7. Identical.
+</li>
+<li>Part A (j) inverse of (s+3)/(s^2+6s+25) = QB's (s+1)/(s^2+6s+25). Same question.
+</li></ul>
+<p>The bank is valid for your Unit V. It is <strong>not</strong> valid for your Unit I (series) or Unit IV (special functions), because those units don't exist in the M24 version. Nothing on this sheet touches them.</p>
+<hr>
+<h2 id="1-the-8-standard-pairs">1. The 8 standard pairs</h2>
+<pre><code>f(t)                    F(s)
+
+1                       1 / s
+t^n                     n! / s^(n+1)
+e^(at)                  1 / (s - a)
+sin(at)                 a / (s^2 + a^2)
+cos(at)                 s / (s^2 + a^2)
+sinh(at)                a / (s^2 - a^2)
+cosh(at)                s / (s^2 - a^2)
+t^n · e^(at)            n! / (s - a)^(n+1)</code></pre>
+<p>Learn these cold. Every other question is built from them.</p>
+<hr>
+<h2 id="2-the-7-properties">2. The 7 properties</h2>
+<pre><code>1. LINEARITY
+   L{ a·f + b·g }  =  a·L{f} + b·L{g}
+   Just split the expression and transform each piece.
+
+2. FIRST SHIFT
+   L{ e^(at) · f(t) }  =  F(s - a)
+   Take the normal answer, then replace every "s" with "(s - a)".
+   Every s. Including the ones in the numerator and in constants.
+
+3. MULTIPLY BY t
+   L{ t · f(t) }  =  -F'(s)
+   Differentiate the answer, then put a minus sign in front.
+   Memory hook: "t in front, minus derivative behind."
+
+4. DIVIDE BY t
+   L{ f(t) / t }  =  integral of F(u) du  from s to infinity
+   The numerator's degree drops, so use the improper integral.
+
+5. DERIVATIVES
+   L{ y'  }  =  s·Y(s) - y(0)
+   L{ y'' }  =  s^2·Y(s) - s·y(0) - y'(0)
+   Mind the sign on y(0). It is minus, and s multiplies it.
+
+6. INTEGRAL
+   L{ integral of f from 0 to t }  =  F(s) / s
+   The mirror image of property 5 - divides by s instead of multiplying.
+
+7. CONVOLUTION
+   Inverse of F(s)·G(s)  =  integral of f(t - tau)·g(tau) dtau, 0 to t
+   Use it when the denominator is a product of two quadratics.</code></pre>
+<hr>
+<h2 id="3-the-four-traps-worked-out">3. The four traps, worked out</h2>
+<h3 id="trap-a-products-of-sin-and-cos">Trap A — products of sin and cos</h3>
+<p>Products are not in the table. Convert first.</p>
+<pre><code>FORMULA:   2·sin A·cos B  =  sin(A + B) + sin(A - B)
+
+QUESTION:  Find L{ sin(2t)·cos(3t) }
+
+STEP 1:    sin(2t)·cos(3t)
+         = (1/2)·[ sin(5t) + sin(-t) ]
+         = (1/2)·[ sin(5t) - sin(t) ]
+
+STEP 2:    L = (1/2) · [ 5/(s^2 + 25)  -  1/(s^2 + 1) ]</code></pre>
+<p>Never transform a product directly.</p>
+<hr>
+<h3 id="trap-b-shift-applies-to-everything">Trap B — shift applies to everything</h3>
+<pre><code>QUESTION:  Find L{ e^(-t)·sin(2t) }
+
+STEP 1:    normal answer for sin(2t) is  2/(s^2 + 4)
+STEP 2:    shift, s becomes (s + 1), because a = -1
+
+ANSWER:    2 / ( (s+1)^2 + 4 )</code></pre>
+<pre><code>QUESTION:  Find L{ e^(3t)·( 3·sin(4t) - 4·cos(4t) ) }
+
+STEP 1:    transform the bracket as usual
+           3·sin(4t)  -&gt;  12/(s^2 + 16)
+           4·cos(4t)  -&gt;  4s/(s^2 + 16)
+
+           bracket    =  (12 - 4s) / (s^2 + 16)
+
+STEP 2:    shift, s becomes (s - 3)
+
+           12 - 4(s - 3)     24 - 4s
+ANSWER:   ---------------  =  ---------------
+           (s - 3)^2 + 16    (s - 3)^2 + 16</code></pre>
+<p>The common mistake: shifting the denominator but leaving the <code>s</code> in the numerator alone. Shift both.</p>
+<hr>
+<h3 id="trap-c-multiply-by-t-means-differentiate">Trap C — multiply by t means differentiate</h3>
+<pre><code>QUESTION:  Find L{ t·sin^2(3t) }
+
+STEP 1:    remove the square,  sin^2(θ) = (1 - cos 2θ)/2
+
+           sin^2(3t) = (1 - cos 6t)/2
+
+           F(s) = 1/(2s)  -  s/( 2(s^2 + 36) )
+
+STEP 2:    apply  L{ t·f(t) } = -F'(s)
+
+           d/ds [ 1/(2s) ]          = -1/(2s^2)
+             so with the minus      = +1/(2s^2)
+
+           d/ds [ s/(2(s^2+36)) ]   =  (36 - s^2)/(2(s^2+36)^2)
+             so with the minus      =  (s^2 - 36)/(2(s^2+36)^2)
+
+ANSWER:    1/(2s^2)  +  (s^2 - 36) / ( 2(s^2+36)^2 )</code></pre>
+<hr>
+<h3 id="trap-d-inverse-complete-the-square">Trap D — inverse: complete the square</h3>
+<pre><code>QUESTION:  Find inverse Laplace of  (s+1) / (s^2 + 6s + 25)
+
+STEP 1:    the denominator will not factor.
+           Complete the square:
+             s^2 + 6s + 25  =  (s + 3)^2 + 16
+
+STEP 2:    make the numerator match (s + 3)
+             s + 1  =  (s + 3) - 2
+
+STEP 3:    split into two standard pieces
+             (s+3)/((s+3)^2 + 16)  -&gt;  e^(-3t)·cos(4t)
+                 2/((s+3)^2 + 16)  -&gt;  (2/4)·e^(-3t)·sin(4t)
+
+ANSWER:    e^(-3t) · [ cos(4t) - (1/2)·sin(4t) ]</code></pre>
+<p>Rule: any unfactorable <code>s^2 + bs + c</code> in a denominator means complete the square immediately. Don't waste time trying to factor it.</p>
+<hr>
+<h2 id="4-inverse-by-partial-fractions">4. Inverse by partial fractions</h2>
+<p>Use this when the denominator <strong>does</strong> factor nicely.</p>
+<pre><code>QUESTION:  Find inverse Laplace of  (s+3) / ( (s-1)(s+2) )
+
+STEP 1:    split
+             (s+3)/((s-1)(s+2))  =  A/(s-1) + B/(s+2)
+
+STEP 2:    cover (s-1), put s = 1
+             A = (1+3)/(1+2) = 4/3
+
+STEP 3:    cover (s+2), put s = -2
+             B = (-2+3)/(-2-1) = -1/3
+
+ANSWER:    (4/3)·e^(t)  -  (1/3)·e^(-2t)</code></pre>
+<p>Variants:</p>
+<pre><code>distinct real roots      A/(s-a) + B/(s-b)
+repeated root            A/(s-a) + B/(s-a)^2
+unfactorable quadratic   complete the square instead (Trap D)</code></pre>
+<hr>
+<h2 id="5-convolution-results-worth-memorising">5. Convolution results worth memorising</h2>
+<p>You can derive any of these by integrating, but quoting the answer saves 10 minutes in the exam.</p>
+<pre><code>INVERSE                        ANSWER
+
+1/((s^2+a^2)(s^2+b^2))         ( a·sin(at) - b·sin(bt) ) / ( ab(a^2-b^2) )
+
+s/((s^2+a^2)(s^2+b^2))         ( cos(at) - cos(bt) ) / ( b^2 - a^2 )
+
+s^2/((s^2+a^2)(s^2+b^2))       ( a·sin(at) - b·sin(bt) ) / ( a^2 - b^2 )
+
+s/(s^2+a^2)^2                  t·sin(at) / (2a)
+
+1/(s^2+a^2)^2                  ( sin(at) - at·cos(at) ) / (2a^3)</code></pre>
+<p>Note the pattern: <strong>s^2 in the numerator gives sines, s alone gives cosines.</strong></p>
+<hr>
+<h2 id="6-solving-an-ode-by-laplace-always-the-same-5-steps">6. Solving an ODE by Laplace — always the same 5 steps</h2>
+<pre><code>1. Take Laplace of both sides
+   L{ y'  } = sY - y(0)
+   L{ y'' } = s^2·Y - s·y(0) - y'(0)
+
+2. Substitute the given initial conditions
+
+3. Rearrange algebraically until Y(s) is alone on the left
+
+4. Break Y(s) into pieces (partial fractions, or complete the square)
+
+5. Take the inverse of each piece</code></pre>
+<h3 id="worked-example">Worked example</h3>
+<pre><code>SOLVE:  y'' + 2y' - 3y = 3,   y(0) = 4,   y'(0) = -7
+
+STEP 1-2:
+   (s^2·Y - 4s + 7) + 2(sY - 4) - 3Y = 3/s
+
+STEP 3, collect Y:
+   Y(s^2 + 2s - 3) = 3/s + 4s + 1
+   Y = ( 4s^2 + s + 3 ) / ( s(s+3)(s-1) )
+
+STEP 4, partial fractions:
+   Y = A/s + B/(s+3) + C/(s-1)
+
+   s = 0    -&gt;  A = 3 / ((3)(-1)) = -1
+   s = -3   -&gt;  B = (4·9 - 3 + 3) / ((-3)(-4)) = 36/12 = 3
+   s = 1    -&gt;  C = (4 + 1 + 3) / ((1)(4)) = 8/4 = 2
+
+STEP 5:
+   y = -1 + 3·e^(-3t) + 2·e^(t)
+
+CHECK at t = 0:   -1 + 3 + 2 = 4   ✓ matches y(0) = 4</code></pre>
+<h3 id="resonance-the-one-case-that-catches-people">Resonance — the one case that catches people</h3>
+<p>When the right-hand side has the same frequency as the system, the denominator gets squared.</p>
+<pre><code>SOLVE:  y'' + 4y = sin(2t),   y(0) = 0,   y'(0) = 0
+
+   Y = 2 / (s^2 + 4)^2
+
+   y = ( sin(2t) - 2t·cos(2t) ) / 8</code></pre>
+<p>The giveaway in the exam: the denominator ends up as <code>(s^2 + a^2)^2</code>. That means <code>t</code> will appear in the answer. It is not a mistake.</p>
+<hr>
+<h2 id="7-exam-time-checklist">7. Exam-time checklist</h2>
+<pre><code>[ ] Did I convert products of sin/cos BEFORE transforming?
+[ ] Did I shift EVERY s, including in the numerator and in constants?
+[ ] Is the denominator an unfactorable quadratic? -&gt; complete the square
+[ ] Did I keep the 1/2 from the product-to-sum formula?
+[ ] Is there a repeated factor in the denominator? -&gt; need an extra term
+[ ] Does the denominator look like (s^2 + a^2)^2? -&gt; expect t in the answer
+[ ] For an ODE: did I apply -s·y(0) and -y'(0) correctly?
+[ ] After solving an ODE: does my answer satisfy y(0)? Check it.</code></pre>
+    </article>
+  </main>
+</div>
+<footer>MCET &middot; AI &amp; DS &middot; M21 &middot; Osmania University</footer>
+</body>
+</html>

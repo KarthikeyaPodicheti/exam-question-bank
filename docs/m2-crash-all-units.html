@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maths-II - Crash Notes - Sem VII Q&amp;A</title>
+<meta name="description" content="All units, condensed - BS202HS exam preparation question bank with answers.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body style="--accent:#ff9f43">
+<header class="top">
+  <a class="back" href="index.html">&larr; All papers</a>
+  <span class="code">BS202HS</span>
+</header>
+<div class="wrap">
+  <aside class="toc">
+    <p class="toc-h">On this page</p>
+    <nav><a class="l2" href="#unit-iii-higher-order-linear-odes-highest-weight-do-first">UNIT III — Higher-order linear ODEs  (highest weight — do first)</a>
+<a class="l3" href="#cf-solve-f-d-0">CF — solve f(D) = 0</a>
+<a class="l3" href="#pi-1-f-d-x-pick-by-the-form-of-x">PI = (1/f(D))·X — pick by the form of X</a>
+<a class="l3" href="#variation-of-parameters-when-x-is-not-a-standard-form">Variation of parameters — when X is not a standard form</a>
+<a class="l3" href="#euler-cauchy-a-x-y-b-xy-c-y-x">Euler–Cauchy — a x²y″ + b xy′ + c y = X</a>
+<a class="l3" href="#lcr-circuit">LCR circuit</a>
+<a class="l3" href="#drill-unit-iii-closed-book">Drill Unit III (closed book)</a>
+<a class="l2" href="#unit-ii-first-order-odes">UNIT II — First-order ODEs</a>
+<a class="l3" href="#1-exact-m-dx-n-dy-0">1. Exact — M dx + N dy = 0</a>
+<a class="l3" href="#2-integrating-factor-makes-non-exact-exact">2. Integrating factor (makes non-exact exact)</a>
+<a class="l3" href="#3-linear-dy-dx-p-y-q">3. Linear — dy/dx + P y = Q</a>
+<a class="l3" href="#4-bernoulli-dy-dx-p-y-q-y">4. Bernoulli — dy/dx + P y = Q yⁿ</a>
+<a class="l3" href="#5-riccati-given-one-solution-y">5. Riccati — given one solution y₁</a>
+<a class="l3" href="#6-clairaut-y-p-x-f-p">6. Clairaut — y = p x + f(p)</a>
+<a class="l3" href="#7-orthogonal-trajectories">7. Orthogonal trajectories</a>
+<a class="l3" href="#8-lcr-application">8. LCR application</a>
+<a class="l3" href="#drill-unit-ii">Drill Unit II</a>
+<a class="l2" href="#unit-i-convergence-of-series">UNIT I — Convergence of series</a>
+<a class="l3" href="#tests-know-when-to-reach-for-each">Tests (know when to reach for each)</a>
+<a class="l3" href="#absolute-vs-conditional">Absolute vs conditional</a>
+<a class="l3" href="#drill-unit-i">Drill Unit I</a>
+<a class="l2" href="#unit-iv-special-functions-definitions-light-use">UNIT IV — Special functions (definitions + light use)</a>
+<a class="l3" href="#drill-unit-iv">Drill Unit IV</a>
+<a class="l2" href="#unit-v-remaining-bits-rest-is-in-notes-m2-unit5-laplace-md">UNIT V — remaining bits (rest is in notes/m2-unit5-laplace.md)</a>
+<a class="l3" href="#type-c-inverse-unfactorable-quadratic-complete-the-square">Type C inverse — unfactorable quadratic → complete the square</a>
+<a class="l3" href="#convolution">Convolution</a>
+<a class="l3" href="#solving-an-ode-by-laplace-5-steps">Solving an ODE by Laplace — 5 steps</a>
+<a class="l3" href="#drill-unit-v">Drill Unit V</a>
+<a class="l2" href="#end-of-day">End-of-day</a></nav>
+    <a class="raw" href="source/m2-crash-all-units.md">Raw markdown</a>
+  </aside>
+  <main>
+    <h1 class="page-title">Maths-II - Crash Notes</h1>
+    <p class="page-sub">All units, condensed</p>
+    <article class="md">
+<p>Goal: see every topic once, then drill closed-book. Log every miss in <code>progress/m2-progress.md</code>. <strong>Study order today: III → II → I → IV</strong>, then close Unit V. There is already a full Unit V sheet in <code>notes/m2-unit5-laplace.md</code>.</p>
+<p>Legend: CF = complementary function, PI = particular integral, IF = integrating factor.</p>
+<hr>
+<h2 id="unit-iii-higher-order-linear-odes-highest-weight-do-first">UNIT III — Higher-order linear ODEs  (highest weight — do first)</h2>
+<p>Form: <code>f(D) y = X</code>, where D = d/dx. Solution = <strong>CF + PI</strong>.</p>
+<h3 id="cf-solve-f-d-0">CF — solve f(D) = 0</h3>
+<ul>
+<li>Distinct real roots m₁, m₂: <code>C₁e^{m₁x} + C₂e^{m₂x}</code>
+</li>
+<li>Repeated root m: <code>(C₁ + C₂x) e^{mx}</code>
+</li>
+<li>Complex α ± iβ: <code>e^{αx}(C₁ cos βx + C₂ sin βx)</code>
+</li></ul>
+<h3 id="pi-1-f-d-x-pick-by-the-form-of-x">PI = (1/f(D))·X — pick by the form of X</h3>
+<ul>
+<li><strong>X = e^{ax}</strong>: replace D → a (if f(a) ≠ 0).
+</li>
+<li><strong>X = sin ax / cos ax</strong>: replace D² → −a².
+</li>
+<li><strong>X = xⁿ (polynomial)</strong>: expand 1/f(D) as a power series / divide, apply to xⁿ.
+</li>
+<li><strong>X = e^{ax}·V(x)</strong>: shift <code>D → D + a</code>, then handle V.
+</li>
+<li><strong>RESONANCE (failure case)</strong>: if f(a)=0 (or D²+a²=0), multiply by x. Repeat if it fails again. This is the #1 exam trap.
+</li></ul>
+<h3 id="variation-of-parameters-when-x-is-not-a-standard-form">Variation of parameters — when X is not a standard form</h3>
+<p>Given CF <code>y = C₁y₁ + C₂y₂</code>:</p>
+<ul>
+<li><code>W = y₁y₂′ − y₂y₁′</code>
+</li>
+<li><code>u = ∫ (−y₂·X)/W dx</code>, <code>v = ∫ (y₁·X)/W dx</code>
+</li>
+<li>PI = <code>u·y₁ + v·y₂</code>
+</li></ul>
+<h3 id="euler-cauchy-a-x-y-b-xy-c-y-x">Euler–Cauchy — <code>a x²y″ + b xy′ + c y = X</code></h3>
+<p>Sub <code>x = e^z</code>, θ = d/dz: <code>xy′ = θy</code>, <code>x²y″ = θ(θ−1)y</code>. Solve in z, back-substitute.</p>
+<h3 id="lcr-circuit">LCR circuit</h3>
+<p><code>L q″ + R q′ + q/C = E(t)</code> — a standard higher-order linear ODE.</p>
+<h3 id="drill-unit-iii-closed-book">Drill Unit III (closed book)</h3>
+<ol>
+<li>Solve <code>(D² + 4D + 3)y = e^{−x}</code> (resonance — watch it)
+</li>
+<li>Solve <code>(D² − 4D + 4)y = x²</code>
+</li>
+<li>Solve <code>(D² + 1)y = sec x</code> by variation of parameters
+</li>
+<li>Solve <code>x²y″ − 2xy′ − 4y = x⁴</code> (Euler–Cauchy)
+</li></ol>
+<hr>
+<h2 id="unit-ii-first-order-odes">UNIT II — First-order ODEs</h2>
+<h3 id="1-exact-m-dx-n-dy-0">1. Exact — <code>M dx + N dy = 0</code></h3>
+<p>Test: <code>∂M/∂y = ∂N/∂x</code>. Then solve <code>∫M dx + ∫(N-terms free of x) dy = c</code>.</p>
+<h3 id="2-integrating-factor-makes-non-exact-exact">2. Integrating factor (makes non-exact exact)</h3>
+<ul>
+<li>If <code>(M_y − N_x)/N = f(x)</code> → <code>IF = e^{∫f dx}</code>
+</li>
+<li>If <code>(N_x − M_y)/M = g(y)</code> → <code>IF = e^{∫g dy}</code>
+</li></ul>
+<h3 id="3-linear-dy-dx-p-y-q">3. Linear — <code>dy/dx + P y = Q</code></h3>
+<p><code>IF = e^{∫P dx}</code>, solution <code>y·IF = ∫Q·IF dx</code>.</p>
+<h3 id="4-bernoulli-dy-dx-p-y-q-y">4. Bernoulli — <code>dy/dx + P y = Q yⁿ</code></h3>
+<p>Divide by yⁿ, substitute <code>v = y^{1−n}</code> → becomes linear.</p>
+<h3 id="5-riccati-given-one-solution-y">5. Riccati — given one solution y₁</h3>
+<p>Sub <code>y = y₁ + 1/u</code> → linear in u.</p>
+<h3 id="6-clairaut-y-p-x-f-p">6. Clairaut — <code>y = p x + f(p)</code></h3>
+<p>General solution: <code>y = c x + f(c)</code>. Singular: differentiate and eliminate p.</p>
+<h3 id="7-orthogonal-trajectories">7. Orthogonal trajectories</h3>
+<p>Replace <code>dy/dx → −dx/dy</code>, then re-solve.</p>
+<h3 id="8-lcr-application">8. LCR application</h3>
+<p><code>L di/dt + R i = E sin t</code> (linear in i).</p>
+<h3 id="drill-unit-ii">Drill Unit II</h3>
+<ol>
+<li>Solve <code>dy/dx + y tan x = sec x</code> (linear)
+</li>
+<li>Solve <code>x dy/dx + y = x³y⁶</code> (Bernoulli, n = 6)
+</li>
+<li>Solve <code>(x² − 4xy − 2y²)dx + (y² − 4xy − 2x²)dy = 0</code> (exact/IF)
+</li>
+<li>Orthogonal trajectories of <code>x² + y² = a²</code>
+</li>
+<li>Clairaut: general + singular solution of <code>y = px + p²</code>
+</li></ol>
+<hr>
+<h2 id="unit-i-convergence-of-series">UNIT I — Convergence of series</h2>
+<h3 id="tests-know-when-to-reach-for-each">Tests (know when to reach for each)</h3>
+<ul>
+<li><strong>nth-term (necessary):</strong> if aₙ ↛ 0, diverges. (Never proves convergence alone.)
+</li>
+<li><strong>Comparison / p-series:</strong> <code>Σ 1/nᵖ</code> converges iff <code>p &gt; 1</code>.
+</li>
+<li><strong>D'Alembert Ratio:</strong> <code>L = lim |aₙ₊₁/aₙ|</code>; L&lt;1 conv, L&gt;1 div, L=1 fail. → factorials, terms with <code>aⁿ</code>.
+</li>
+<li><strong>Cauchy nth-root:</strong> <code>L = lim |aₙ|^{1/n}</code>; same rule. → whole term to power n.
+</li>
+<li><strong>Raabe:</strong> <code>R = lim n(aₙ/aₙ₊₁ − 1)</code>; R&gt;1 conv, R&lt;1 div. → when Ratio = 1.
+</li>
+<li><strong>Logarithmic test:</strong> → when Raabe = 1.
+</li>
+<li><strong>Leibnitz (alternating):</strong> terms decrease and → 0 ⇒ converges.
+</li></ul>
+<h3 id="absolute-vs-conditional">Absolute vs conditional</h3>
+<ul>
+<li><code>Σ|aₙ|</code> converges ⇒ <strong>absolutely</strong> convergent (hence convergent).
+</li>
+<li>Converges but <code>Σ|aₙ|</code> diverges ⇒ <strong>conditionally</strong> convergent.
+</li></ul>
+<h3 id="drill-unit-i">Drill Unit I</h3>
+<ol>
+<li>Test <code>Σ (2n² + 5)/(4n³ + 1)</code>
+</li>
+<li>Test <code>Σ n! / nⁿ</code> (ratio)
+</li>
+<li>Test <code>Σ (n²+1)^{1/n} · …</code> style (root) — or <code>Σ (1 − 1/n)^{n²}</code> (root: → e^{−n})
+</li>
+<li>Test <code>Σ cos nπ/(n² + 1)</code> — absolute?
+</li>
+<li>State Leibnitz's test.
+</li></ol>
+<hr>
+<h2 id="unit-iv-special-functions-definitions-light-use">UNIT IV — Special functions (definitions + light use)</h2>
+<ul>
+<li><strong>Gamma:</strong> <code>Γ(n) = ∫₀^∞ x^{n−1}e^{−x}dx</code>; <code>Γ(n+1) = nΓ(n)</code>; <code>Γ(1/2) = √π</code>; <code>Γ(n+1) = n!</code> for integer n.
+</li>
+<li><strong>Beta:</strong> <code>B(m,n) = ∫₀¹ x^{m−1}(1−x)^{n−1}dx</code>; symmetric.
+</li>
+<li><strong>Relation:</strong> <code>B(m,n) = Γ(m)Γ(n) / Γ(m+n)</code>.
+</li>
+<li><strong>Trig form:</strong> <code>∫₀^{π/2} sin^m θ cos^n θ dθ = ½ · B((m+1)/2, (n+1)/2)</code>.
+</li>
+<li><strong>Error function:</strong> <code>erf(x) = (2/√π)∫₀^x e^{−t²}dt</code>; <code>erfc(x) = 1 − erf(x)</code>.
+</li>
+<li><strong>Legendre equation:</strong> <code>(1−x²)y″ − 2xy′ + n(n+1)y = 0</code>.
+</li>
+<li><strong>Rodrigues:</strong> <code>Pn(x) = 1/(2ⁿ n!) · dⁿ/dxⁿ (x²−1)ⁿ</code>.
+</li>
+<li><strong>Orthogonality:</strong> <code>∫₋₁¹ Pm Pn dx = 0</code> (m≠n), <code>= 2/(2n+1)</code> (m=n).
+</li>
+<li><strong>First polynomials:</strong> P₀=1, P₁=x, P₂=(3x²−1)/2, P₃=(5x³−3x)/2.
+</li></ul>
+<h3 id="drill-unit-iv">Drill Unit IV</h3>
+<ol>
+<li>Evaluate <code>∫₀^∞ x⁶ e^{−2x} dx</code> (Gamma)
+</li>
+<li>Evaluate <code>∫₀^{π/2} sin³θ cos^{5/2}θ dθ</code> (Beta)
+</li>
+<li>Show <code>erf(x) + erfc(x) = 1</code>
+</li>
+<li>Express <code>x³ + 5x² + 12</code> in Legendre polynomials
+</li></ol>
+<hr>
+<h2 id="unit-v-remaining-bits-rest-is-in-notes-m2-unit5-laplace-md">UNIT V — remaining bits (rest is in <code>notes/m2-unit5-laplace.md</code>)</h2>
+<h3 id="type-c-inverse-unfactorable-quadratic-complete-the-square">Type C inverse — unfactorable quadratic → complete the square</h3>
+<p><code>s² + bs + c = (s+p)² + q²</code>, then match numerator:</p>
+<ul>
+<li><code>(s+p)/((s+p)²+q²) → e^{−pt} cos qt</code>
+</li>
+<li><code>q/((s+p)²+q²) → e^{−pt} sin qt</code>
+</li></ul>
+<h3 id="convolution">Convolution</h3>
+<p><code>L⁻¹{F(s)G(s)} = ∫₀ᵗ f(t−τ) g(τ) dτ</code>. Quotable pairs:</p>
+<ul>
+<li><code>1/((s²+a²)(s²+b²)) = (a sin at − b sin bt)/(ab(a²−b²))</code>
+</li>
+<li><code>s/((s²+a²)(s²+b²)) = (cos at − cos bt)/(b²−a²)</code>
+</li>
+<li><code>s²/((s²+a²)(s²+b²)) = (a sin at − b sin bt)/(a²−b²)</code>
+</li></ul>
+<h3 id="solving-an-ode-by-laplace-5-steps">Solving an ODE by Laplace — 5 steps</h3>
+<ol>
+<li>Take L of both sides.
+</li>
+<li>Sub initial conditions.
+</li>
+<li>Rearrange so Y(s) alone.
+</li>
+<li>Split (partial fractions / complete square).
+</li>
+<li>Inverse each piece; check y(0).
+</li></ol>
+<h3 id="drill-unit-v">Drill Unit V</h3>
+<ol>
+<li><code>L⁻¹{ (s+1)/(s²+6s+25) }</code> (Type C)
+</li>
+<li><code>L⁻¹{ s/((s²+4)(s²+9)) }</code> (convolution)
+</li>
+<li>Solve <code>y″ + 2y′ − 3y = 3, y(0)=4, y′(0)=−7</code> by Laplace
+</li></ol>
+<hr>
+<h2 id="end-of-day">End-of-day</h2>
+<ul>
+<li>Do a <strong>timed 20-min Part-A mock</strong> (2 short Qs per unit).
+</li>
+<li>Update the formula sheet and the weak-topics log in <code>progress/m2-progress.md</code>.
+</li></ul>
+    </article>
+  </main>
+</div>
+<footer>MCET &middot; AI &amp; DS &middot; M21 &middot; Osmania University</footer>
+</body>
+</html>
