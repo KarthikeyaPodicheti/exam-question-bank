@@ -117,6 +117,52 @@
     .fig-ds figcaption { color: #96a0b5; }
     .fig-ds figcaption b { color: #e6eaf2; }
   }
+  .cmp-wrap { margin: 12px 0 6px; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.45; }
+  .cmp th, .cmp td {
+    border: 1px solid #d9dee8; padding: 7px 9px; text-align: left; vertical-align: top;
+    color: #16181c;
+  }
+  .cmp thead th {
+    background: #f2f4f9; font-weight: 700; font-size: 12px;
+    text-transform: uppercase; letter-spacing: .05em; color: #4a5468;
+  }
+  .cmp td:first-child, .cmp tbody th { width: 27%; }
+  .cmp td.c::before, .cmp td.p::before { content: ""; }
+  .cmp tr:nth-child(even) td { background: #fafbfd; }
+  .cmp .hook {
+    margin: 8px 4px 2px; font-size: 12.5px; line-height: 1.5;
+    color: var(--muted-foreground, #5b6678);
+  }
+  .cmp .hook b { color: var(--foreground, #16181c); }
+  @media (prefers-color-scheme: dark) {
+    .cmp th, .cmp td { border-color: #28303f; color: #e6eaf2; }
+    .cmp thead th { background: #1c2230; color: #b6c0d4; }
+    .cmp tr:nth-child(even) td { background: #161b24; }
+    .cmp .hook { color: #96a0b5; }
+    .cmp .hook b { color: #e6eaf2; }
+  }
+  @media (max-width: 520px) {
+    .cmp { display: block; width: 100%; }
+    .cmp thead { display: none; }
+    .cmp tbody, .cmp tr { display: block; width: 100%; }
+    .cmp tr {
+      border: 1px solid #d9dee8; border-radius: 9px; margin: 0 0 9px;
+      padding: 2px 2px 7px; overflow: hidden;
+    }
+    .cmp th, .cmp td {
+      display: block; width: auto; border: 0; padding: 3px 10px;
+      background: transparent !important;
+    }
+    .cmp tr > :first-child { font-weight: 700; padding-top: 7px; }
+    .cmp td.c::before { content: "Cleaning \2014 "; font-weight: 700; color: #2a5bd7; }
+    .cmp td.p::before { content: "Preparation \2014 "; font-weight: 700; color: #b9770e; }
+    @media (prefers-color-scheme: dark) {
+      .cmp tr { border-color: #28303f; }
+      .cmp td.c::before { color: #7fb0ff; }
+      .cmp td.p::before { color: #e0a13a; }
+    }
+  }
 </style>
 <style>
 :root{
@@ -262,10 +308,27 @@ html body{background:#0e1117;padding:0}
 
 <div class="q">
   <div class="qh"><span class="n">7</span><span class="qt">Compare Data Cleaning and Data Preparation.</span><span class="mk">2</span></div>
-  <div class="a"><p>Data cleaning removes defects: missing values, duplicate records, outliers, wrong data
-  types and inconsistent formats. Data preparation shapes clean data for modelling: joining tables,
-  aggregating, encoding categorical variables, scaling, creating new features and splitting into train
-  and test sets. Cleaning is one stage inside the broader preparation activity.</p></div>
+  <div class="a"><p>Cleaning <b>fixes</b> bad data. Preparation <b>shapes</b> the clean data so a model
+  can use it. Cleaning is one step inside preparation, not a separate phase.</p>
+<div class="cmp-wrap">
+<table class="cmp">
+  <thead>
+    <tr><th>Basis</th><th>Data Cleaning</th><th>Data Preparation</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">What it does</th><td class="c">Fixes bad data</td><td class="p">Shapes clean data for the model</td></tr>
+    <tr><th scope="row">Simple words</th><td class="c">&ldquo;Repair it&rdquo;</td><td class="p">&ldquo;Make it ready&rdquo;</td></tr>
+    <tr><th scope="row">Works on</th><td class="c">Missing values, duplicates, outliers, wrong data types, bad formats</td><td class="p">Joining tables, aggregating, encoding categories, scaling, new features, train/test split</td></tr>
+    <tr><th scope="row">Order</th><td class="c">First</td><td class="p">Second, after cleaning</td></tr>
+    <tr><th scope="row">Output</th><td class="c">One clean table</td><td class="p">Final feature set given to the model</td></tr>
+    <tr><th scope="row">Scope</th><td class="c">Small, narrow job</td><td class="p">Bigger job &mdash; cleaning is one step inside it</td></tr>
+    <tr><th scope="row">Analogy</th><td class="c">Washing the vegetables</td><td class="p">Cutting, cooking and plating them</td></tr>
+  </tbody>
+</table>
+<p class="hook"><b>Remember:</b> cleaning <b>fixes</b> the data, preparation <b>shapes</b> it for the model.
+Cleaning is one step inside preparation.</p>
+</div>
+  </div>
 </div>
 
 <div class="q">
