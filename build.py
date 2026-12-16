@@ -32,6 +32,55 @@ PAGES = [
      "All units, condensed", "1PC509AD", "#4c8dff"),
 ]
 
+# Standalone HTML pages: copied as-is, wrapped with a back bar and the shared
+# colour variables the source file expects from its host.
+HTML_PAGES = [
+    ("ds-unit1-qa", "1PC509AD-ds-unit1-qa.html", "Data Science - Unit I Q&amp;A",
+     "Data science process + linear algebra, worked answers", "1PC509AD", "#4c8dff"),
+]
+
+WRAP_CSS = """<style>
+:root{
+  --foreground:#e6eaf2; --muted-foreground:#96a0b5; --primary:#e6eaf2;
+  --border:#28303f; --surface-recessed:#1c2230; --surface-attention:#2a2418;
+  --surface-selected:#1f2735; --warning-text:#f0b357;
+  --chart-1:#7c6cff; --chart-2:#4c8dff; --chart-3:#3fbf8f; --radius:8px;
+  --font-sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:light){
+  :root{
+    --foreground:#141a24; --muted-foreground:#5b6678; --primary:#141a24;
+    --border:#dfe4ee; --surface-recessed:#f2f4f9; --surface-attention:#fff8e6;
+    --surface-selected:#eef1f8; --warning-text:#8a5a00;
+    --chart-1:#5b48d6; --chart-2:#2a5bd7; --chart-3:#12805c;
+  }
+}
+html{scroll-behavior:smooth}
+html body{background:#0e1117;padding:0}
+@media (prefers-color-scheme:light){ html body{background:#f7f8fb} }
+.wrapbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;
+  align-items:center;padding:12px 22px;border-bottom:1px solid var(--border);
+  background:#151a23;font:600 13.5px/1.4 var(--font-sans)}
+@media (prefers-color-scheme:light){ .wrapbar{background:#fff} }
+.wrapbar a{color:var(--foreground);text-decoration:none}
+.wrapbar a:hover{color:#8fb4ff}
+.wrapbar .code{font:600 11px var(--font-mono);letter-spacing:.08em;
+  color:var(--muted-foreground);border:1px solid var(--border);border-radius:999px;
+  padding:3px 9px;background:var(--surface-recessed)}
+.wrapbody{max-width:780px;margin:0 auto;padding:30px 22px 90px}
+</style>
+"""
+
+BAR = ('<div class="wrapbar"><a href="index.html">&larr; All papers</a>'
+       '<span class="code">%s</span></div>\n<div class="wrapbody">')
+
+
+def wrap_html(raw, code):
+    raw = raw.replace("</head>", WRAP_CSS + "</head>", 1)
+    raw = raw.replace("<body>", "<body>\n" + BAR % code, 1)
+    return raw.replace("</body>", "</div>\n</body>", 1)
+
 
 def slug(text):
     text = re.sub(r"<[^>]+>", "", text)
@@ -398,6 +447,13 @@ def main():
             accent=accent, toc=toc or "<span></span>", src=src, body=body),
             encoding="utf-8")
         cards.append(CARD.format(slug=slug_, code=code, title=html.escape(title),
+                                 sub=html.escape(sub), accent=accent))
+
+    for slug_, src, title, sub, code, accent in HTML_PAGES:
+        raw = (SRC / src).read_text(encoding="utf-8").replace("\ufffd", "-")
+        (OUT / "source" / src).write_text(raw, encoding="utf-8")
+        (OUT / (slug_ + ".html")).write_text(wrap_html(raw, code), encoding="utf-8")
+        cards.append(CARD.format(slug=slug_, code=code, title=title,
                                  sub=html.escape(sub), accent=accent))
 
     (OUT / "index.html").write_text(INDEX.format(cards="\n".join(cards)), encoding="utf-8")

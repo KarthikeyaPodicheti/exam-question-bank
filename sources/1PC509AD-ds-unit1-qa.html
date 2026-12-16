@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1PC509AD Unit I — Exam Q&amp;A</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; }
+  body {
+    font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+    color: var(--foreground, #16181c);
+    font-size: 14.5px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  .doc { max-width: 720px; }
+
+  /* ---- masthead ---- */
+  header { padding-bottom: 14px; border-bottom: 2px solid var(--primary, #16181c); }
+  .kicker {
+    font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted-foreground, #6b7280); font-weight: 600;
+  }
+  h1 {
+    font-size: 25px; line-height: 1.2; margin: 6px 0 4px; font-weight: 700;
+    letter-spacing: -.015em;
+  }
+  .meta { font-size: 12.5px; color: var(--muted-foreground, #6b7280); }
+  .meta b { color: var(--foreground, #16181c); font-weight: 600; }
+
+  /* ---- sections ---- */
+  h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--muted-foreground, #6b7280); font-weight: 700;
+    margin: 30px 0 2px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border, #e5e7eb);
+  }
+
+  /* ---- question blocks ---- */
+  .q { padding: 15px 0; border-bottom: 1px solid var(--border, #eef0f2); }
+  .q:last-child { border-bottom: 0; }
+  .qh { display: flex; gap: 9px; align-items: baseline; }
+  .n {
+    flex: 0 0 auto; font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px; font-weight: 600; line-height: 18px;
+    min-width: 20px; height: 18px; text-align: center;
+    border-radius: 5px; padding: 0 4px;
+    background: var(--surface-selected, #eef2ff); color: var(--foreground, #16181c);
+  }
+  .qt { font-weight: 640; letter-spacing: -.005em; }
+  .mk {
+    flex: 0 0 auto; margin-left: auto; font-size: 10.5px; font-weight: 600;
+    color: var(--muted-foreground, #6b7280); border: 1px solid var(--border, #e5e7eb);
+    border-radius: 999px; padding: 0 7px; line-height: 16px; height: 17px;
+    white-space: nowrap;
+  }
+  .a { margin: 8px 0 0 29px; }
+  .a p { margin: 0 0 9px; }
+  .a p:last-child { margin-bottom: 0; }
+  .lead { color: var(--muted-foreground, #6b7280); font-size: 12px; font-weight: 600;
+          letter-spacing: .04em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+
+  /* ---- math / formula blocks ---- */
+  .f {
+    font-family: var(--font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+    font-size: 13px; line-height: 1.75;
+    background: var(--surface-recessed, #f5f6f8);
+    border-left: 3px solid var(--chart-2, #3b82f6);
+    border-radius: 0 var(--radius, 8px) var(--radius, 8px) 0;
+    padding: 10px 13px; margin: 9px 0;
+    white-space: pre-wrap; overflow-x: auto;
+  }
+  .steps { margin: 9px 0 0; padding-left: 0; list-style: none; counter-reset: s; }
+  .steps li {
+    counter-increment: s; position: relative; padding-left: 26px; margin-bottom: 6px;
+  }
+  .steps li::before {
+    content: "S" counter(s); position: absolute; left: 0; top: 1px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px; font-weight: 600;
+    color: var(--muted-foreground, #6b7280);
+  }
+  strong { font-weight: 660; }
+  em { font-style: normal; background: var(--surface-attention, #fff7cc);
+       padding: 0 2px; border-radius: 3px; color: var(--warning-text, inherit); }
+
+  footer {
+    margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--border, #e5e7eb);
+    font-size: 12px; color: var(--muted-foreground, #6b7280);
+  }
+
+  @media (max-width: 420px) {
+    body { font-size: 14px; } h1 { font-size: 21px; }
+    .a { margin-left: 0; }
+    .mk { display: none; }
+  }
+  @media print {
+    .mk { display: none; }
+    .q { break-inside: avoid; }
+    .f { background: #fff; border-left-color: #333; }
+  }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<header>
+  <div class="kicker">Data Science · 1PC509AD · Sem V</div>
+  <h1>Unit I — Data Science process &amp; linear algebra</h1>
+  <div class="meta">Model answers written in exam form. Part A <b>2 marks</b> each · Part B <b>8 marks</b> each ·
+  total <b>20 questions</b></div>
+</header>
+
+<h2>Part A — short answers</h2>
+
+<div class="q">
+  <div class="qh"><span class="n">1</span><span class="qt">Define Data Science.</span><span class="mk">2</span></div>
+  <div class="a"><p>Data Science is an interdisciplinary field that uses scientific methods, statistics,
+  computing and domain knowledge to extract meaningful insights and knowledge from structured and
+  unstructured data, and to support decision making.</p></div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">2</span><span class="qt">List any five real-world applications of Data Science.</span><span class="mk">2</span></div>
+  <div class="a"><p>(1) Fraud detection in banking. (2) Product recommendation in e-commerce.
+  (3) Disease diagnosis from medical records and scans. (4) Demand and sales forecasting in retail.
+  (5) Sentiment analysis on social media.</p></div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">3</span><span class="qt">Differentiate the roles of a Data Scientist and a Data Engineer.</span><span class="mk">2</span></div>
+  <div class="a"><p>A Data Engineer builds and maintains the infrastructure — data pipelines, ETL jobs,
+  databases and warehouses — that makes data available and reliable. A Data Scientist uses that prepared
+  data to perform analysis, build models and generate insights. In short, the engineer supplies clean
+  data and the scientist consumes it.</p></div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">4</span><span class="qt">What is Bayes' Theorem? Write its formula and explain each component.</span><span class="mk">2</span></div>
+  <div class="a">
+    <p>Bayes' theorem gives the probability of an event given prior knowledge of related conditions.</p>
+    <div class="f">P(A|B) = P(B|A) · P(A) / P(B)</div>
+    <p>P(A) = prior probability, P(B|A) = likelihood, P(B) = evidence or marginal probability,
+    P(A|B) = posterior probability.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">5</span><span class="qt">How do data scientists contribute in healthcare or finance?</span><span class="mk">2</span></div>
+  <div class="a"><p>In healthcare they predict disease risk from patient records, assist diagnosis from scans
+  and analyse drug response. In finance they build credit scoring and fraud detection models, forecast
+  markets and quantify risk. In both fields the contribution is prediction, detection of anomalies and
+  evidence-based decisions.</p></div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">6</span><span class="qt">Explain the life cycle of the Data Science process with neat labelling.</span><span class="mk">2</span></div>
+  <div class="a"><p>The eight stages are: (1) Problem definition, (2) Data collection, (3) Data cleaning
+  and preparation, (4) Exploratory data analysis, (5) Modelling, (6) Model evaluation, (7) Deployment,
+  (8) Monitoring and maintenance.</p>
+  <p>The cycle is iterative — poor evaluation sends the analyst back to modelling, and bad data quality
+  sends them back to collection.</p></div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">7</span><span class="qt">Compare Data Cleaning and Data Preparation.</span><span class="mk">2</span></div>
+  <div class="a"><p>Data cleaning removes defects: missing values, duplicate records, outliers, wrong data
+  types and inconsistent formats. Data preparation shapes clean data for modelling: joining tables,
+  aggregating, encoding categorical variables, scaling, creating new features and splitting into train
+  and test sets. Cleaning is one stage inside the broader preparation activity.</p></div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">8</span><span class="qt">Analyse the importance of EDA before model building.</span><span class="mk">2</span></div>
+  <div class="a"><p>EDA reveals distributions, missing values, outliers and relationships between variables.
+  It validates assumptions required by the chosen model, indicates which features are useful, and exposes
+  data quality problems early. Without EDA a model may be built on incorrect assumptions and give
+  misleading results.</p></div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">9</span><span class="qt">Explain the concept of correlation. What are the three types?</span><span class="mk">2</span></div>
+  <div class="a"><p>Correlation measures the strength and direction of a linear relationship between two
+  variables, with value r lying between −1 and +1. The three types are positive correlation (both variables
+  increase together), negative correlation (one increases while the other decreases) and zero or no
+  correlation (no linear relationship).</p></div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">10</span><span class="qt">Write the formulas for eigen values and eigen vectors.</span><span class="mk">2</span></div>
+  <div class="a">
+    <p>For a square matrix A, if a non-zero vector v and a scalar λ satisfy</p>
+    <div class="f">A · v = λ · v</div>
+    <p>then λ is an eigen value and v is the corresponding eigen vector. The eigen values come from the
+    characteristic equation <strong>det(A − λI) = 0</strong>, and the eigen vectors from solving
+    <strong>(A − λI)v = 0</strong> for each λ.</p>
+  </div>
+</div>
+
+<h2>Part B — long answers</h2>
+
+<div class="q">
+  <div class="qh"><span class="n">1</span><span class="qt">Explain with an example how gradient descent and optimization works.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p>Optimization means finding the parameter values that minimize a cost function J(θ), which measures
+    the error of the model. Gradient descent is an iterative method that repeatedly moves the parameters
+    in the direction of the negative gradient.</p>
+    <ol class="steps">
+      <li>Initialize θ with arbitrary values and choose a learning rate α.</li>
+      <li>Compute the gradient ∂J/∂θ at the current point.</li>
+      <li>Update θ := θ − α · ∂J/∂θ.</li>
+      <li>Repeat until J stops decreasing or a fixed number of iterations is reached.</li>
+    </ol>
+    <p style="margin-top:9px">The learning rate controls the step size. A very large α causes overshooting
+    and divergence; a very small α makes convergence extremely slow.</p>
+    <div class="f">J(θ) = (θ − 3)²      dJ/dθ = 2(θ − 3)
+θ = 0, α = 0.1
+θ₁ = 0 − 0.1(−6)   = 0.6
+θ₂ = 0.6 − 0.1(−4.8) = 1.08
+θ₃ = 1.464  →  converging to θ = 3</div>
+    <p>Variants are batch gradient descent (all samples per step), stochastic (one sample per step) and
+    mini-batch (a small batch per step).</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">2</span><span class="qt">Explain the complete Data Science process with all eight stages. Provide a real-world example.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p>(1) <strong>Problem definition</strong> — state the business question and success measure.
+    (2) <strong>Data collection</strong> — gather data from databases, logs, APIs and surveys.
+    (3) <strong>Data cleaning</strong> — handle missing values, duplicates, outliers and data types.
+    (4) <strong>Exploratory data analysis</strong> — summarize, visualize and test hypotheses.
+    (5) <strong>Modelling</strong> — apply regression, classification or clustering.
+    (6) <strong>Model evaluation</strong> — measure accuracy, R², precision and recall on held-out data.
+    (7) <strong>Deployment</strong> — integrate the model into an application or dashboard.
+    (8) <strong>Monitoring</strong> — track performance and retrain when data drifts.</p>
+    <p><strong>Example.</strong> A telecom company wants to reduce customer churn. It defines the goal as
+    reducing churn by 10 per cent. It collects call records, billing and complaint data. Missing values are
+    imputed and duplicate records removed. EDA shows churn is highest in the first three months. A logistic
+    regression model predicts churn probability. Evaluation gives recall of 0.82 on the test set. The model
+    is deployed so retention offers reach high-risk customers automatically, and its accuracy is monitored
+    monthly.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">3</span><span class="qt">Why are model evaluation and monitoring essential for maintaining accuracy over time?</span><span class="mk">8</span></div>
+  <div class="a">
+    <p><strong>Evaluation</strong> measures whether a model generalizes to unseen data rather than merely
+    memorizing training data. If a model is judged only on training data, overfitting goes undetected and
+    the deployed system fails.</p>
+    <p><strong>Monitoring</strong> is needed because the world changes. Customer behaviour, prices and
+    regulations shift, so the relationship the model learned becomes outdated — this is data drift and
+    concept drift. Left unchecked, accuracy degrades silently and decisions become wrong.</p>
+    <p>Monitoring includes tracking accuracy, precision and recall over time, watching input distributions,
+    detecting drift, and retraining on fresh data at a defined frequency. Together, evaluation proves the
+    model is good at launch, and monitoring keeps it good afterwards.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">4</span><span class="qt">Analyse the importance of EDA before model building.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p>EDA is the systematic exploration of data using summary statistics and plots before any model is
+    fitted. Its importance:</p>
+    <ol class="steps">
+      <li>Reveals the distribution and shape of each variable — skewness and outliers become visible.</li>
+      <li>Detects missing values, duplicates and impossible values.</li>
+      <li>Shows relationships between variables through scatter plots and the correlation matrix,
+      indicating which features are useful.</li>
+      <li>Checks model assumptions such as linearity, normality and equal variance.</li>
+      <li>Guides selection of the model family and required transformations.</li>
+      <li>Flags data leakage and class imbalance.</li>
+    </ol>
+    <p style="margin-top:9px">Common tools are <code>summary()</code>, <code>str()</code>, histograms, box
+    plots, scatter plots, correlation matrices and cross-tabulations. Example: in the mtcars dataset an EDA
+    shows mpg is roughly symmetric with a mild right skew, and weight is strongly negatively correlated
+    with mpg — pointing directly to a linear regression of mpg on weight.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">5</span><span class="qt">How are linear algebra concepts such as vectors and arrays useful in building a project?</span><span class="mk">8</span></div>
+  <div class="a">
+    <p>A dataset is naturally a matrix: rows are observations and columns are features. All computation is
+    then matrix algebra.</p>
+    <ol class="steps">
+      <li>Each record is a vector, so similarity between records is a distance between vectors — exactly
+      what KNN and K-means compute.</li>
+      <li>Matrix multiplication computes linear combinations, which is how regression and neural networks
+      transform inputs.</li>
+      <li>The dot product gives weighted sums and cosines, used in recommendations and text similarity.</li>
+      <li>Eigen values and eigen vectors are used in PCA for dimensionality reduction and in PageRank for
+      ranking.</li>
+      <li>SVD is the basis of matrix factorization for recommender systems.</li>
+      <li>Normalization of vectors keeps features on a comparable scale.</li>
+    </ol>
+    <p style="margin-top:9px"><strong>Example.</strong> In an image project each image is flattened into a
+    vector, the dataset becomes a matrix, PCA is computed through the covariance matrix eigen vectors, and
+    classification then uses vector distances.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">6</span><span class="qt">Consider a 2×2 matrix and find its eigen values and eigen vectors.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p>Let A = [[2, 1], [1, 2]].</p>
+    <div class="f">det(A − λI) = (2−λ)(2−λ) − 1 = λ² − 4λ + 3 = 0
+(λ − 3)(λ − 1) = 0   →   λ₁ = 3,  λ₂ = 1
+
+λ = 3 :  (A − 3I)v = 0  →  [[−1, 1], [1, −1]]·[x,y] = 0
+          −x + y = 0  →  y = x  →  v₁ = [1, 1]
+
+λ = 1 :  (A − I)v = 0   →  [[1, 1], [1, 1]]·[x,y] = 0
+          x + y = 0   →  y = −x  →  v₂ = [1, −1]</div>
+    <p><strong>Verification.</strong> A·[1,1] = [3,3] = 3·[1,1] and A·[1,−1] = [1,−1] = 1·[1,−1].
+    Since A is symmetric, the eigen vectors are orthogonal.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">7</span><span class="qt">A box has 3 red and 2 blue balls. Two balls are drawn one after another without replacement. Find the required probabilities.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p>Total balls = 5. Let A = first ball red, B = second ball red.</p>
+    <div class="f">P(A)              = 3/5 = 0.6
+P(both red)       = (3/5)(2/4) = 6/20 = 0.3
+P(2nd red)        = (3/5)(2/4) + (2/5)(3/4) = 0.3 + 0.3 = 0.6
+P(1st red | 2nd red) = 0.3 / 0.6 = 0.5</div>
+    <p>The second line applies the multiplication rule, the third the law of total probability, and the
+    fourth Bayes' theorem.</p>
+    <p><strong>Sample-space check.</strong> The ordered outcomes RR, RB, BR, BB have probabilities 0.3,
+    0.3, 0.3, 0.1, which sum to 1.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">8</span><span class="qt">Write the types of correlation along with an example.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p>(1) <strong>Positive correlation</strong> — both variables move in the same direction, r &gt; 0.
+    Example: height and weight of adults. (2) <strong>Negative correlation</strong> — one increases while
+    the other decreases, r &lt; 0. Example: age of a car and its resale value. (3) <strong>Zero
+    correlation</strong> — no linear relationship, r ≈ 0. Example: shoe size and intelligence score.</p>
+    <p>Correlation may also be classified by method: Pearson correlation measures linear association
+    between continuous variables, while Spearman rank correlation measures monotonic association using
+    ranks and is robust to outliers.</p>
+    <div class="f">r = Σ(xᵢ − x̄)(yᵢ − ȳ) / √[Σ(xᵢ − x̄)² · Σ(yᵢ − ȳ)²]      −1 ≤ r ≤ +1</div>
+    <p>A strong correlation does not prove causation.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">9</span><span class="qt">For vectors A and B find magnitude and dot product, find the Euclidean distance, and find the eigen values and eigen vectors of A = [[2,1],[1,2]].</span><span class="mk">8</span></div>
+  <div class="a">
+    <div class="f">(a)  ‖A‖ = √(a₁² + a₂² + … + aₙ²)
+     A·B = a₁b₁ + a₂b₂ + … + aₙbₙ
+
+(b)  d(x, y) = √Σ(xᵢ − yᵢ)²
+     x = [1,2,3], y = [4,6,3]  →  √(9 + 16 + 0) = 5
+
+(c)  det(A − λI) = λ² − 4λ + 3 = 0  →  λ₁ = 3, λ₂ = 1
+     λ = 3 → v₁ = [1,1]      λ = 1 → v₂ = [1,−1]</div>
+    <p><strong>SVD.</strong> Any matrix can be written as <strong>A = U Σ Vᵀ</strong>, where U and V are
+    orthogonal matrices and Σ is diagonal holding the singular values. The singular values are the square
+    roots of the eigen values of AᵀA. SVD generalizes eigen decomposition to non-square matrices and is used
+    in dimensionality reduction, image compression and recommender systems.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">10</span><span class="qt">Represent these as mathematical functions: vector, matrix multiplication, dot product, normalization, eigen values, SVD.</span><span class="mk">8</span></div>
+  <div class="a">
+    <div class="f">(i)   Vector        v = [v₁, v₂, …, vₙ] ∈ ℝⁿ
+                     v : {1,…,n} → ℝ
+
+(ii)  Matrix mult.  A (m×k) · B (k×n) = C (m×n)
+                     cᵢⱼ = Σₖ aᵢₖ · bₖⱼ
+
+(iii) Dot product    A·B = Σᵢ aᵢbᵢ = ‖A‖‖B‖cos θ
+
+(iv)  Normalization  â = a/‖a‖ = aᵢ/√Σaᵢ²
+                     x′ = (x − x_min)/(x_max − x_min)
+
+(v)   Eigen values   det(A − λI) = 0  →  roots of p(λ)
+                     A·v = λ·v  for non-zero v
+
+(vi)  SVD            A = U Σ Vᵀ
+                     σᵢ = √λᵢ(AᵀA), in decreasing order</div>
+    <p>Each entry is a function in the strict sense: it maps a defined input to exactly one output —
+    index to value for a vector, a pair of indices to a matrix entry, two vectors to a scalar for the dot
+    product, a vector to a unit vector for normalization, a matrix to a scalar set for eigen values, and a
+    matrix to three matrices for SVD.</p>
+  </div>
+</div>
+
+<footer>
+  Unit I is done. Drill: re-write Q6 and Q9(c) from memory, then Q7's four probabilities.
+  Next unit: II — descriptive statistics and inference.
+</footer>
+
+</div>
+</body>
+</html>
