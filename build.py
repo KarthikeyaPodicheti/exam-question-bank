@@ -39,6 +39,8 @@ HTML_PAGES = [
      "Data science process + linear algebra, worked answers", "1PC509AD", "#4c8dff"),
     ("ds-unit2-qa", "1PC509AD-ds-unit2-qa.html", "Data Science - Unit II Q&amp;A",
      "Descriptive statistics, EDA, inference, worked answers", "1PC509AD", "#4c8dff"),
+    ("ds-unit3-laq", "1PC509AD-ds-unit3-laq.html", "Data Science - Unit III LAQ",
+     "R programming - six Tier 1 long answers, worked", "1PC509AD", "#4c8dff"),
 ]
 
 WRAP_CSS = """<style>

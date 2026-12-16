@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1PC509AD Unit III — Tier 1 LAQ answers (R programming)</title>
+<style>
+  :root { color-scheme: light dark; --chart-4: #f08a5d; --chart-5: #c4a5ff; }
+  @media (prefers-color-scheme: light) { :root { --chart-4: #c2410c; --chart-5: #7c3aed; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; }
+  body { font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+    color: var(--foreground, #16181c); font-size: 14.5px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased; }
+  .doc { max-width: 720px; }
+  header { padding-bottom: 14px; border-bottom: 2px solid var(--primary, #16181c); }
+  .kicker { font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted-foreground, #6b7280); font-weight: 600; }
+  h1 { font-size: 24px; line-height: 1.22; margin: 6px 0 4px; font-weight: 700; letter-spacing: -.015em; }
+  .meta { font-size: 12.5px; color: var(--muted-foreground, #6b7280); }
+  .meta b { color: var(--foreground, #16181c); font-weight: 600; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--muted-foreground, #6b7280); font-weight: 700; margin: 30px 0 8px;
+    padding-bottom: 6px; border-bottom: 1px solid var(--border, #e5e7eb); }
+
+  .q { padding: 16px 0 4px; border-bottom: 1px solid var(--border, #eef0f2); }
+  .q:last-of-type { border-bottom: 0; }
+  .qh { display: flex; gap: 9px; align-items: baseline; margin-bottom: 10px; }
+  .n { flex: 0 0 auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px;
+    font-weight: 600; line-height: 18px; min-width: 20px; height: 18px; text-align: center;
+    border-radius: 5px; padding: 0 4px; background: var(--surface-selected, #eef2ff);
+    color: var(--foreground, #16181c); }
+  .qt { font-weight: 650; letter-spacing: -.005em; font-size: 15px; }
+  .mk { flex: 0 0 auto; margin-left: auto; font-size: 10.5px; font-weight: 600;
+    color: var(--muted-foreground, #6b7280); border: 1px solid var(--border, #e5e7eb);
+    border-radius: 999px; padding: 0 7px; line-height: 16px; height: 17px; white-space: nowrap; }
+
+  .a { margin-left: 0; }
+  .a p { margin: 0 0 9px; }
+  .a h4 { font-size: 13px; margin: 14px 0 6px; font-weight: 650;
+    color: var(--muted-foreground, #6b7280); text-transform: uppercase; letter-spacing: .05em; }
+  .f { font-family: var(--font-mono, ui-monospace, "SF Mono", Menlo, monospace); font-size: 12.5px;
+    line-height: 1.7; background: var(--surface-recessed, #f5f6f8);
+    border-left: 3px solid var(--chart-2, #3b82f6); border-radius: 0 var(--radius, 8px) var(--radius, 8px) 0;
+    padding: 10px 13px; margin: 9px 0; white-space: pre-wrap; overflow-x: auto; }
+  .out { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; line-height: 1.6;
+    background: var(--surface-recessed, #f5f6f8); border: 1px dashed var(--border, #cbd5e1);
+    border-radius: var(--radius, 8px); padding: 9px 12px; margin: 7px 0; color: var(--muted-foreground, #4b5563);
+    white-space: pre-wrap; overflow-x: auto; }
+  .out b { color: var(--foreground, #16181c); font-weight: 600; }
+  code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12.5px;
+    background: var(--surface-recessed, #f5f6f8); padding: 1px 4px; border-radius: 4px; }
+  ol.plain { margin: 9px 0 0; padding-left: 20px; } ol.plain li { margin-bottom: 5px; }
+  table { border-collapse: collapse; width: 100%; margin: 9px 0; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 9px; border: 1px solid var(--border, #e5e7eb); vertical-align: top; }
+  th { background: var(--surface-recessed, #f5f6f8); font-weight: 620; }
+  strong { font-weight: 660; }
+  .why { border-left: 3px solid var(--chart-1, #84cc16); padding-left: 11px; margin: 10px 0;
+    font-size: 13.5px; }
+  .why b { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--muted-foreground, #6b7280); margin-bottom: 2px; }
+  .warn { font-size: 12.5px; background: var(--surface-attention, #fff7cc);
+    color: var(--warning-text, inherit); border-radius: var(--radius, 8px); padding: 9px 12px; margin: 10px 0; }
+  .cap { font-size: 12px; color: var(--muted-foreground, #6b7280); }
+  svg { width: 100%; height: auto; display: block; margin: 8px 0; }
+  .rev { border: 1px solid var(--border, #e5e7eb); border-left: 3px solid var(--chart-1, #84cc16);
+    border-radius: var(--radius, 8px); padding: 12px 14px; margin-top: 12px; }
+  .rev ul { margin: 6px 0 0; padding-left: 18px; } .rev li { margin-bottom: 4px; }
+  footer { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--border, #e5e7eb);
+    font-size: 12px; color: var(--muted-foreground, #6b7280); }
+  @media (max-width: 420px) { body { font-size: 14px; } h1 { font-size: 20px; }
+    .mk { display: none; } table { font-size: 12px; } .f { font-size: 11.5px; } }
+  @media print { .mk { display: none; } .q { break-inside: avoid; } .f, .out { background: #fff; } }
+
+  .fig-ds {
+    margin: 16px 0 8px; padding: 10px 10px 4px;
+    border: 1px solid #e3e6ec; border-radius: 10px; background: transparent;
+  }
+  .fig-ds figcaption {
+    margin: 10px 4px 6px; font-size: 12.5px; line-height: 1.55;
+    color: var(--muted-foreground, #5b6678);
+  }
+  .fig-ds figcaption b { color: var(--foreground, #16181c); font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    .fig-ds { border-color: #28303f; }
+    .fig-ds figcaption { color: #96a0b5; }
+    .fig-ds figcaption b { color: #e6eaf2; }
+  }
+  .do, .a p.do {
+    margin: 10px 4px 0; padding: 8px 11px; border-left: 3px solid #2a5bd7;
+    background: #eef3fd; border-radius: 0 8px 8px 0; font-size: 12.5px; line-height: 1.55;
+    color: #33404f;
+  }
+  .do b { color: #1b3a7a; }
+  @media (prefers-color-scheme: dark) {
+    .do, .a p.do { background: #172031; color: #b6c0d4; }
+    .do b { color: #9cc0ff; }
+  }
+  @media print { .fig-ds { break-inside: avoid; } .do { background: #f4f7ff; } }
+
+.dsfig{width:100%;height:auto;display:block;margin:2px 0}
+.dsfig .ax{stroke:#8593ad;stroke-width:1.2;fill:none}
+.dsfig .th{stroke:#b9c4d6;stroke-width:.7;fill:none}
+.dsfig .d1{stroke:#2a5bd7;stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+.dsfig .d2{stroke:#b9770e;stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+.dsfig .d3{stroke:#8593ad;stroke-width:1.1;fill:none;stroke-dasharray:3 3}
+.dsfig .l1{stroke:#2a5bd7;stroke-width:2;fill:none}
+.dsfig .l2{stroke:#c2410c;stroke-width:2;fill:none}
+.dsfig .thick1{stroke:#2a5bd7;stroke-width:3.4;fill:none;opacity:.55}
+.dsfig .circ{fill:none;stroke:#b9c4d6;stroke-width:1.3;stroke-dasharray:4 4}
+.dsfig .p1{fill:#2a5bd7}
+.dsfig .p2{fill:#c2410c}
+.dsfig .p3{fill:#0f7a52}
+.dsfig .bx{fill:#f4f6fa;stroke:#cfd7e4;stroke-width:1.1}
+.dsfig .bxs{fill:#fbfcfe;stroke:#dbe2ec;stroke-width:1}
+.dsfig .bxh{fill:#e6ecf8;stroke:#cfd7e4;stroke-width:1}
+.dsfig .bxc{fill:#fff;stroke:#dbe2ec;stroke-width:1}
+.dsfig .bx2{fill:#fff8ec;stroke:#e6c99b;stroke-width:1.1}
+.dsfig .hl{fill:#2a5bd7;opacity:.12;stroke:none}
+.dsfig .bar{fill:#7fa6ea}
+.dsfig .cellp{fill:#2a5bd7}
+.dsfig .celln{fill:#c2410c}
+.dsfig .h1{fill:#2a5bd7}
+.dsfig .h2{fill:#c2410c}
+.dsfig .h3{fill:#8593ad}
+.dsfig .t{fill:#16181c;font:640 11.5px var(--font-sans,system-ui,sans-serif)}
+.dsfig .tb{fill:#16181c;font:700 12px var(--font-sans,system-ui,sans-serif)}
+.dsfig .ts{fill:#5b6678;font:500 10.5px var(--font-sans,system-ui,sans-serif)}
+.dsfig .tsw{fill:#fff;font:600 10.5px var(--font-sans,system-ui,sans-serif)}
+.dsfig .numw{fill:#fff;font:700 11px var(--font-sans,system-ui,sans-serif)}
+.dsfig .big{fill:#16181c;font:700 15px var(--font-sans,system-ui,sans-serif)}
+@media (prefers-color-scheme:dark){
+.dsfig .ax{stroke:#5b6a86}
+.dsfig .th{stroke:#39425a}
+.dsfig .d3{stroke:#5b6a86}
+.dsfig .l1{stroke:#7fb0ff}
+.dsfig .l2{stroke:#f08a5d}
+.dsfig .thick1{stroke:#7fb0ff}
+.dsfig .circ{stroke:#39425a}
+.dsfig .p1{fill:#7fb0ff}
+.dsfig .p2{fill:#f08a5d}
+.dsfig .p3{fill:#4ecfa0}
+.dsfig .bx{fill:#1b2230;stroke:#2c3547}
+.dsfig .bxs{fill:#151b26;stroke:#2c3547}
+.dsfig .bxh{fill:#233052;stroke:#2c3547}
+.dsfig .bxc{fill:#11161f;stroke:#2c3547}
+.dsfig .bx2{fill:#241d12;stroke:#4a3a24}
+.dsfig .hl{fill:#7fb0ff}
+.dsfig .bar{fill:#4a72b8}
+.dsfig .cellp{fill:#7fb0ff}
+.dsfig .celln{fill:#f08a5d}
+.dsfig .h1{fill:#7fb0ff}
+.dsfig .h2{fill:#f08a5d}
+.dsfig .h3{fill:#5b6a86}
+.dsfig .t,.dsfig .tb,.dsfig .big{fill:#e6eaf2}
+.dsfig .ts{fill:#96a0b5}
+}
+
+.dsfig .l3{stroke:#0f7a52;stroke-width:2;fill:none}
+.dsfig .bxg{fill:#ecf8f2;stroke:#bfe3d3;stroke-width:1.1}
+.dsfig .bxo{fill:#fdf1ea;stroke:#efcfbd;stroke-width:1.1}
+.dsfig .mono{fill:#1b3a7a;font:600 9.6px var(--font-mono,ui-monospace,Consolas,monospace)}
+.dsfig .tg{fill:#0f7a52;font:700 10.5px var(--font-sans,system-ui,sans-serif)}
+@media (prefers-color-scheme:dark){
+.dsfig .l3{stroke:#4ecfa0}
+.dsfig .bxg{fill:#10241c;stroke:#1f4a39}
+.dsfig .bxo{fill:#2a1a12;stroke:#52301f}
+.dsfig .mono{fill:#9cc0ff}
+.dsfig .tg{fill:#4ecfa0}
+}
+</style>
+<style>
+:root{
+  --foreground:#e6eaf2; --muted-foreground:#96a0b5; --primary:#e6eaf2;
+  --border:#28303f; --surface-recessed:#1c2230; --surface-attention:#2a2418;
+  --surface-selected:#1f2735; --warning-text:#f0b357;
+  --chart-1:#7c6cff; --chart-2:#4c8dff; --chart-3:#3fbf8f; --radius:8px;
+  --font-sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:light){
+  :root{
+    --foreground:#141a24; --muted-foreground:#5b6678; --primary:#141a24;
+    --border:#dfe4ee; --surface-recessed:#f2f4f9; --surface-attention:#fff8e6;
+    --surface-selected:#eef1f8; --warning-text:#8a5a00;
+    --chart-1:#5b48d6; --chart-2:#2a5bd7; --chart-3:#12805c;
+  }
+}
+html{scroll-behavior:smooth}
+html body{background:#0e1117;padding:0}
+@media (prefers-color-scheme:light){ html body{background:#f7f8fb} }
+.wrapbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;
+  align-items:center;padding:12px 22px;border-bottom:1px solid var(--border);
+  background:#151a23;font:600 13.5px/1.4 var(--font-sans)}
+@media (prefers-color-scheme:light){ .wrapbar{background:#fff} }
+.wrapbar a{color:var(--foreground);text-decoration:none}
+.wrapbar a:hover{color:#8fb4ff}
+.wrapbar .code{font:600 11px var(--font-mono);letter-spacing:.08em;
+  color:var(--muted-foreground);border:1px solid var(--border);border-radius:999px;
+  padding:3px 9px;background:var(--surface-recessed)}
+.wrapbody{max-width:780px;margin:0 auto;padding:30px 22px 90px}
+</style>
+</head>
+<body>
+<div class="wrapbar"><a href="index.html">&larr; All papers</a><span class="code">1PC509AD</span></div>
+<div class="wrapbody">
+<div class="doc">
+
+<header>
+  <div class="kicker">Data Science · 1PC509AD · Unit III · Tier 1 only</div>
+  <h1>R programming — the six answers worth 48 marks</h1>
+  <div class="meta">LAQ 7 · 8 · 1 · 6 · 9 · 10 from the QB. These four prepared blocks cover
+  <b>six</b> of the ten Unit III LAQs.</div>
+</header>
+
+<h2>Concept page — the one diagram that makes Unit III easy</h2>
+
+<div>
+  <svg viewBox="0 0 720 318" role="img" aria-label="R data structures: atomic vector feeds matrix and array; list feeds data frame; factor for categories">
+    <defs>
+      <marker id="mB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--chart-2, #3b82f6)"/>
+      </marker>
+      <marker id="mO" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--chart-4, #f08a5d)"/>
+      </marker>
+    </defs>
+
+    <text x="14" y="20" font-size="11" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">
+      Ask one question first: are all the elements the SAME type?</text>
+
+    <!-- row 1: homogeneous -->
+    <rect x="14" y="32" width="204" height="64" rx="7" fill="var(--surface-recessed, #f5f6f8)"
+          stroke="var(--chart-2, #3b82f6)" stroke-width="1.6"/>
+    <text x="24" y="56" font-size="12.5" font-weight="600" fill="var(--foreground, #16181c)" font-family="system-ui">atomic vector</text>
+    <text x="24" y="74" font-size="10.5" fill="var(--muted-foreground, #6b7280)" font-family="monospace">c(1, 2, 3)</text>
+    <text x="24" y="89" font-size="10" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">1-D · same type</text>
+
+    <line x1="221" y1="68" x2="252" y2="68" stroke="var(--chart-2, #3b82f6)" stroke-width="1.6" marker-end="url(#mB)"/>
+    <text x="238" y="58" font-size="9.5" text-anchor="middle" fill="var(--chart-2, #3b82f6)" font-family="system-ui">+1 dim</text>
+
+    <rect x="258" y="32" width="204" height="64" rx="7" fill="var(--surface-recessed, #f5f6f8)"
+          stroke="var(--chart-2, #3b82f6)" stroke-width="1.6"/>
+    <text x="268" y="56" font-size="12.5" font-weight="600" fill="var(--foreground, #16181c)" font-family="system-ui">matrix</text>
+    <text x="268" y="74" font-size="10.5" fill="var(--muted-foreground, #6b7280)" font-family="monospace">matrix(1:6, nrow=2)</text>
+    <text x="268" y="89" font-size="10" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">2-D · rows × columns</text>
+
+    <line x1="465" y1="68" x2="496" y2="68" stroke="var(--chart-2, #3b82f6)" stroke-width="1.6" marker-end="url(#mB)"/>
+    <text x="482" y="58" font-size="9.5" text-anchor="middle" fill="var(--chart-2, #3b82f6)" font-family="system-ui">+1 dim</text>
+
+    <rect x="502" y="32" width="204" height="64" rx="7" fill="var(--surface-recessed, #f5f6f8)"
+          stroke="var(--chart-2, #3b82f6)" stroke-width="1.6"/>
+    <text x="512" y="56" font-size="12.5" font-weight="600" fill="var(--foreground, #16181c)" font-family="system-ui">array</text>
+    <text x="512" y="74" font-size="10.5" fill="var(--muted-foreground, #6b7280)" font-family="monospace">array(1:18, dim=c(3,3,2))</text>
+    <text x="512" y="89" font-size="10" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">n-D · 3 rows × 3 cols × 2 layers</text>
+
+    <text x="14" y="116" font-size="11" font-weight="600" fill="var(--chart-2, #3b82f6)" font-family="system-ui">
+      YES — same type → only the number of dimensions changes</text>
+
+    <!-- row 2: mixed types -->
+    <rect x="14" y="142" width="204" height="64" rx="7" fill="var(--surface-recessed, #f5f6f8)"
+          stroke="var(--chart-4, #f08a5d)" stroke-width="1.6"/>
+    <text x="24" y="166" font-size="12.5" font-weight="600" fill="var(--foreground, #16181c)" font-family="system-ui">list</text>
+    <text x="24" y="184" font-size="10.5" fill="var(--muted-foreground, #6b7280)" font-family="monospace">list(1, "a", TRUE)</text>
+    <text x="24" y="199" font-size="10" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">1-D · any type</text>
+
+    <line x1="221" y1="178" x2="252" y2="178" stroke="var(--chart-4, #f08a5d)" stroke-width="1.6" marker-end="url(#mO)"/>
+    <text x="238" y="168" font-size="9.5" text-anchor="middle" fill="var(--chart-4, #f08a5d)" font-family="system-ui">columns</text>
+
+    <rect x="258" y="142" width="204" height="64" rx="7" fill="var(--surface-recessed, #f5f6f8)"
+          stroke="var(--chart-4, #f08a5d)" stroke-width="1.6"/>
+    <text x="268" y="166" font-size="12.5" font-weight="600" fill="var(--foreground, #16181c)" font-family="system-ui">data frame</text>
+    <text x="268" y="184" font-size="10.5" fill="var(--muted-foreground, #6b7280)" font-family="monospace">data.frame(id, name, marks)</text>
+    <text x="268" y="199" font-size="10" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">2-D · equal-length columns</text>
+
+    <rect x="502" y="142" width="204" height="64" rx="7" fill="var(--surface-recessed, #f5f6f8)"
+          stroke="var(--chart-5, #c4a5ff)" stroke-width="1.6"/>
+    <text x="512" y="166" font-size="12.5" font-weight="600" fill="var(--foreground, #16181c)" font-family="system-ui">factor</text>
+    <text x="512" y="184" font-size="10.5" fill="var(--muted-foreground, #6b7280)" font-family="monospace">factor(c("low","high"))</text>
+    <text x="512" y="199" font-size="10" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">categories → integer codes</text>
+
+    <text x="14" y="226" font-size="11" font-weight="600" fill="var(--chart-4, #f08a5d)" font-family="system-ui">
+      NO — mixed types → you need a list, and a data frame is a list of equal-length vectors</text>
+
+    <!-- exam line box -->
+    <rect x="14" y="242" width="692" height="62" rx="7" fill="var(--surface-attention, #fff8e6)"
+          stroke="var(--border, #e5e7eb)" stroke-width="1"/>
+    <text x="26" y="266" font-size="11.2" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">
+      <tspan font-weight="700" fill="var(--foreground, #16181c)">Exam line to write:</tspan> R has five core data structures — vector, matrix, array, list, data frame —</text>
+    <text x="26" y="289" font-size="11.2" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">
+      plus the factor for categorical data. Gate question: same type? → vector / matrix / array; mixed? → list / data frame.</text>
+  </svg>
+  <p class="cap">One gate decides everything: <strong>same type → vector / matrix / array</strong>;
+  <strong>mixed types → list / data frame</strong>. If you can draw this from memory, LAQ 6 answers itself.</p>
+</div>
+
+<div class="why">
+  <b>Why R is built this way</b>
+  <p>A statistical dataset is a rectangle where each column has one type (numeric age, text name, logical
+  flag) but different columns have different types. No homogeneous structure can hold that. So R stores a
+  data frame internally as a <em>list of vectors of equal length</em>. That single fact explains why
+  <code>df$col</code> works, why <code>lapply(df, mean)</code> works, and why mixing a character into a
+  numeric vector silently converts everything to text.</p>
+</div>
+
+<h2>LAQ 7 — Arrays in R</h2>
+
+<div class="q">
+  <div class="qh"><span class="n">7</span>
+    <span class="qt">(a) Define an array and its purpose (b) create a 3×3×2 array and perform operations (c) explain indexing</span>
+    <span class="mk">8</span></div>
+  <div class="a">
+
+    <h4>(a) Definition and purpose</h4>
+    <p>An array in R is a <strong>multi-dimensional, homogeneous</strong> data structure that stores elements
+    of the same data type in two or more dimensions. It is created with the
+    <code>array(data, dim = c(...), dimnames = ...)</code> function.</p>
+    <p><strong>Purpose.</strong> An array is used when data is naturally indexed by more than two
+    dimensions — for example the marks of 3 students in 3 subjects measured over 2 semesters, or an image
+    stored as rows × columns × colour channels. A matrix cannot represent such data because it holds only
+    two indices. Arrays also allow vectorised arithmetic over all elements at once, which removes the need
+    for nested loops.</p>
+    <p><strong>Characteristics.</strong> Homogeneous type; dimensions reported by <code>dim()</code>;
+    total length = product of dimensions; elements filled <strong>column-wise</strong> by default;
+    supports dimension names; a matrix is simply a two-dimensional array.</p>
+
+    <h4>(b) Creating a 3×3×2 array and performing operations</h4>
+    <div class="f"># create: 18 elements arranged as 3 rows × 3 columns × 2 layers
+a &lt;- array(1:18, dim = c(3, 3, 2))
+
+dim(a)                       # 3 3 2
+length(a)                    # 18
+a                            # prints layer 1, then layer 2
+
+# arithmetic is element-wise over the whole array
+a * 2                        # every element doubled
+a + 10                       # every element plus 10
+sqrt(a)                      # element-wise square root
+
+# operations across a dimension
+apply(a, c(1, 2), sum)       # 3×3 matrix: each cell summed across the 2 layers
+apply(a, 3, sum)             # total of layer 1 and layer 2
+rowSums(a[, , 1])            # row totals of the first layer
+colMeans(a[, , 2])           # column means of the second layer
+
+# name the dimensions (makes the answer look complete)
+dimnames(a) &lt;- list(c("r1","r2","r3"), c("c1","c2","c3"), c("Sem1","Sem2"))
+a["r1", "c2", "Sem2"]</div>
+    <div class="out"><b>dim(a)</b> → 3 3 2
+<b>apply(a, c(1,2), sum)</b> → each entry is a[i,j,1] + a[i,j,2], i.e.
+     [,1] [,2] [,3]
+[1,]   11   17   23
+[2,]   13   19   25
+[3,]   15   21   27</div>
+
+    <h4>(c) Indexing in arrays</h4>
+    <p>An array is indexed with one subscript per dimension: <code>a[i, j, k]</code>. Leaving a position
+    blank means "all values in that dimension".</p>
+    <div class="f">a[1, , 1]          # row 1 of layer 1        → 1 4 7
+a[, , 2]           # the whole second layer
+a[2, 3, ]          # row 2, column 3, both layers
+a["r1","c1","Sem1"] # index by dimension names
+a[a &gt; 10]          # logical indexing → all elements above 10</div>
+    <p><strong>Result shape matters.</strong> Dropping a dimension collapses the result: <code>a[1, , 1]</code>
+    returns a plain vector. Writing <code>a[1, , 1, drop = FALSE]</code> preserves the array structure.
+    This is the detail that separates a full-mark answer from a partial one.</p>
+
+    <div class="why">
+      <b>One line to remember</b>
+      <p>Array = same type + more than two dimensions. Index with one number per dimension; a blank index
+      means "everything along that dimension".</p>
+    </div>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 330" role="img" aria-label="Two 3 by 3 layers of an array filled column-wise, summed cell by cell with apply"><defs><marker id="a31b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a31o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a31g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><text class="mono" x="12.0" y="16.0" text-anchor="start">a &lt;- array(1:18, dim = c(3, 3, 2))   &#8212;   3 rows &#215; 3 columns &#215; 2 layers, filled column-wise</text><text class="t" x="108.0" y="34.0" text-anchor="middle">Layer 1 &#183; Sem1</text><text class="t" x="332.0" y="34.0" text-anchor="middle">Layer 2 &#183; Sem2</text><text class="t" x="530.0" y="34.0" text-anchor="middle">apply(a, c(1,2), sum)</text><text class="ts" x="68.0" y="48.0" text-anchor="middle">c1</text><text class="ts" x="108.0" y="48.0" text-anchor="middle">c2</text><text class="ts" x="148.0" y="48.0" text-anchor="middle">c3</text><text class="ts" x="292.0" y="48.0" text-anchor="middle">c1</text><text class="ts" x="332.0" y="48.0" text-anchor="middle">c2</text><text class="ts" x="372.0" y="48.0" text-anchor="middle">c3</text><text class="ts" x="490.0" y="48.0" text-anchor="middle">c1</text><text class="ts" x="530.0" y="48.0" text-anchor="middle">c2</text><text class="ts" x="570.0" y="48.0" text-anchor="middle">c3</text><text class="ts" x="40.0" y="73.0" text-anchor="end">r1</text><text class="ts" x="40.0" y="103.0" text-anchor="end">r2</text><text class="ts" x="40.0" y="133.0" text-anchor="end">r3</text><rect class="bxc" x="48.0" y="54.0" width="40" height="30"/><text class="t" x="68.0" y="73.0" text-anchor="middle">1</text><rect class="bxc" x="88.0" y="54.0" width="40" height="30"/><rect class="hl" x="88.0" y="54.0" width="40" height="30"/><text class="t" x="108.0" y="73.0" text-anchor="middle">4</text><rect class="bxc" x="128.0" y="54.0" width="40" height="30"/><text class="t" x="148.0" y="73.0" text-anchor="middle">7</text><rect class="bxc" x="48.0" y="84.0" width="40" height="30"/><text class="t" x="68.0" y="103.0" text-anchor="middle">2</text><rect class="bxc" x="88.0" y="84.0" width="40" height="30"/><text class="t" x="108.0" y="103.0" text-anchor="middle">5</text><rect class="bxc" x="128.0" y="84.0" width="40" height="30"/><text class="t" x="148.0" y="103.0" text-anchor="middle">8</text><rect class="bxc" x="48.0" y="114.0" width="40" height="30"/><text class="t" x="68.0" y="133.0" text-anchor="middle">3</text><rect class="bxc" x="88.0" y="114.0" width="40" height="30"/><text class="t" x="108.0" y="133.0" text-anchor="middle">6</text><rect class="bxc" x="128.0" y="114.0" width="40" height="30"/><text class="t" x="148.0" y="133.0" text-anchor="middle">9</text><rect class="bxc" x="272.0" y="54.0" width="40" height="30"/><text class="t" x="292.0" y="73.0" text-anchor="middle">10</text><rect class="bxc" x="312.0" y="54.0" width="40" height="30"/><rect class="hl" x="312.0" y="54.0" width="40" height="30"/><text class="t" x="332.0" y="73.0" text-anchor="middle">13</text><rect class="bxc" x="352.0" y="54.0" width="40" height="30"/><text class="t" x="372.0" y="73.0" text-anchor="middle">16</text><rect class="bxc" x="272.0" y="84.0" width="40" height="30"/><text class="t" x="292.0" y="103.0" text-anchor="middle">11</text><rect class="bxc" x="312.0" y="84.0" width="40" height="30"/><text class="t" x="332.0" y="103.0" text-anchor="middle">14</text><rect class="bxc" x="352.0" y="84.0" width="40" height="30"/><text class="t" x="372.0" y="103.0" text-anchor="middle">17</text><rect class="bxc" x="272.0" y="114.0" width="40" height="30"/><text class="t" x="292.0" y="133.0" text-anchor="middle">12</text><rect class="bxc" x="312.0" y="114.0" width="40" height="30"/><text class="t" x="332.0" y="133.0" text-anchor="middle">15</text><rect class="bxc" x="352.0" y="114.0" width="40" height="30"/><text class="t" x="372.0" y="133.0" text-anchor="middle">18</text><rect class="bxc" x="470.0" y="54.0" width="40" height="30"/><text class="t" x="490.0" y="73.0" text-anchor="middle">11</text><rect class="bxc" x="510.0" y="54.0" width="40" height="30"/><rect class="hl" x="510.0" y="54.0" width="40" height="30"/><text class="t" x="530.0" y="73.0" text-anchor="middle">17</text><rect class="bxc" x="550.0" y="54.0" width="40" height="30"/><text class="t" x="570.0" y="73.0" text-anchor="middle">23</text><rect class="bxc" x="470.0" y="84.0" width="40" height="30"/><text class="t" x="490.0" y="103.0" text-anchor="middle">13</text><rect class="bxc" x="510.0" y="84.0" width="40" height="30"/><text class="t" x="530.0" y="103.0" text-anchor="middle">19</text><rect class="bxc" x="550.0" y="84.0" width="40" height="30"/><text class="t" x="570.0" y="103.0" text-anchor="middle">25</text><rect class="bxc" x="470.0" y="114.0" width="40" height="30"/><text class="t" x="490.0" y="133.0" text-anchor="middle">15</text><rect class="bxc" x="510.0" y="114.0" width="40" height="30"/><text class="t" x="530.0" y="133.0" text-anchor="middle">21</text><rect class="bxc" x="550.0" y="114.0" width="40" height="30"/><text class="t" x="570.0" y="133.0" text-anchor="middle">27</text><line class="l1" x1="174.0" y1="99.0" x2="266.0" y2="99.0" marker-end="url(#a31b)"/><line class="l1" x1="396.0" y1="99.0" x2="464.0" y2="99.0" marker-end="url(#a31b)"/><text class="ts" x="220.0" y="91.0" text-anchor="middle">same (i,j)</text><text class="ts" x="430.0" y="91.0" text-anchor="middle">sum layers</text><text class="ts" x="48.0" y="162.0" text-anchor="start">column-wise: 1&#8211;9 in layer 1, 10&#8211;18 in layer 2</text><text class="ts" x="470.0" y="162.0" text-anchor="start">each cell = a[i,j,1] + a[i,j,2]</text><text class="ts" x="470.0" y="177.0" text-anchor="start">highlighted: 4 + 13 = 17</text><rect class="bx2" x="12.0" y="190.0" width="696.0" height="128.0" rx="9"/><text class="mono" x="26.0" y="214.0" text-anchor="start">a[2, 3, 1]</text><text class="ts" x="200.0" y="214.0" text-anchor="start">= 8   &#8594;   row 2, column 3, layer 1</text><text class="mono" x="26.0" y="241.0" text-anchor="start">a[1, , 1]</text><text class="ts" x="200.0" y="241.0" text-anchor="start">= 1 4 7   &#8594;   blank = all columns; returns a plain vector</text><text class="mono" x="26.0" y="268.0" text-anchor="start">a[ , , 2]</text><text class="ts" x="200.0" y="268.0" text-anchor="start">&#8594;   the whole second layer: 10 &#8230; 18</text><text class="mono" x="26.0" y="295.0" text-anchor="start">a[a &gt; 10]</text><text class="ts" x="200.0" y="295.0" text-anchor="start">&#8594;   logical indexing: 11 &#8230; 18</text></svg>
+      <figcaption><b>Fig. B1 — a 3×3×2 array: two layers filled column-wise, summed cell by cell.</b> Column-wise fill puts 1–9 in layer 1 and 10–18 in layer 2; apply(a, c(1,2), sum) adds matching cells (4 + 13 = 17). The box lists the four indexing patterns to write.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> two 3×3 grids labelled Layer 1 and Layer 2, arrows into the sum grid 11 17 23 / 13 19 25 / 15 21 27, then the four lines: a[2,3,1] = 8, a[1,,1] = 1 4 7, a[,,2], a[a > 10].</p>
+  </div>
+</div>
+
+<h2>LAQ 8 — Matrices in R</h2>
+
+<div class="q">
+  <div class="qh"><span class="n">8</span>
+    <span class="qt">(a) Define a matrix and its characteristics (b) create a matrix and do addition, multiplication, transpose, inverse (c) real-life applications</span>
+    <span class="mk">8</span></div>
+  <div class="a">
+
+    <h4>(a) Definition and characteristics</h4>
+    <p>A matrix in R is a <strong>two-dimensional, homogeneous</strong> array in which every element has the
+    same data type. It is created with <code>matrix(data, nrow, ncol, byrow, dimnames)</code>.</p>
+    <p><strong>Characteristics.</strong> Two dimensions only, reported by <code>dim()</code>; number of
+    elements = <code>nrow × ncol</code>; filled <strong>column-wise</strong> unless <code>byrow = TRUE</code>;
+    a single type throughout, so mixing text and numbers converts everything to text; supports row and
+    column names; supports matrix algebra operators that are distinct from element-wise operators.</p>
+
+    <h4>(b) Creation and operations</h4>
+    <div class="f">A &lt;- matrix(c(1, 2, 3, 4), nrow = 2, byrow = TRUE)   # [[1,2],[3,4]]
+B &lt;- matrix(c(5, 6, 7, 8), nrow = 2, byrow = TRUE)   # [[5,6],[7,8]]
+
+A + B          # addition, element by element
+A - B          # subtraction
+A * B          # ELEMENT-WISE multiplication  → [[5,12],[21,32]]
+A %*% B        # MATRIX multiplication        → [[19,22],[43,50]]
+t(A)           # transpose                    → [[1,3],[2,4]]
+solve(A)       # inverse                      → [[-2,1],[1.5,-0.5]]
+det(A)         # determinant = -2 (non-zero, so inverse exists)
+diag(A)        # diagonal elements → 1 4
+dim(A); nrow(A); ncol(A)</div>
+    <div class="out"><b>A %*% B</b>
+     [,1] [,2]
+[1,]   19   22
+[2,]   43   50
+(row 1 · column 1 = 1×5 + 2×7 = 19, etc.)</div>
+    <p><strong>Verify the inverse by hand</strong> in the exam — it earns the method marks:
+    det(A) = 1(4) − 2(3) = −2, so A⁻¹ = (1/−2)·[[4, −2], [−3, 1]] = [[−2, 1], [1.5, −0.5]].</p>
+
+    <h4>(c) Real-life applications</h4>
+    <ol class="plain">
+      <li><strong>Datasets</strong> — any table of observations × features is a matrix; regression solves
+      with XᵀX.</li>
+      <li><strong>Covariance and correlation matrices</strong> — summarise relationships between many
+      variables at once.</li>
+      <li><strong>Image and graphics processing</strong> — an image is a matrix of pixel intensities;
+      rotation and scaling are matrix multiplications.</li>
+      <li><strong>Machine learning</strong> — neural network layers compute weight-matrix products;
+      distance matrices drive KNN and clustering.</li>
+      <li><strong>Operations research and networks</strong> — transition matrices in Markov chains,
+      adjacency matrices in social network analysis, PageRank.</li>
+    </ol>
+
+    <div class="warn"><strong>Marks trap:</strong> <code>*</code> is element-wise, <code>%*%</code> is true
+    matrix multiplication. Writing <code>*</code> where the question says "multiplication" loses the core
+    marks of a 4-mark half. Say both in the answer and show both outputs.</div>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 318" role="img" aria-label="Matrix operations: A times B element-wise, A percent-percent B row by column, transpose and inverse"><defs><marker id="a32b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a32o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a32g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><text class="mono" x="12.0" y="16.0" text-anchor="start">A = matrix(c(1,2,3,4), nrow=2, byrow=TRUE)   &#183;   B = matrix(c(5,6,7,8), nrow=2, byrow=TRUE)</text><text class="tb" x="56.0" y="42.0" text-anchor="middle">A</text><text class="ts" x="56.0" y="128.0" text-anchor="middle">input</text><text class="tb" x="168.0" y="42.0" text-anchor="middle">B</text><text class="ts" x="168.0" y="128.0" text-anchor="middle">input</text><text class="tb" x="280.0" y="42.0" text-anchor="middle">A * B</text><text class="ts" x="280.0" y="128.0" text-anchor="middle">element-wise</text><text class="tb" x="392.0" y="42.0" text-anchor="middle">A %*% B</text><text class="ts" x="392.0" y="128.0" text-anchor="middle">row &#183; column</text><text class="tb" x="504.0" y="42.0" text-anchor="middle">t(A)</text><text class="ts" x="504.0" y="128.0" text-anchor="middle">transpose</text><text class="tb" x="616.0" y="42.0" text-anchor="middle">solve(A)</text><text class="ts" x="616.0" y="128.0" text-anchor="middle">inverse</text><rect class="bxc" x="14.0" y="50.0" width="42" height="30"/><rect class="hl" x="14.0" y="50.0" width="42" height="30"/><text class="t" x="35.0" y="69.0" text-anchor="middle">1</text><rect class="bxc" x="56.0" y="50.0" width="42" height="30"/><rect class="hl" x="56.0" y="50.0" width="42" height="30"/><text class="t" x="77.0" y="69.0" text-anchor="middle">2</text><rect class="bxc" x="14.0" y="80.0" width="42" height="30"/><text class="t" x="35.0" y="99.0" text-anchor="middle">3</text><rect class="bxc" x="56.0" y="80.0" width="42" height="30"/><text class="t" x="77.0" y="99.0" text-anchor="middle">4</text><rect class="bxc" x="126.0" y="50.0" width="42" height="30"/><rect class="celln" x="126.0" y="50.0" width="42" height="30" style="opacity:.22"/><text class="t" x="147.0" y="69.0" text-anchor="middle">5</text><rect class="bxc" x="168.0" y="50.0" width="42" height="30"/><text class="t" x="189.0" y="69.0" text-anchor="middle">6</text><rect class="bxc" x="126.0" y="80.0" width="42" height="30"/><rect class="celln" x="126.0" y="80.0" width="42" height="30" style="opacity:.22"/><text class="t" x="147.0" y="99.0" text-anchor="middle">7</text><rect class="bxc" x="168.0" y="80.0" width="42" height="30"/><text class="t" x="189.0" y="99.0" text-anchor="middle">8</text><rect class="bxc" x="238.0" y="50.0" width="42" height="30"/><text class="t" x="259.0" y="69.0" text-anchor="middle">5</text><rect class="bxc" x="280.0" y="50.0" width="42" height="30"/><text class="t" x="301.0" y="69.0" text-anchor="middle">12</text><rect class="bxc" x="238.0" y="80.0" width="42" height="30"/><text class="t" x="259.0" y="99.0" text-anchor="middle">21</text><rect class="bxc" x="280.0" y="80.0" width="42" height="30"/><text class="t" x="301.0" y="99.0" text-anchor="middle">32</text><rect class="bxc" x="350.0" y="50.0" width="42" height="30"/><rect class="bxg" x="350.0" y="50.0" width="42" height="30" rx="2"/><text class="t" x="371.0" y="69.0" text-anchor="middle">19</text><rect class="bxc" x="392.0" y="50.0" width="42" height="30"/><text class="t" x="413.0" y="69.0" text-anchor="middle">22</text><rect class="bxc" x="350.0" y="80.0" width="42" height="30"/><text class="t" x="371.0" y="99.0" text-anchor="middle">43</text><rect class="bxc" x="392.0" y="80.0" width="42" height="30"/><text class="t" x="413.0" y="99.0" text-anchor="middle">50</text><rect class="bxc" x="462.0" y="50.0" width="42" height="30"/><text class="t" x="483.0" y="69.0" text-anchor="middle">1</text><rect class="bxc" x="504.0" y="50.0" width="42" height="30"/><text class="t" x="525.0" y="69.0" text-anchor="middle">3</text><rect class="bxc" x="462.0" y="80.0" width="42" height="30"/><text class="t" x="483.0" y="99.0" text-anchor="middle">2</text><rect class="bxc" x="504.0" y="80.0" width="42" height="30"/><text class="t" x="525.0" y="99.0" text-anchor="middle">4</text><rect class="bxc" x="574.0" y="50.0" width="42" height="30"/><text class="t" x="595.0" y="69.0" text-anchor="middle">&#8722;2</text><rect class="bxc" x="616.0" y="50.0" width="42" height="30"/><text class="t" x="637.0" y="69.0" text-anchor="middle">1</text><rect class="bxc" x="574.0" y="80.0" width="42" height="30"/><text class="t" x="595.0" y="99.0" text-anchor="middle">1.5</text><rect class="bxc" x="616.0" y="80.0" width="42" height="30"/><text class="t" x="637.0" y="99.0" text-anchor="middle">&#8722;0.5</text><text class="ts" x="12.0" y="148.0" text-anchor="start">A %*% B[1,1] = (row 1 of A) &#183; (col 1 of B) = 1&#215;5 + 2&#215;7 = 19   &#183;   A * B[1,1] = 1&#215;5 = 5</text><text class="ts" x="12.0" y="164.0" text-anchor="start">blue = row 1 of A   &#183;   orange = column 1 of B   &#183;   green = the answer cell   &#183;   det(A) = 4 &#8722; 6 = &#8722;2</text><rect class="bx2" x="12.0" y="180.0" width="336.0" height="126.0" rx="9"/><text class="t" x="24.0" y="200.0" text-anchor="start">Check the inverse: solve(A) %*% A = I&#8322;</text><text class="ts" x="64.0" y="218.0" text-anchor="middle">solve(A)</text><rect class="bxc" x="24.0" y="224.0" width="40" height="28"/><text class="t" x="44.0" y="242.0" text-anchor="middle">&#8722;2</text><rect class="bxc" x="64.0" y="224.0" width="40" height="28"/><text class="t" x="84.0" y="242.0" text-anchor="middle">1</text><rect class="bxc" x="24.0" y="252.0" width="40" height="28"/><text class="t" x="44.0" y="270.0" text-anchor="middle">1.5</text><rect class="bxc" x="64.0" y="252.0" width="40" height="28"/><text class="t" x="84.0" y="270.0" text-anchor="middle">&#8722;0.5</text><text class="ts" x="168.0" y="218.0" text-anchor="middle">A</text><rect class="bxc" x="128.0" y="224.0" width="40" height="28"/><text class="t" x="148.0" y="242.0" text-anchor="middle">1</text><rect class="bxc" x="168.0" y="224.0" width="40" height="28"/><text class="t" x="188.0" y="242.0" text-anchor="middle">2</text><rect class="bxc" x="128.0" y="252.0" width="40" height="28"/><text class="t" x="148.0" y="270.0" text-anchor="middle">3</text><rect class="bxc" x="168.0" y="252.0" width="40" height="28"/><text class="t" x="188.0" y="270.0" text-anchor="middle">4</text><text class="ts" x="272.0" y="218.0" text-anchor="middle">I&#8322;</text><rect class="bxc" x="232.0" y="224.0" width="40" height="28"/><text class="t" x="252.0" y="242.0" text-anchor="middle">1</text><rect class="bxc" x="272.0" y="224.0" width="40" height="28"/><text class="t" x="292.0" y="242.0" text-anchor="middle">0</text><rect class="bxc" x="232.0" y="252.0" width="40" height="28"/><text class="t" x="252.0" y="270.0" text-anchor="middle">0</text><rect class="bxc" x="272.0" y="252.0" width="40" height="28"/><text class="t" x="292.0" y="270.0" text-anchor="middle">1</text><text class="t" x="122.0" y="268.0" text-anchor="middle">&#215;</text><text class="t" x="226.0" y="268.0" text-anchor="middle">=</text><text class="ts" x="24.0" y="296.0" text-anchor="start">verify by hand: det(A) = 1&#183;4 &#8722; 2&#183;3 = &#8722;2 &#8800; 0 &#8594; inverse exists</text><rect class="bx" x="360.0" y="180.0" width="348.0" height="126.0" rx="9"/><text class="t" x="372.0" y="200.0" text-anchor="start">Where matrices are used</text><text class="ts" x="372.0" y="222.0" text-anchor="start">&#8226; datasets: rows &#215; features (X&#7488;X in regression)</text><text class="ts" x="372.0" y="239.0" text-anchor="start">&#8226; covariance and correlation matrices</text><text class="ts" x="372.0" y="256.0" text-anchor="start">&#8226; image = matrix of pixel intensities</text><text class="ts" x="372.0" y="273.0" text-anchor="start">&#8226; ML: weight matrices, distance matrices</text><text class="ts" x="372.0" y="290.0" text-anchor="start">&#8226; Markov transition &#183; adjacency matrices</text></svg>
+      <figcaption><b>Fig. B2 — A, B and the four operations: A*B, A%*%B, t(A), solve(A).</b> A*B multiplies matching cells (1×5 = 5); A%*%B takes row 1 of A · column 1 of B (1×5 + 2×7 = 19). The inverse multiplies back to I₂.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> A and B as 2×2 grids, then A*B = [[5,12],[21,32]], A%*%B = [[19,22],[43,50]], t(A) = [[1,3],[2,4]], solve(A) = [[−2,1],[1.5,−0.5]]; underline det(A) = −2.</p>
+  </div>
+</div>
+
+<h2>LAQ 1 — Preprocessing workflow and the seven plots</h2>
+
+<div class="q">
+  <div class="qh"><span class="n">1</span>
+    <span class="qt">Design a preprocessing workflow for mtcars/Iris/Titanic including loading, cleaning, missing values and splitting, and visualise the data with histogram, box plot, stem-and-leaf, bar plot, pie chart, strip chart and frequency polygon</span>
+    <span class="mk">8</span></div>
+  <div class="a">
+
+    <h4>Part 1 — Workflow (write as numbered steps, 3 marks)</h4>
+    <ol class="plain">
+      <li><strong>Load</strong> — <code>data(mtcars)</code> or <code>read.csv()</code>.</li>
+      <li><strong>Inspect</strong> — <code>str()</code>, <code>summary()</code>, <code>dim()</code>,
+      <code>head()</code>.</li>
+      <li><strong>Clean types</strong> — convert categorical columns with <code>as.factor()</code>, numbers
+      with <code>as.numeric()</code>.</li>
+      <li><strong>Missing values</strong> — count with <code>colSums(is.na(df))</code>; remove with
+      <code>na.omit()</code> or impute with median.</li>
+      <li><strong>Duplicates and outliers</strong> — <code>duplicated()</code>; IQR rule for outliers.</li>
+      <li><strong>Transform</strong> — log for skewed variables, <code>scale()</code> for distance-based
+      models.</li>
+      <li><strong>Split</strong> — 70/30 train and test using <code>sample()</code>.</li>
+    </ol>
+
+    <h4>Part 2 — The seven plots (5 marks: 7 plots, ~40 seconds each)</h4>
+    <div class="f">data(mtcars)
+
+# 1. HISTOGRAM — distribution of one numeric variable
+hist(mtcars$mpg, breaks = 10, col = "skyblue",
+     main = "Distribution of MPG", xlab = "mpg")
+
+# 2. BOX PLOT — median, quartiles, outliers; here grouped by cylinder
+boxplot(mpg ~ cyl, data = mtcars, col = "orange",
+        main = "MPG by cylinder", xlab = "cylinders", ylab = "mpg")
+
+# 3. STEM AND LEAF — exact values with shape, no information lost
+stem(mtcars$mpg)
+
+# 4. BAR PLOT — counts of a categorical variable
+counts &lt;- table(mtcars$cyl)
+barplot(counts, col = "green", main = "Number of cars by cylinder",
+        xlab = "cylinders", ylab = "count")
+
+# 5. PIE CHART — share of total (use only for a few categories)
+pie(counts, labels = c("4 cyl", "6 cyl", "8 cyl"), main = "Cylinder share")
+
+# 6. STRIP CHART — every observation plotted, jittered so points do not overlap
+stripchart(mtcars$mpg ~ mtcars$cyl, vertical = TRUE, method = "jitter",
+           pch = 19, col = "blue", main = "MPG spread by cylinder")
+
+# 7. FREQUENCY POLYGON — histogram bin midpoints joined by lines
+h &lt;- hist(mtcars$mpg, plot = FALSE)
+plot(h$mids, h$counts, type = "l", lwd = 2, col = "red",
+     main = "Frequency polygon of MPG", xlab = "mpg", ylab = "frequency")</div>
+
+    <h4>Part 3 — one line saying what each plot is for (this is what earns the last mark)</h4>
+    <table>
+      <tr><th>Plot</th><th>What it shows</th></tr>
+      <tr><td>Histogram</td><td>Shape of a numeric distribution — skew, modes, gaps</td></tr>
+      <tr><td>Box plot</td><td>Median, quartiles, spread and outliers; compares groups side by side</td></tr>
+      <tr><td>Stem and leaf</td><td>Distribution with every original value visible</td></tr>
+      <tr><td>Bar plot</td><td>Frequency of categories</td></tr>
+      <tr><td>Pie chart</td><td>Proportion of a whole; only for few categories</td></tr>
+      <tr><td>Strip chart</td><td>Every observation, reveals clustering and outliers in small samples</td></tr>
+      <tr><td>Frequency polygon</td><td>Same information as a histogram, easier to compare two distributions</td></tr>
+    </table>
+
+    <div class="why">
+      <b>Answer strategy</b>
+      <p>You will not be marked on the console output — you are marked on whether seven correct plot
+      commands appear. Write the code compactly, one plot per two lines, and put the "what it shows"
+      table underneath. Do not attempt to draw the graphs in the answer sheet unless asked.</p>
+    </div>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 412" role="img" aria-label="Preprocessing workflow and seven small plot sketches: histogram, box plot, stem-and-leaf, bar plot, pie chart, strip chart, frequency polygon"><defs><marker id="a33b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a33o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a33g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><rect class="bxh" x="12.0" y="6.0" width="94.0" height="26.0" rx="6"/><text class="ts" x="59.0" y="23.0" text-anchor="middle">1 Load</text><rect class="bxh" x="112.0" y="6.0" width="94.0" height="26.0" rx="6"/><text class="ts" x="159.0" y="23.0" text-anchor="middle">2 Inspect</text><rect class="bxh" x="212.0" y="6.0" width="94.0" height="26.0" rx="6"/><text class="ts" x="259.0" y="23.0" text-anchor="middle">3 Types</text><rect class="bxh" x="312.0" y="6.0" width="94.0" height="26.0" rx="6"/><text class="ts" x="359.0" y="23.0" text-anchor="middle">4 Missing</text><rect class="bxh" x="412.0" y="6.0" width="94.0" height="26.0" rx="6"/><text class="ts" x="459.0" y="23.0" text-anchor="middle">5 Outliers</text><rect class="bxh" x="512.0" y="6.0" width="94.0" height="26.0" rx="6"/><text class="ts" x="559.0" y="23.0" text-anchor="middle">6 Transform</text><rect class="bxh" x="612.0" y="6.0" width="94.0" height="26.0" rx="6"/><text class="ts" x="659.0" y="23.0" text-anchor="middle">7 Split</text><rect class="bxs" x="12.0" y="44.0" width="168.0" height="166.0" rx="8"/><text class="t" x="22.0" y="63.0" text-anchor="start">1 &#183; Histogram</text><rect class="bar" x="28.0" y="154.0" width="16" height="8" rx="1.5"/><rect class="bar" x="46.0" y="146.0" width="16" height="16" rx="1.5"/><rect class="bar" x="64.0" y="132.0" width="16" height="30" rx="1.5"/><rect class="bar" x="82.0" y="118.0" width="16" height="44" rx="1.5"/><rect class="bar" x="100.0" y="124.0" width="16" height="38" rx="1.5"/><rect class="bar" x="118.0" y="136.0" width="16" height="26" rx="1.5"/><rect class="bar" x="136.0" y="146.0" width="16" height="16" rx="1.5"/><rect class="bar" x="154.0" y="153.0" width="16" height="9" rx="1.5"/><line class="ax" x1="24.0" y1="162.0" x2="168.0" y2="162.0"/><text class="ts" x="28.0" y="181.0" text-anchor="start">bins of mpg</text><text class="mono" x="22.0" y="199.0" text-anchor="start">hist(mpg, breaks=10)</text><rect class="bxs" x="188.0" y="44.0" width="168.0" height="166.0" rx="8"/><text class="t" x="198.0" y="63.0" text-anchor="start">2 &#183; Box plot</text><line class="ax" x1="200.0" y1="128.0" x2="344.0" y2="128.0"/><line class="ax" x1="210.0" y1="128.0" x2="244.0" y2="128.0"/><line class="ax" x1="296.0" y1="128.0" x2="330.0" y2="128.0"/><line class="ax" x1="210.0" y1="118.0" x2="210.0" y2="138.0"/><line class="ax" x1="330.0" y1="118.0" x2="330.0" y2="138.0"/><rect class="bx" x="244.0" y="110.0" width="52.0" height="36.0" rx="7"/><line class="l2" x1="268.0" y1="110.0" x2="268.0" y2="146.0"/><circle class="p2" cx="338.0" cy="103.0" r="3.6"/><text class="ts" x="204.0" y="181.0" text-anchor="start">box = middle 50%</text><text class="mono" x="198.0" y="199.0" text-anchor="start">boxplot(mpg ~ cyl)</text><rect class="bxs" x="364.0" y="44.0" width="168.0" height="166.0" rx="8"/><text class="t" x="374.0" y="63.0" text-anchor="start">3 &#183; Stem-and-leaf</text><text class="mono" x="380.0" y="96.0" text-anchor="start">1 | 5 8</text><text class="mono" x="380.0" y="114.0" text-anchor="start">2 | 0 1 3 6 7</text><text class="mono" x="380.0" y="132.0" text-anchor="start">3 | 0 2 4</text><text class="ts" x="380.0" y="156.0" text-anchor="start">1 | 5 means 15 mpg</text><text class="ts" x="380.0" y="181.0" text-anchor="start">every value is kept</text><text class="mono" x="374.0" y="199.0" text-anchor="start">stem(mpg)</text><rect class="bxs" x="540.0" y="44.0" width="168.0" height="166.0" rx="8"/><text class="t" x="550.0" y="63.0" text-anchor="start">4 &#183; Bar plot</text><line class="ax" x1="554.0" y1="158.0" x2="694.0" y2="158.0"/><rect class="bar" x="576.0" y="128.0" width="24" height="30" rx="1.5"/><text class="ts" x="588.0" y="123.0" text-anchor="middle">11</text><text class="ts" x="588.0" y="172.0" text-anchor="middle">4</text><rect class="bar" x="612.0" y="138.0" width="24" height="20" rx="1.5"/><text class="ts" x="624.0" y="133.0" text-anchor="middle">7</text><text class="ts" x="624.0" y="172.0" text-anchor="middle">6</text><rect class="bar" x="648.0" y="120.0" width="24" height="38" rx="1.5"/><text class="ts" x="660.0" y="115.0" text-anchor="middle">14</text><text class="ts" x="660.0" y="172.0" text-anchor="middle">8</text><text class="mono" x="550.0" y="199.0" text-anchor="start">barplot(table(cyl))</text><rect class="bxs" x="12.0" y="218.0" width="168.0" height="166.0" rx="8"/><text class="t" x="22.0" y="237.0" text-anchor="start">5 &#183; Pie chart</text><path class="p1" d="M96.0,292.0 L96.0,258.0 A34,34 0 0 1 124.3,310.9 Z"/><path class="p2" d="M96.0,292.0 L124.3,310.9 A34,34 0 0 1 83.0,323.4 Z"/><path class="p3" d="M96.0,292.0 L83.0,323.4 A34,34 0 0 1 96.0,258.0 Z"/><text class="ts" x="96.0" y="346.0" text-anchor="middle">4:34% &#183; 6:22% &#183; 8:44%</text><text class="mono" x="22.0" y="373.0" text-anchor="start">pie(table(cyl))</text><rect class="bxs" x="188.0" y="218.0" width="168.0" height="166.0" rx="8"/><text class="t" x="198.0" y="237.0" text-anchor="start">6 &#183; Strip chart</text><line class="ax" x1="202.0" y1="332.0" x2="342.0" y2="332.0"/><text class="ts" x="232.0" y="346.0" text-anchor="middle">4</text><circle class="p1" cx="226.0" cy="258.0" r="2.3"/><circle class="p1" cx="234.0" cy="262.0" r="2.3"/><circle class="p1" cx="237.0" cy="264.0" r="2.3"/><circle class="p1" cx="229.0" cy="268.0" r="2.3"/><circle class="p1" cx="232.0" cy="272.0" r="2.3"/><circle class="p1" cx="238.0" cy="274.0" r="2.3"/><circle class="p1" cx="227.0" cy="278.0" r="2.3"/><circle class="p1" cx="235.0" cy="282.0" r="2.3"/><circle class="p1" cx="230.0" cy="286.0" r="2.3"/><circle class="p1" cx="236.0" cy="290.0" r="2.3"/><circle class="p1" cx="228.0" cy="294.0" r="2.3"/><text class="ts" x="276.0" y="346.0" text-anchor="middle">6</text><circle class="p1" cx="270.0" cy="268.0" r="2.3"/><circle class="p1" cx="278.0" cy="274.0" r="2.3"/><circle class="p1" cx="281.0" cy="278.0" r="2.3"/><circle class="p1" cx="273.0" cy="282.0" r="2.3"/><circle class="p1" cx="276.0" cy="286.0" r="2.3"/><circle class="p1" cx="282.0" cy="290.0" r="2.3"/><circle class="p1" cx="271.0" cy="296.0" r="2.3"/><text class="ts" x="320.0" y="346.0" text-anchor="middle">8</text><circle class="p1" cx="314.0" cy="278.0" r="2.3"/><circle class="p1" cx="322.0" cy="284.0" r="2.3"/><circle class="p1" cx="325.0" cy="288.0" r="2.3"/><circle class="p1" cx="317.0" cy="292.0" r="2.3"/><circle class="p1" cx="320.0" cy="296.0" r="2.3"/><circle class="p1" cx="326.0" cy="300.0" r="2.3"/><circle class="p1" cx="315.0" cy="302.0" r="2.3"/><circle class="p1" cx="323.0" cy="306.0" r="2.3"/><circle class="p1" cx="318.0" cy="308.0" r="2.3"/><circle class="p1" cx="324.0" cy="312.0" r="2.3"/><circle class="p1" cx="316.0" cy="314.0" r="2.3"/><circle class="p1" cx="321.0" cy="318.0" r="2.3"/><circle class="p1" cx="325.0" cy="322.0" r="2.3"/><text class="mono" x="198.0" y="373.0" text-anchor="start">stripchart(mpg ~ cyl)</text><rect class="bxs" x="364.0" y="218.0" width="168.0" height="166.0" rx="8"/><text class="t" x="374.0" y="237.0" text-anchor="start">7 &#183; Frequency polygon</text><line class="ax" x1="378.0" y1="332.0" x2="518.0" y2="332.0"/><path class="l1" d="M388.0,324.0 L408.0,306.0 L428.0,286.0 L448.0,292.0 L468.0,304.0 L488.0,316.0 L508.0,326.0"/><circle class="p1" cx="388.0" cy="324.0" r="2.5"/><circle class="p1" cx="408.0" cy="306.0" r="2.5"/><circle class="p1" cx="428.0" cy="286.0" r="2.5"/><circle class="p1" cx="448.0" cy="292.0" r="2.5"/><circle class="p1" cx="468.0" cy="304.0" r="2.5"/><circle class="p1" cx="488.0" cy="316.0" r="2.5"/><circle class="p1" cx="508.0" cy="326.0" r="2.5"/><text class="mono" x="374.0" y="351.0" text-anchor="start">h &lt;- hist(mpg, plot=F)</text><text class="mono" x="374.0" y="364.0" text-anchor="start">plot(h$mids, h$counts,</text><text class="mono" x="398.0" y="377.0" text-anchor="start">type = "l")</text><rect class="bx2" x="540.0" y="218.0" width="168.0" height="166.0" rx="8"/><text class="t" x="550.0" y="237.0" text-anchor="start">How to pick a plot</text><text class="ts" x="550.0" y="262.0" text-anchor="start">&#8226; one numeric variable:</text><text class="ts" x="550.0" y="278.0" text-anchor="start">   hist / boxplot / stem</text><text class="ts" x="550.0" y="294.0" text-anchor="start">&#8226; categories: barplot,</text><text class="ts" x="550.0" y="310.0" text-anchor="start">   pie (only a few classes)</text><text class="ts" x="550.0" y="326.0" text-anchor="start">&#8226; every point: stripchart</text><text class="ts" x="550.0" y="342.0" text-anchor="start">&#8226; compare two: polygon</text><text class="ts" x="550.0" y="358.0" text-anchor="start">&#8226; 7 commands = the marks</text><text class="ts" x="12.0" y="400.0" text-anchor="start">Workflow (top) = first 3 marks &#183; seven commands = next 4 marks &#183; the one-line purpose of each plot = the last mark.</text></svg>
+      <figcaption><b>Fig. B3 — the seven-step workflow and the seven plot sketches with their R commands.</b> Each plot card shows the shape on the page and the exact command. The last card is the one-line rule for picking the right plot.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> a row of seven step chips (Load → Split), then seven small sketches — histogram, box plot, stem-and-leaf, bar plot, pie chart, strip chart, frequency polygon — with the command written under each.</p>
+  </div>
+</div>
+
+<h2>LAQ 6 — R objects</h2>
+
+<div class="q">
+  <div class="qh"><span class="n">6</span>
+    <span class="qt">Explain what an R object is. Describe at least three types of R objects with examples.</span>
+    <span class="mk">8</span></div>
+  <div class="a">
+    <p><strong>Definition.</strong> An R object is any entity that R creates and stores in memory and to
+    which a name can be assigned with the assignment operator <code>&lt;-</code>. Everything in R is an
+    object — a single number, a vector, a function, a dataset, even a plot. Each object has a
+    <strong>name</strong>, a <strong>value</strong>, a <strong>type</strong> (what it holds) and a
+    <strong>class</strong> (how functions should treat it), which are inspected with
+    <code>class()</code>, <code>typeof()</code>, <code>str()</code> and <code>length()</code>.</p>
+
+    <p><strong>Types of R objects.</strong></p>
+
+    <p><strong>1. Vector</strong> — a one-dimensional collection of elements of the <em>same</em> type.
+    The basic building block of R; even a single number is a vector of length one.</p>
+    <div class="f">v &lt;- c(10, 20, 30, 40)
+class(v)      # "numeric"
+length(v)     # 4
+v[2]          # 20
+v * 2         # 20 40 60 80  (vectorised — no loop needed)</div>
+
+    <p><strong>2. List</strong> — a one-dimensional collection that may hold elements of
+    <em>different</em> types, including other lists. This is the only structure that can mix types.</p>
+    <div class="f">l &lt;- list(name = "Ram", marks = c(80, 90), pass = TRUE)
+l$name        # "Ram"
+l[["marks"]]  # 80 90   → returns the CONTENT
+l[2]          # a sub-list containing the marks vector
+length(l)     # 3</div>
+
+    <p><strong>3. Matrix</strong> — a two-dimensional homogeneous structure.</p>
+    <div class="f">m &lt;- matrix(1:6, nrow = 2, byrow = TRUE)
+dim(m)        # 2 3
+m[1, ]        # first row</div>
+
+    <p><strong>4. Array</strong> — homogeneous, three or more dimensions.</p>
+    <div class="f">a &lt;- array(1:12, dim = c(3, 2, 2))</div>
+
+    <p><strong>5. Factor</strong> — a categorical variable stored internally as integer codes with text
+    labels. Essential for regression and classification, because R must know which columns are categories.</p>
+    <div class="f">f &lt;- factor(c("low", "high", "low", "medium"))
+levels(f)     # "high" "low" "medium"
+nlevels(f)    # 3
+table(f)      # counts per category</div>
+
+    <p><strong>6. Data frame</strong> — a two-dimensional table whose columns may have different types
+    but must be of equal length. It is the standard structure for a dataset, and internally it is a list of
+    vectors.</p>
+    <div class="f">df &lt;- data.frame(id = 1:3,
+                 name = c("A", "B", "C"),
+                 marks = c(45, 67, 89))
+str(df)       # 'data.frame': 3 obs. of 3 variables
+df$marks      # column access
+df[df$marks &gt; 60, ]   # filtered rows</div>
+
+    <p><strong>Conclusion.</strong> The choice of object is decided by two questions: are all elements the
+    same type, and how many dimensions does the data need? Same type in one dimension gives a vector,
+    two dimensions a matrix, more than two an array; mixed types in one dimension give a list, and mixed
+    types in two dimensions give a data frame.</p>
+
+    <div class="warn"><strong>The trap:</strong> <code>l[2]</code> returns a <em>list</em> of length one;
+    <code>l[[2]]</code> returns the <em>element itself</em>. <code>l$marks</code> is shorthand for
+    <code>l[["marks"]]</code>. State this explicitly — it is the single most common 2-mark loss in this
+    unit.</div>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 430" role="img" aria-label="An R object anatomy, a mixed-type list, bracket versus double-bracket access, and the six types"><defs><marker id="a34b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a34o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a34g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><text class="tb" x="12.0" y="22.0" text-anchor="start">An R object = name + value + class</text><rect class="p1" x="16.0" y="36.0" width="40.0" height="32.0" rx="6"/><text class="numw" x="36" y="52" text-anchor="middle" dominant-baseline="central">v</text><line class="l1" x1="60.0" y1="52.0" x2="82.0" y2="52.0" marker-end="url(#a34b)"/><rect class="bxc" x="86.0" y="36.0" width="42.0" height="32.0" rx="7"/><text class="t" x="107.0" y="56.0" text-anchor="middle">10</text><rect class="bxc" x="130.0" y="36.0" width="42.0" height="32.0" rx="7"/><text class="t" x="151.0" y="56.0" text-anchor="middle">20</text><rect class="bxc" x="174.0" y="36.0" width="42.0" height="32.0" rx="7"/><text class="t" x="195.0" y="56.0" text-anchor="middle">30</text><text class="mono" x="16.0" y="88.0" text-anchor="start">v &lt;- c(10, 20, 30)</text><text class="mono" x="16.0" y="105.0" text-anchor="start">class(v)   &#8594; "numeric"</text><text class="mono" x="16.0" y="122.0" text-anchor="start">length(v)  &#8594; 3</text><text class="mono" x="16.0" y="139.0" text-anchor="start">v[2] &#8594; 20 &#183; v * 2 &#8594; 20 40 60</text><text class="tb" x="280.0" y="22.0" text-anchor="start">A list: one object, slots of any type</text><rect class="bx" x="280.0" y="36.0" width="424.0" height="96.0" rx="8"/><line class="th" x1="288.0" y1="68.0" x2="696.0" y2="68.0"/><line class="th" x1="288.0" y1="100.0" x2="696.0" y2="100.0"/><text class="mono" x="292.0" y="56.0" text-anchor="start">name</text><text class="mono" x="292.0" y="88.0" text-anchor="start">marks</text><text class="mono" x="292.0" y="120.0" text-anchor="start">pass</text><text class="mono" x="380.0" y="56.0" text-anchor="start">"Ram"</text><rect class="bxh" x="378.0" y="72.0" width="30.0" height="22.0" rx="4"/><text class="ts" x="393.0" y="88.0" text-anchor="middle">80</text><rect class="bxh" x="410.0" y="72.0" width="30.0" height="22.0" rx="4"/><text class="ts" x="425.0" y="88.0" text-anchor="middle">90</text><text class="ts" x="452.0" y="88.0" text-anchor="start">&#8592; a vector inside a slot</text><text class="mono" x="380.0" y="120.0" text-anchor="start">TRUE</text><text class="mono" x="280.0" y="152.0" text-anchor="start">l &lt;- list(name = "Ram", marks = c(80, 90), pass = TRUE)</text><text class="tb" x="12.0" y="186.0" text-anchor="start">The 2-mark trap: [ ] keeps the wrapper, [[ ]] opens it</text><text class="mono" x="16.0" y="210.0" text-anchor="start">l[2]</text><text class="mono" x="250.0" y="210.0" text-anchor="start">l[[2]]</text><rect class="bxo" x="16.0" y="218.0" width="160.0" height="38.0" rx="7"/><text class="ts" x="96.0" y="242.0" text-anchor="middle">still a list (length 1)</text><rect class="bxg" x="250.0" y="218.0" width="160.0" height="38.0" rx="7"/><rect class="bxh" x="312.0" y="226.0" width="34.0" height="22.0" rx="4"/><text class="ts" x="329.0" y="242.0" text-anchor="middle">80</text><rect class="bxh" x="348.0" y="226.0" width="34.0" height="22.0" rx="4"/><text class="ts" x="365.0" y="242.0" text-anchor="middle">90</text><text class="ts" x="266.0" y="242.0" text-anchor="start">vector &#8594;</text><text class="mono" x="430.0" y="230.0" text-anchor="start">l$marks is shorthand for l[["marks"]]</text><text class="ts" x="430.0" y="248.0" text-anchor="start">l[2][[1]] reaches the same numbers</text><text class="ts" x="12.0" y="274.0" text-anchor="start">l[2] returns a list of length 1 &#8212; the wrapper slot. l[[2]] returns its content: 80 90.</text><text class="tb" x="12.0" y="302.0" text-anchor="start">Six types of R objects &#8212; decide by type first, then by dimensions</text><rect class="bxs" x="12.0" y="312.0" width="228.0" height="44.0" rx="7"/><text class="t" x="22.0" y="329.0" text-anchor="start">1 &#183; Vector</text><text class="ts" x="22.0" y="346.0" text-anchor="start">c(10, 20, 30) &#8212; 1-D, same type</text><rect class="bxs" x="244.0" y="312.0" width="228.0" height="44.0" rx="7"/><text class="t" x="254.0" y="329.0" text-anchor="start">2 &#183; List</text><text class="ts" x="254.0" y="346.0" text-anchor="start">list(1, "a", TRUE) &#8212; 1-D, mixed</text><rect class="bxs" x="476.0" y="312.0" width="228.0" height="44.0" rx="7"/><text class="t" x="486.0" y="329.0" text-anchor="start">3 &#183; Matrix</text><text class="ts" x="486.0" y="346.0" text-anchor="start">matrix(1:6, nrow=2) &#8212; 2-D, same</text><rect class="bxs" x="12.0" y="362.0" width="228.0" height="44.0" rx="7"/><text class="t" x="22.0" y="379.0" text-anchor="start">4 &#183; Array</text><text class="ts" x="22.0" y="396.0" text-anchor="start">array(1:12, dim=c(3,2,2)) &#8212; n-D</text><rect class="bxs" x="244.0" y="362.0" width="228.0" height="44.0" rx="7"/><text class="t" x="254.0" y="379.0" text-anchor="start">5 &#183; Factor</text><text class="ts" x="254.0" y="396.0" text-anchor="start">factor(c("low","high")) &#8212; categories</text><rect class="bxs" x="476.0" y="362.0" width="228.0" height="44.0" rx="7"/><text class="t" x="486.0" y="379.0" text-anchor="start">6 &#183; Data frame</text><text class="ts" x="486.0" y="396.0" text-anchor="start">data.frame(id, name, marks) &#8212; table</text></svg>
+      <figcaption><b>Fig. B4 — what an R object is, the list trap l[2] vs l[[2]], and the six types.</b> Every object is a named value with a type and a class. The list box shows why l[2] keeps the wrapper while l[[2]] opens it; the bottom grid is the six types to name.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> one box v <- c(10,20,30) with its three cells, a list box with name / marks / pass, two small boxes for l[2] (still a list) and l[[2]] (80 90), and six type chips.</p>
+  </div>
+</div>
+
+<h2>LAQ 9 — Basic statistical measures on a numeric vector</h2>
+
+<div class="q">
+  <div class="qh"><span class="n">9</span>
+    <span class="qt">(a) Using a numeric vector, compute mean, median, mode, standard deviation and IQR (b) interpret the results</span>
+    <span class="mk">8</span></div>
+  <div class="a">
+
+    <h4>(a) Code</h4>
+    <div class="f">marks &lt;- c(45, 67, 89, 52, 73, 91, 38, 66, 78, 55)
+
+mean(marks)                  # 65.4
+median(marks)                # 66.5
+sd(marks)                    # 17.91
+var(marks)                   # 320.71
+IQR(marks)                   # 24
+range(marks)                 # 38 91
+quantile(marks, c(.25,.5,.75))
+summary(marks)               # all of the above in one line
+
+# R has NO built-in mode() for statistics — mode() returns the storage type.
+# So compute it from the frequency table:
+names(sort(table(marks), decreasing = TRUE))[1]   # most frequent value</div>
+    <div class="out"><b>mean</b> 65.4   <b>median</b> 66.5   <b>sd</b> 17.91   <b>var</b> 320.71   <b>IQR</b> 24
+Q1 = 52.75, Q3 = 76.75, min 38, max 91</div>
+
+    <p><strong>Show the working for at least one measure</strong> — examiners give method marks:</p>
+    <div class="f">Σx = 654, n = 10  →  mean = 65.4
+sorted: 38 45 52 55 66 67 73 78 89 91
+median = (66 + 67)/2 = 66.5      (n is even)
+Σ(x − x̄)² = 2886.4
+var = 2886.4/9 = 320.71          (divided by n − 1)
+sd  = √320.71 = 17.91</div>
+
+    <h4>(b) Interpretation — the part most students skip and lose marks on</h4>
+    <ol class="plain">
+      <li><strong>Central value.</strong> The average mark is 65.4 and the median is 66.5. Because the two
+      are almost equal, the distribution is approximately symmetric — the mean is a trustworthy summary
+      here.</li>
+      <li><strong>Spread.</strong> The standard deviation of 17.91 means a typical mark sits about 18 marks
+      away from the average; the class is widely spread rather than tightly clustered.</li>
+      <li><strong>Middle 50%.</strong> The inter-quartile range of 24 (Q1 = 52.75, Q3 = 76.75) says the
+      middle half of the students scored within a 24-mark band, so performance is genuinely mixed rather
+      than uniform.</li>
+      <li><strong>Extremes.</strong> The range 38 to 91 shows a very wide gap between the weakest and the
+      strongest student — over five standard deviations apart — which suggests a mixed-ability group or an
+      inconsistent marking standard.</li>
+      <li><strong>Mode.</strong> Every value appears exactly once, so the dataset has no mode. This is
+      expected in a small sample of continuous measurements, and is why the mode is a poor summary for
+      numeric data but a good one for categorical data.</li>
+      <li><strong>Practical conclusion.</strong> Report the mean with the standard deviation, and the
+      median with the IQR. Because the data is roughly symmetric, both pairs tell the same story here; if
+      the distribution were skewed, only the median and IQR would be reliable.</li>
+    </ol>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 352" role="img" aria-label="Ten marks on a dot plot with mean and median, the matching box plot and worked formulas"><defs><marker id="a35b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a35o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a35g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><text class="mono" x="12.0" y="16.0" text-anchor="start">marks = c(45, 67, 89, 52, 73, 91, 38, 66, 78, 55)   &#183;   n = 10</text><line class="d1" x1="385.4" y1="24.0" x2="385.4" y2="84.0"/><line class="d1" x1="385.4" y1="114.0" x2="385.4" y2="180.0"/><line class="d2" x1="397.5" y1="24.0" x2="397.5" y2="84.0"/><line class="d2" x1="397.5" y1="114.0" x2="397.5" y2="180.0"/><text class="ts" x="379.4" y="34.0" text-anchor="end" style="fill:var(--chart-2,#2a5bd7)">mean 65.4</text><text class="ts" x="403.5" y="34.0" text-anchor="start" style="fill:var(--chart-4,#c2410c)">median 66.5</text><circle class="p1" cx="84.0" cy="78.0" r="5.0"/><circle class="p1" cx="161.0" cy="78.0" r="5.0"/><circle class="p1" cx="238.0" cy="78.0" r="5.0"/><circle class="p1" cx="271.0" cy="78.0" r="5.0"/><circle class="p1" cx="392.0" cy="78.0" r="5.0"/><circle class="p1" cx="403.0" cy="64.0" r="5.0"/><circle class="p1" cx="469.0" cy="78.0" r="5.0"/><circle class="p1" cx="524.0" cy="78.0" r="5.0"/><circle class="p1" cx="645.0" cy="78.0" r="5.0"/><circle class="p1" cx="667.0" cy="78.0" r="5.0"/><text class="ts" x="84.0" y="96.0" text-anchor="middle">38</text><rect class="hl" x="188.6" y="102" width="393.8" height="8" rx="2"/><text class="ts" x="385.4" y="96.0" text-anchor="middle">mean &#177; 1 SD &#8594; 47.5 to 83.3</text><line class="ax" x1="84.0" y1="152.0" x2="246.2" y2="152.0"/><line class="ax" x1="510.2" y1="152.0" x2="667.0" y2="152.0"/><line class="ax" x1="84.0" y1="140.0" x2="84.0" y2="164.0"/><line class="ax" x1="667.0" y1="140.0" x2="667.0" y2="164.0"/><rect class="bx" x="246.2" y="130.0" width="264.0" height="44.0" rx="7"/><line class="l2" x1="397.5" y1="130.0" x2="397.5" y2="174.0"/><text class="ts" x="84.0" y="192.0" text-anchor="middle">min 38</text><text class="ts" x="246.2" y="192.0" text-anchor="middle">Q1 52.75</text><text class="ts" x="397.5" y="192.0" text-anchor="middle">median 66.5</text><text class="ts" x="510.2" y="192.0" text-anchor="middle">Q3 76.75</text><text class="ts" x="667.0" y="192.0" text-anchor="middle">max 91</text><line class="l1" x1="246.2" y1="204.0" x2="510.2" y2="204.0"/><line class="l1" x1="246.2" y1="198.0" x2="246.2" y2="210.0"/><line class="l1" x1="510.2" y1="198.0" x2="510.2" y2="210.0"/><text class="ts" x="378.2" y="222.0" text-anchor="middle">IQR = Q3 &#8722; Q1 = 76.75 &#8722; 52.75 = 24</text><rect class="bx2" x="12.0" y="238.0" width="696.0" height="104.0" rx="9"/><text class="mono" x="24.0" y="260.0" text-anchor="start">sorted: 38 45 52 55 66 67 73 78 89 91</text><text class="mono" x="24.0" y="282.0" text-anchor="start">mean = 654/10 = 65.4  &#183;  median = (66+67)/2 = 66.5 (n even)  &#183;  var = 2886.4/9 = 320.71</text><text class="mono" x="24.0" y="304.0" text-anchor="start">sd = &#8730;320.71 = 17.91  &#183;  IQR = 24  &#183;  range 38 to 91  &#183;  no value repeats &#8594; no mode</text><text class="ts" x="24.0" y="326.0" text-anchor="start">R note: mode() returns the storage type (numeric), not the statistical mode &#8212; build it from table().</text></svg>
+      <figcaption><b>Fig. B5 — the ten marks as dots, with mean 65.4, median 66.5, sd 17.91 and IQR 24.</b> Mean and median nearly coincide, so the data is roughly symmetric. The box under the box plot has every worked number: Σx = 654, var = 2886.4/9 = 320.71, sd = √320.71 = 17.91.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> a number line with the 10 dots, dashed lines at mean 65.4 and median 66.5, a box plot underneath with min / Q1 / median / Q3 / max, and the formulas: sorted list, mean = 654/10, median = (66+67)/2, sd = 17.91, IQR = 24.</p>
+  </div>
+</div>
+
+<h2>LAQ 10 — Import a dataset, describe it, interpret</h2>
+
+<div class="q">
+  <div class="qh"><span class="n">10</span>
+    <span class="qt">(a) Import a small dataset into R (b) perform descriptive statistics (c) summarise and interpret the findings</span>
+    <span class="mk">8</span></div>
+  <div class="a">
+
+    <h4>(a) Import</h4>
+    <div class="f"># Option 1 — built-in dataset (safest in an exam)
+data(iris)
+df &lt;- iris
+
+# Option 2 — from a CSV file
+df &lt;- read.csv("students.csv", header = TRUE, stringsAsFactors = FALSE)
+
+# Inspect structure before computing anything
+dim(df)        # 150 5
+str(df)        # 4 numeric columns + 1 factor (Species)
+head(df); summary(df)</div>
+
+    <h4>(b) Descriptive statistics</h4>
+    <div class="f">mean(df$Sepal.Length)      # 5.843
+median(df$Sepal.Length)    # 5.800
+sd(df$Sepal.Length)        # 0.828
+var(df$Sepal.Length)       # 0.686
+range(df$Sepal.Length)     # 4.3 7.9
+IQR(df$Sepal.Length)       # 1.3
+quantile(df$Sepal.Length)  # 4.3, 5.1, 5.8, 6.4, 7.9
+summary(df)                # all four numeric columns at once
+table(df$Species)          # 50 50 50 — balanced classes
+prop.table(table(df$Species))</div>
+    <div class="out"><b>Sepal.Length</b>  mean 5.84   median 5.80   sd 0.83   IQR 1.3   range 4.3–7.9
+<b>Species</b>        setosa 50 · versicolor 50 · virginica 50 (balanced)</div>
+
+    <h4>(c) Summary and interpretation</h4>
+    <ol class="plain">
+      <li><strong>Sample and balance.</strong> The dataset has 150 observations and 5 variables — four
+      numeric measurements of the flower and one categorical species label. Each species contributes
+      exactly 50 records, so the classes are balanced and accuracy will be a fair metric later.</li>
+      <li><strong>Centre.</strong> Mean sepal length is 5.84 cm and median is 5.80 cm. The near-equality
+      indicates a nearly symmetric distribution, so the mean is an appropriate summary.</li>
+      <li><strong>Spread.</strong> The standard deviation of 0.83 cm shows most flowers lie between roughly
+      5.0 and 6.7 cm. The IQR of 1.3 cm confirms that the middle half is tightly clustered compared with
+      the full range of 4.3 to 7.9 cm.</li>
+      <li><strong>Outliers.</strong> Since Q1 − 1.5·IQR = 3.15 and Q3 + 1.5·IQR = 8.35, and the observed
+      range is 4.3 to 7.9, no value falls outside the fences — the data contains no outliers.</li>
+      <li><strong>Practical significance.</strong> Because the sepal measurements vary smoothly with no
+      extreme values, this dataset is well suited to distance-based models such as KNN and K-means, which
+      are sensitive to outliers and to differing scales. It also explains why iris is the standard teaching
+      dataset for classification.</li>
+      <li><strong>Next step.</strong> A correlation matrix of the four numeric variables and a scatter plot
+      of petal length against petal width would show whether the species separate into distinct groups —
+      the natural follow-up analysis.</li>
+    </ol>
+
+    <div class="why">
+      <b>Structure that earns all 8 marks</b>
+      <p>(a) import in 2 lines + one inspection line → (b) five statistics with actual values → (c) five
+      numbered interpretation points, each naming a number. Interpretation without numbers reads as
+      padding; numbers without interpretation reads as a code dump. You need both.</p>
+    </div>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 336" role="img" aria-label="Iris dataset table, box plot of Sepal.Length with fences outside the data, and balanced species counts"><defs><marker id="a36b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a36o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a36g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><text class="tb" x="12.0" y="22.0" text-anchor="start">iris &#8212; 150 rows &#215; 5 columns</text><rect class="bxh" x="14.0" y="32.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="36.0" y="46.0" text-anchor="middle">S.Len</text><rect class="bxh" x="58.0" y="32.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="80.0" y="46.0" text-anchor="middle">S.Width</text><rect class="bxh" x="102.0" y="32.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="124.0" y="46.0" text-anchor="middle">P.Len</text><rect class="bxh" x="146.0" y="32.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="168.0" y="46.0" text-anchor="middle">P.Width</text><rect class="bxh" x="190.0" y="32.0" width="62.0" height="20.0" rx="0"/><text class="ts" x="221.0" y="46.0" text-anchor="middle">Species</text><rect class="bxc" x="14.0" y="52.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="36.0" y="66.0" text-anchor="middle">5.1</text><rect class="bxc" x="58.0" y="52.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="80.0" y="66.0" text-anchor="middle">3.5</text><rect class="bxc" x="102.0" y="52.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="124.0" y="66.0" text-anchor="middle">1.4</text><rect class="bxc" x="146.0" y="52.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="168.0" y="66.0" text-anchor="middle">0.2</text><rect class="bxc" x="190.0" y="52.0" width="62.0" height="20.0" rx="0"/><text class="ts" x="221.0" y="66.0" text-anchor="middle">setosa</text><rect class="bxc" x="14.0" y="72.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="36.0" y="86.0" text-anchor="middle">4.9</text><rect class="bxc" x="58.0" y="72.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="80.0" y="86.0" text-anchor="middle">3.0</text><rect class="bxc" x="102.0" y="72.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="124.0" y="86.0" text-anchor="middle">1.4</text><rect class="bxc" x="146.0" y="72.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="168.0" y="86.0" text-anchor="middle">0.2</text><rect class="bxc" x="190.0" y="72.0" width="62.0" height="20.0" rx="0"/><text class="ts" x="221.0" y="86.0" text-anchor="middle">setosa</text><rect class="bxc" x="14.0" y="92.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="36.0" y="106.0" text-anchor="middle">7.0</text><rect class="bxc" x="58.0" y="92.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="80.0" y="106.0" text-anchor="middle">3.2</text><rect class="bxc" x="102.0" y="92.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="124.0" y="106.0" text-anchor="middle">4.7</text><rect class="bxc" x="146.0" y="92.0" width="44.0" height="20.0" rx="0"/><text class="ts" x="168.0" y="106.0" text-anchor="middle">1.4</text><rect class="bxc" x="190.0" y="92.0" width="62.0" height="20.0" rx="0"/><text class="ts" x="221.0" y="106.0" text-anchor="middle">versicolor</text><text class="ts" x="14.0" y="122.0" text-anchor="start">4 numeric columns &#183; 1 factor (Species)</text><text class="tb" x="12.0" y="150.0" text-anchor="start">table(Species) &#8212; balanced classes</text><line class="ax" x1="24.0" y1="248.0" x2="252.0" y2="248.0"/><rect class="bar" x="36" y="194" width="40" height="54" rx="2"/><text class="ts" x="56.0" y="189.0" text-anchor="middle">50</text><text class="ts" x="56.0" y="263.0" text-anchor="middle">setosa</text><rect class="bar" x="102" y="194" width="40" height="54" rx="2"/><text class="ts" x="122.0" y="189.0" text-anchor="middle">50</text><text class="ts" x="122.0" y="263.0" text-anchor="middle">versicolor</text><rect class="bar" x="168" y="194" width="40" height="54" rx="2"/><text class="ts" x="188.0" y="189.0" text-anchor="middle">50</text><text class="ts" x="188.0" y="263.0" text-anchor="middle">virginica</text><text class="ts" x="14.0" y="282.0" text-anchor="start">equal counts &#8594; accuracy is a fair metric</text><text class="tb" x="284.0" y="22.0" text-anchor="start">Sepal.Length &#8212; box plot on the data scale</text><line class="ax" x1="294.0" y1="232.0" x2="696.0" y2="232.0"/><line class="ax" x1="300.0" y1="232.0" x2="300.0" y2="237.0"/><text class="ts" x="300.0" y="248.0" text-anchor="middle">3</text><line class="ax" x1="365.0" y1="232.0" x2="365.0" y2="237.0"/><text class="ts" x="365.0" y="248.0" text-anchor="middle">4</text><line class="ax" x1="430.0" y1="232.0" x2="430.0" y2="237.0"/><text class="ts" x="430.0" y="248.0" text-anchor="middle">5</text><line class="ax" x1="495.0" y1="232.0" x2="495.0" y2="237.0"/><text class="ts" x="495.0" y="248.0" text-anchor="middle">6</text><line class="ax" x1="560.0" y1="232.0" x2="560.0" y2="237.0"/><text class="ts" x="560.0" y="248.0" text-anchor="middle">7</text><line class="ax" x1="625.0" y1="232.0" x2="625.0" y2="237.0"/><text class="ts" x="625.0" y="248.0" text-anchor="middle">8</text><line class="ax" x1="690.0" y1="232.0" x2="690.0" y2="237.0"/><text class="ts" x="690.0" y="248.0" text-anchor="middle">9</text><line class="d2" x1="309.8" y1="146.0" x2="309.8" y2="236.0"/><text class="ts" x="311.8" y="138.0" text-anchor="start" style="fill:var(--chart-4,#c2410c)">lower fence 3.15</text><line class="d2" x1="647.8" y1="146.0" x2="647.8" y2="236.0"/><text class="ts" x="645.8" y="138.0" text-anchor="end" style="fill:var(--chart-4,#c2410c)">upper fence 8.35</text><line class="ax" x1="384.5" y1="192.0" x2="436.5" y2="192.0"/><line class="ax" x1="521.0" y1="192.0" x2="618.5" y2="192.0"/><line class="ax" x1="384.5" y1="181.0" x2="384.5" y2="203.0"/><line class="ax" x1="618.5" y1="181.0" x2="618.5" y2="203.0"/><rect class="bx" x="436.5" y="172.0" width="84.5" height="40.0" rx="7"/><line class="l2" x1="482.0" y1="172.0" x2="482.0" y2="212.0"/><text class="ts" x="384.5" y="164.0" text-anchor="middle">min 4.3</text><text class="ts" x="436.5" y="170.0" text-anchor="middle">Q1 5.1</text><text class="ts" x="482.0" y="156.0" text-anchor="middle">median 5.80</text><text class="ts" x="521.0" y="170.0" text-anchor="middle">Q3 6.4</text><text class="ts" x="618.5" y="164.0" text-anchor="middle">max 7.9</text><rect class="hl" x="430.6" y="219" width="107.9" height="6" rx="2"/><rect class="bxs" x="284.0" y="266.0" width="80.0" height="40.0" rx="6"/><text class="ts" x="324.0" y="282.0" text-anchor="middle">mean</text><text class="tb" x="324.0" y="299.0" text-anchor="middle">5.84</text><rect class="bxs" x="370.0" y="266.0" width="80.0" height="40.0" rx="6"/><text class="ts" x="410.0" y="282.0" text-anchor="middle">median</text><text class="tb" x="410.0" y="299.0" text-anchor="middle">5.80</text><rect class="bxs" x="456.0" y="266.0" width="80.0" height="40.0" rx="6"/><text class="ts" x="496.0" y="282.0" text-anchor="middle">sd</text><text class="tb" x="496.0" y="299.0" text-anchor="middle">0.83</text><rect class="bxs" x="542.0" y="266.0" width="80.0" height="40.0" rx="6"/><text class="ts" x="582.0" y="282.0" text-anchor="middle">IQR</text><text class="tb" x="582.0" y="299.0" text-anchor="middle">1.3</text><rect class="bxs" x="628.0" y="266.0" width="80.0" height="40.0" rx="6"/><text class="ts" x="668.0" y="282.0" text-anchor="middle">range</text><text class="tb" x="668.0" y="299.0" text-anchor="middle">4.3&#8211;7.9</text><text class="ts" x="284.0" y="326.0" text-anchor="start">mean &#8776; median &#8594; nearly symmetric &#183; no point beyond the fences &#8594; no outliers</text></svg>
+      <figcaption><b>Fig. B6 — iris: 150 rows × 5 columns, Sepal.Length box plot with fences, and the five summary numbers.</b> The fences sit at 3.15 and 8.35, outside the data range 4.3–7.9, so there are no outliers. Mean 5.84 ≈ median 5.80 confirms a nearly symmetric distribution.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> a small iris table, three equal bars of 50 for the species, a box plot of Sepal.Length on a 3–9 axis with dashed fences at 3.15 and 8.35, and the chips mean 5.84, median 5.80, sd 0.83, IQR 1.3, range 4.3–7.9.</p>
+  </div>
+</div>
+
+<h2>Quick revision</h2>
+<div class="rev">
+  <ul>
+    <li><strong>Same type</strong> → vector (1-D), matrix (2-D), array (n-D). <strong>Mixed types</strong>
+    → list (1-D), data frame (2-D).</li>
+    <li><strong>Column-wise filling</strong> is the default; <code>byrow = TRUE</code> changes it.</li>
+    <li><code>*</code> element-wise · <code>%*%</code> matrix multiply · <code>solve()</code> inverse ·
+    <code>t()</code> transpose · <code>det()</code> determinant.</li>
+    <li><code>l[2]</code> → list · <code>l[[2]]</code> → content · <code>l$name</code> → shorthand.</li>
+    <li>Array indexing: one index per dimension, blank = all, <code>drop = FALSE</code> keeps shape.</li>
+    <li><code>mode()</code> in R returns the storage type, not the statistical mode — build it from
+    <code>table()</code>. Say this; it is a favourite examiner point.</li>
+    <li>Seven plots: hist, boxplot, stem, barplot, pie, stripchart, frequency polygon
+    (<code>hist(..., plot=FALSE)$mids</code> + <code>plot(type="l")</code>).</li>
+    <li>Numbers to have ready: marks vector → mean 65.4, median 66.5, sd 17.91, IQR 24. Iris →
+    mean 5.84, median 5.80, sd 0.83.</li>
+  </ul>
+</div>
+
+<h3 style="font-size:15px;margin:20px 0 4px">Active recall — answer without scrolling</h3>
+<ol class="plain">
+  <li>Write the one line of code that makes a 3×3×2 array and prints the second layer.</li>
+  <li>What does <code>apply(a, c(1,2), sum)</code> return for a 3×3×2 array?</li>
+  <li>Give the four matrix operations and their operators.</li>
+  <li>Name six R objects and the one structure that can hold mixed types in one dimension.</li>
+  <li>Why is <code>mode()</code> not the statistical mode in R, and what replaces it?</li>
+  <li>List the seven plots and one sentence on what each shows.</li>
+</ol>
+
+<footer>
+  These six answers cover LAQ 1, 6, 7, 8, 9, 10 of Unit III — the whole Tier 1 set.
+  Remaining Unit III LAQs (2, 3, 4, 5) are Tier 2/3 and reuse this same code.
+  Next: Unit IV Tier 1 — regression.
+</footer>
+
+</div>
+</div>
+</body>
+</html>
