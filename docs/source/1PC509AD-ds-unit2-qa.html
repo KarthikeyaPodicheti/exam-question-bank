@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1PC509AD Unit II — Descriptive statistics, EDA, inference</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; }
+  body {
+    font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+    color: var(--foreground, #16181c);
+    font-size: 14.5px; line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  .doc { max-width: 720px; }
+  header { padding-bottom: 14px; border-bottom: 2px solid var(--primary, #16181c); }
+  .kicker { font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted-foreground, #6b7280); font-weight: 600; }
+  h1 { font-size: 25px; line-height: 1.2; margin: 6px 0 4px; font-weight: 700; letter-spacing: -.015em; }
+  .meta { font-size: 12.5px; color: var(--muted-foreground, #6b7280); }
+  .meta b { color: var(--foreground, #16181c); font-weight: 600; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--muted-foreground, #6b7280); font-weight: 700;
+    margin: 30px 0 2px; padding-bottom: 6px; border-bottom: 1px solid var(--border, #e5e7eb); }
+  h3 { font-size: 15px; margin: 20px 0 6px; font-weight: 650; }
+
+  /* concept page */
+  .concept { background: var(--surface-raised, #fafbfc); border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 10px); padding: 14px 16px; margin-top: 14px; }
+  .concept p { margin: 0 0 9px; }
+  .concept p:last-child { margin-bottom: 0; }
+  .why { border-left: 3px solid var(--chart-2, #3b82f6); padding-left: 11px; margin: 10px 0; }
+  .why b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--muted-foreground, #6b7280); margin-bottom: 2px; }
+  svg { width: 100%; height: auto; display: block; margin: 6px 0 2px; }
+  .f { font-family: var(--font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+    font-size: 13px; line-height: 1.75; background: var(--surface-recessed, #f5f6f8);
+    border-left: 3px solid var(--chart-2, #3b82f6);
+    border-radius: 0 var(--radius, 8px) var(--radius, 8px) 0;
+    padding: 10px 13px; margin: 9px 0; white-space: pre-wrap; overflow-x: auto; }
+  code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12.5px;
+    background: var(--surface-recessed, #f5f6f8); padding: 1px 4px; border-radius: 4px; }
+
+  /* q&a */
+  .q { padding: 15px 0; border-bottom: 1px solid var(--border, #eef0f2); }
+  .q:last-child { border-bottom: 0; }
+  .qh { display: flex; gap: 9px; align-items: baseline; }
+  .n { flex: 0 0 auto; font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px; font-weight: 600; line-height: 18px; min-width: 20px; height: 18px;
+    text-align: center; border-radius: 5px; padding: 0 4px;
+    background: var(--surface-selected, #eef2ff); color: var(--foreground, #16181c); }
+  .qt { font-weight: 640; letter-spacing: -.005em; }
+  .mk { flex: 0 0 auto; margin-left: auto; font-size: 10.5px; font-weight: 600;
+    color: var(--muted-foreground, #6b7280); border: 1px solid var(--border, #e5e7eb);
+    border-radius: 999px; padding: 0 7px; line-height: 16px; height: 17px; white-space: nowrap; }
+  .a { margin: 8px 0 0 29px; }
+  .a p { margin: 0 0 9px; }
+  .a p:last-child { margin-bottom: 0; }
+  .steps { margin: 9px 0 0; padding-left: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; position: relative; padding-left: 26px; margin-bottom: 6px; }
+  .steps li::before { content: "S" counter(s); position: absolute; left: 0; top: 1px;
+    font-family: var(--font-mono, ui-monospace, monospace); font-size: 10.5px; font-weight: 600;
+    color: var(--muted-foreground, #6b7280); }
+  ol.plain { margin: 9px 0 0; padding-left: 20px; }
+  ol.plain li { margin-bottom: 5px; }
+  strong { font-weight: 660; }
+  em { font-style: normal; background: var(--surface-attention, #fff7cc);
+       padding: 0 2px; border-radius: 3px; color: var(--warning-text, inherit); }
+  table { border-collapse: collapse; width: 100%; margin: 9px 0; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 9px; border: 1px solid var(--border, #e5e7eb); vertical-align: top; }
+  th { background: var(--surface-recessed, #f5f6f8); font-weight: 620; }
+  .cap { font-size: 12px; color: var(--muted-foreground, #6b7280); margin: 2px 0 0; }
+  .flag { font-size: 12.5px; background: var(--surface-attention, #fff7cc);
+    color: var(--warning-text, inherit); border-radius: var(--radius, 8px);
+    padding: 9px 12px; margin: 10px 0; }
+  .rev { border: 1px solid var(--border, #e5e7eb); border-left: 3px solid var(--chart-1, #84cc16);
+    border-radius: var(--radius, 8px); padding: 12px 14px; margin-top: 12px; }
+  .rev ul { margin: 6px 0 0; padding-left: 18px; }
+  .rev li { margin-bottom: 4px; }
+  footer { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--border, #e5e7eb);
+    font-size: 12px; color: var(--muted-foreground, #6b7280); }
+  @media (max-width: 420px) { body { font-size: 14px; } h1 { font-size: 21px; }
+    .a { margin-left: 0; } .mk { display: none; } table { font-size: 12px; } }
+  @media print { .mk { display: none; } .q { break-inside: avoid; } .f { background: #fff; } }
+
+  .fig-ds {
+    margin: 16px 0 8px; padding: 10px 10px 4px;
+    border: 1px solid #e3e6ec; border-radius: 10px; background: transparent;
+  }
+  .fig-ds figcaption {
+    margin: 10px 4px 6px; font-size: 12.5px; line-height: 1.55;
+    color: var(--muted-foreground, #5b6678);
+  }
+  .fig-ds figcaption b { color: var(--foreground, #16181c); font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    .fig-ds { border-color: #28303f; }
+    .fig-ds figcaption { color: #96a0b5; }
+    .fig-ds figcaption b { color: #e6eaf2; }
+  }
+  .do, .a p.do {
+    margin: 10px 4px 0; padding: 8px 11px; border-left: 3px solid #2a5bd7;
+    background: #eef3fd; border-radius: 0 8px 8px 0; font-size: 12.5px; line-height: 1.55;
+    color: #33404f;
+  }
+  .do b { color: #1b3a7a; }
+  @media (prefers-color-scheme: dark) {
+    .do { background: #172031; color: #b6c0d4; }
+    .do b { color: #9cc0ff; }
+  }
+  @media print { .fig-ds { break-inside: avoid; } .do { background: #f4f7ff; } }
+
+.dsfig{width:100%;height:auto;display:block;margin:2px 0}
+.dsfig .ax{stroke:#8593ad;stroke-width:1.2;fill:none}
+.dsfig .th{stroke:#b9c4d6;stroke-width:.7;fill:none}
+.dsfig .d1{stroke:#2a5bd7;stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+.dsfig .d2{stroke:#b9770e;stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+.dsfig .d3{stroke:#8593ad;stroke-width:1.1;fill:none;stroke-dasharray:3 3}
+.dsfig .l1{stroke:#2a5bd7;stroke-width:2;fill:none}
+.dsfig .l2{stroke:#c2410c;stroke-width:2;fill:none}
+.dsfig .thick1{stroke:#2a5bd7;stroke-width:3.4;fill:none;opacity:.55}
+.dsfig .circ{fill:none;stroke:#b9c4d6;stroke-width:1.3;stroke-dasharray:4 4}
+.dsfig .p1{fill:#2a5bd7}
+.dsfig .p2{fill:#c2410c}
+.dsfig .p3{fill:#0f7a52}
+.dsfig .bx{fill:#f4f6fa;stroke:#cfd7e4;stroke-width:1.1}
+.dsfig .bxs{fill:#fbfcfe;stroke:#dbe2ec;stroke-width:1}
+.dsfig .bxh{fill:#e6ecf8;stroke:#cfd7e4;stroke-width:1}
+.dsfig .bxc{fill:#fff;stroke:#dbe2ec;stroke-width:1}
+.dsfig .bx2{fill:#fff8ec;stroke:#e6c99b;stroke-width:1.1}
+.dsfig .hl{fill:#2a5bd7;opacity:.12;stroke:none}
+.dsfig .bar{fill:#7fa6ea}
+.dsfig .cellp{fill:#2a5bd7}
+.dsfig .celln{fill:#c2410c}
+.dsfig .h1{fill:#2a5bd7}
+.dsfig .h2{fill:#c2410c}
+.dsfig .h3{fill:#8593ad}
+.dsfig .t{fill:#16181c;font:640 11.5px var(--font-sans,system-ui,sans-serif)}
+.dsfig .tb{fill:#16181c;font:700 12px var(--font-sans,system-ui,sans-serif)}
+.dsfig .ts{fill:#5b6678;font:500 10.5px var(--font-sans,system-ui,sans-serif)}
+.dsfig .tsw{fill:#fff;font:600 10.5px var(--font-sans,system-ui,sans-serif)}
+.dsfig .numw{fill:#fff;font:700 11px var(--font-sans,system-ui,sans-serif)}
+.dsfig .big{fill:#16181c;font:700 15px var(--font-sans,system-ui,sans-serif)}
+@media (prefers-color-scheme:dark){
+.dsfig .ax{stroke:#5b6a86}
+.dsfig .th{stroke:#39425a}
+.dsfig .d3{stroke:#5b6a86}
+.dsfig .l1{stroke:#7fb0ff}
+.dsfig .l2{stroke:#f08a5d}
+.dsfig .thick1{stroke:#7fb0ff}
+.dsfig .circ{stroke:#39425a}
+.dsfig .p1{fill:#7fb0ff}
+.dsfig .p2{fill:#f08a5d}
+.dsfig .p3{fill:#4ecfa0}
+.dsfig .bx{fill:#1b2230;stroke:#2c3547}
+.dsfig .bxs{fill:#151b26;stroke:#2c3547}
+.dsfig .bxh{fill:#233052;stroke:#2c3547}
+.dsfig .bxc{fill:#11161f;stroke:#2c3547}
+.dsfig .bx2{fill:#241d12;stroke:#4a3a24}
+.dsfig .hl{fill:#7fb0ff}
+.dsfig .bar{fill:#4a72b8}
+.dsfig .cellp{fill:#7fb0ff}
+.dsfig .celln{fill:#f08a5d}
+.dsfig .h1{fill:#7fb0ff}
+.dsfig .h2{fill:#f08a5d}
+.dsfig .h3{fill:#5b6a86}
+.dsfig .t,.dsfig .tb,.dsfig .big{fill:#e6eaf2}
+.dsfig .ts{fill:#96a0b5}
+}
+
+.dsfig .l3{stroke:#0f7a52;stroke-width:2;fill:none}
+.dsfig .bxg{fill:#ecf8f2;stroke:#bfe3d3;stroke-width:1.1}
+.dsfig .bxo{fill:#fdf1ea;stroke:#efcfbd;stroke-width:1.1}
+.dsfig .mono{fill:#1b3a7a;font:600 9.6px var(--font-mono,ui-monospace,Consolas,monospace)}
+.dsfig .tg{fill:#0f7a52;font:700 10.5px var(--font-sans,system-ui,sans-serif)}
+@media (prefers-color-scheme:dark){
+.dsfig .l3{stroke:#4ecfa0}
+.dsfig .bxg{fill:#10241c;stroke:#1f4a39}
+.dsfig .bxo{fill:#2a1a12;stroke:#52301f}
+.dsfig .mono{fill:#9cc0ff}
+.dsfig .tg{fill:#4ecfa0}
+}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<header>
+  <div class="kicker">Data Science · 1PC509AD · Sem V</div>
+  <h1>Unit II — Descriptive statistics, EDA &amp; statistical inference</h1>
+  <div class="meta">Part A <b>2 marks</b> × 10 · Part B <b>8 marks</b> × 10 ·
+  plus the concept page for the two ideas this unit is really about</div>
+</header>
+
+<h2>Concept page — read before the questions</h2>
+
+<div class="concept">
+  <h3>1. Two different things are being measured</h3>
+  <p>Every descriptive statistic answers one of exactly two questions:</p>
+  <p><strong>Centre</strong> — where does the data sit? (mean, median, mode)<br>
+  <strong>Spread</strong> — how far does it fan out? (range, IQR, variance, standard deviation)</p>
+  <p>A mean with no spread tells you almost nothing. "Average salary 6 LPA" hides the
+  difference between a team of five at 6 LPA and a CEO at 50 LPA with four juniors at 3 LPA.
+  That is why every summary reports both.</p>
+
+  <h3>2. Shape — the third property, and where skewness lives</h3>
+  <svg viewBox="0 0 720 200" role="img" aria-label="Symmetric, right-skewed and left-skewed distributions with mean, median and mode positions">
+    <g fill="none" stroke-width="2.2">
+      <!-- symmetric -->
+      <path d="M20,150 C60,150 75,50 135,50 C195,50 210,150 250,150" stroke="var(--chart-2, #3b82f6)"/>
+      <!-- right skew -->
+      <path d="M270,150 C292,150 300,52 330,52 C370,52 430,150 500,150" stroke="var(--chart-4, #f97316)"/>
+      <!-- left skew -->
+      <path d="M520,150 C590,150 650,52 690,52 C720,52 728,150 750,150" stroke="var(--chart-5, #a855f7)"/>
+    </g>
+    <g stroke="var(--border, #cbd5e1)" stroke-dasharray="3 4">
+      <line x1="20" y1="150" x2="750" y2="150"/>
+    </g>
+    <!-- ticks: symmetric -->
+    <line x1="135" y1="150" x2="135" y2="42" stroke="var(--foreground, #16181c)" stroke-width="1.6"/>
+    <text x="139" y="36" font-size="11" fill="var(--foreground, #16181c)" font-family="system-ui">m = Md = Mo</text>
+    <!-- ticks: right skew -->
+    <line x1="311" y1="150" x2="311" y2="44" stroke="var(--chart-2, #3b82f6)" stroke-width="1.8"/>
+    <line x1="330" y1="150" x2="330" y2="56" stroke="var(--muted-foreground, #6b7280)" stroke-width="1.4"/>
+    <line x1="358" y1="150" x2="358" y2="44" stroke="var(--chart-4, #f97316)" stroke-width="1.8"/>
+    <text x="304" y="36" font-size="11" fill="var(--chart-2, #3b82f6)" font-family="system-ui">Mo</text>
+    <text x="326" y="70" font-size="11" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">Md</text>
+    <text x="352" y="36" font-size="11" fill="var(--chart-4, #f97316)" font-family="system-ui">mean</text>
+    <text x="330" y="172" font-size="12" fill="var(--muted-foreground, #6b7280)" font-family="system-ui" text-anchor="middle">Right / positive skew — long tail to the right, mean pulled right</text>
+    <!-- ticks: left skew -->
+    <line x1="592" y1="150" x2="592" y2="44" stroke="var(--chart-4, #f97316)" stroke-width="1.8"/>
+    <line x1="620" y1="150" x2="620" y2="56" stroke="var(--muted-foreground, #6b7280)" stroke-width="1.4"/>
+    <line x1="639" y1="150" x2="639" y2="44" stroke="var(--chart-2, #3b82f6)" stroke-width="1.8"/>
+    <text x="572" y="36" font-size="11" fill="var(--chart-4, #f97316)" font-family="system-ui">mean</text>
+    <text x="616" y="70" font-size="11" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">Md</text>
+    <text x="643" y="36" font-size="11" fill="var(--chart-2, #3b82f6)" font-family="system-ui">Mo</text>
+    <text x="630" y="172" font-size="12" fill="var(--muted-foreground, #6b7280)" font-family="system-ui" text-anchor="middle">Left / negative skew — tail to the left</text>
+    <text x="135" y="172" font-size="12" fill="var(--muted-foreground, #6b7280)" font-family="system-ui" text-anchor="middle">Symmetric — all three coincide</text>
+    <text x="20" y="16" font-size="11" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">One mouthful to memorise: the mean always chases the tail.</text>
+  </svg>
+  <p class="cap">Memorise the direction, not the picture: <strong>tail right → mean &gt; median</strong>;
+  <strong>tail left → mean &lt; median</strong>. In the exam, "skewed right" and "positively skewed"
+  mean the same thing.</p>
+
+  <div class="why">
+    <b>Why cubed deviations measure skew</b>
+    <p>Squared deviations are always positive, so they cannot show direction. Cubed deviations keep
+    the sign: a value far to the right contributes a large positive cube, one far to the left a large
+    negative cube. If the positive cubes outweigh the negative ones, the tail is on the right and the
+    skewness is positive. That is the entire logic — no further justification is needed in the exam.</p>
+  </div>
+
+  <h3>3. Normal distribution and the 68–95–99.7 rule</h3>
+  <svg viewBox="0 0 720 190" role="img" aria-label="Normal curve with one, two and three standard deviation bands">
+    <defs>
+      <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="var(--chart-2, #3b82f6)" stop-opacity="0.30"/>
+        <stop offset="100%" stop-color="var(--chart-2, #3b82f6)" stop-opacity="0.05"/>
+      </linearGradient>
+    </defs>
+    <path d="M60,150 C180,150 250,145 320,145 C355,145 365,38 400,38 C435,38 445,145 480,145 C550,145 620,150 740,150"
+          fill="url(#g1)" stroke="var(--chart-2, #3b82f6)" stroke-width="2.2"/>
+    <line x1="60" y1="150" x2="740" y2="150" stroke="var(--border, #cbd5e1)" stroke-dasharray="3 4"/>
+    <!-- sigma ticks -->
+    <g stroke="var(--muted-foreground, #6b7280)" stroke-width="1.4">
+      <line x1="400" y1="150" x2="400" y2="126"/>
+      <line x1="292" y1="150" x2="292" y2="136"/><line x1="508" y1="150" x2="508" y2="136"/>
+      <line x1="184" y1="150" x2="184" y2="142"/><line x1="616" y1="150" x2="616" y2="142"/>
+      <line x1="76" y1="150" x2="76" y2="146"/><line x1="724" y1="150" x2="724" y2="146"/>
+    </g>
+    <text x="400" y="120" font-size="11" text-anchor="middle" fill="var(--foreground, #16181c)" font-family="monospace">μ</text>
+    <text x="292" y="130" font-size="11" text-anchor="middle" fill="var(--muted-foreground, #6b7280)" font-family="monospace">−1σ</text>
+    <text x="508" y="130" font-size="11" text-anchor="middle" fill="var(--muted-foreground, #6b7280)" font-family="monospace">+1σ</text>
+    <text x="184" y="138" font-size="11" text-anchor="middle" fill="var(--muted-foreground, #6b7280)" font-family="monospace">−2σ</text>
+    <text x="616" y="138" font-size="11" text-anchor="middle" fill="var(--muted-foreground, #6b7280)" font-family="monospace">+2σ</text>
+    <text x="76" y="148" font-size="11" text-anchor="middle" fill="var(--muted-foreground, #6b7280)" font-family="monospace">−3σ</text>
+    <text x="724" y="148" font-size="11" text-anchor="middle" fill="var(--muted-foreground, #6b7280)" font-family="monospace">+3σ</text>
+    <text x="400" y="176" font-size="12" text-anchor="middle" fill="var(--muted-foreground, #6b7280)" font-family="system-ui">68% inside ±1σ · 95% inside ±2σ · 99.7% inside ±3σ · symmetric: mean = median = mode</text>
+  </svg>
+
+  <h3>4. Descriptive vs inferential — the jump this unit makes</h3>
+  <div class="f">DESCRIPTIVE                        INFERENTIAL
+data you HAVE                      data you want to GENERALISE to
+──── 100 students measured ────→   all 10,000 students
+mean, sd, histogram                 standard error, confidence interval,
+                                    hypothesis test, p-value</div>
+  <p>The bridge is the <strong>standard error</strong>: SE = s/√n. It says how much a sample mean
+  would wobble if you drew a different sample of the same size. A larger n makes the estimate more
+  stable — that is why √n appears in every formula in the second half of this unit.</p>
+
+  <div class="why">
+    <b>Why divide by n − 1 in sample variance</b>
+    <p>You measure deviations from the <em>sample</em> mean, not the true population mean. The sample
+    mean is by construction the best-fitting point, so it sits slightly closer to your data than the
+    real mean does. Dividing by the smaller number n − 1 corrects for that optimism and makes the
+    estimate unbiased. Say this line in the exam and you have answered the question properly.</p>
+  </div>
+</div>
+
+<h2>Part A — short answers</h2>
+
+<div class="q">
+  <div class="qh"><span class="n">1</span><span class="qt">Define the mathematical formulas for mean, median and mode.</span><span class="mk">2</span></div>
+  <div class="a">
+    <p><strong>Mean</strong> (arithmetic average of n observations): x̄ = (1/n) Σ xᵢ.</p>
+    <p><strong>Median</strong> — the middle value of the data arranged in ascending order. If n is odd it
+    is the ((n+1)/2)th value; if n is even it is the average of the (n/2)th and (n/2 + 1)th values.</p>
+    <p><strong>Mode</strong> — the value that occurs with the highest frequency. A dataset may have one
+    mode, several modes, or no mode.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">2</span><span class="qt">List the formulas for range, variance and standard deviation.</span><span class="mk">2</span></div>
+  <div class="a">
+    <div class="f">Range        R = max(x) − min(x)
+Sample var   s² = Σ(xᵢ − x̄)² / (n − 1)
+Pop. var     σ² = Σ(xᵢ − μ)² / N
+Std dev      s  = √s²</div>
+    <p>Variance is the average squared distance from the mean; standard deviation is its square root and
+    is therefore in the same units as the data.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">3</span><span class="qt">Explain the concept of squared and cubed deviations with examples.</span><span class="mk">2</span></div>
+  <div class="a">
+    <p>A deviation is the distance of one observation from the mean, (xᵢ − x̄).</p>
+    <p><strong>Squared deviation</strong> (xᵢ − x̄)² removes the sign, so positive and negative distances
+    both add to spread rather than cancelling. Its average is the variance, and its square root is the
+    standard deviation.</p>
+    <p><strong>Cubed deviation</strong> (xᵢ − x̄)³ keeps the sign, so it preserves direction. Its average
+    is used in the skewness formula — large positive cubes indicate a tail on the right.</p>
+    <p>Example with x̄ = 5: for x = 8, the squared deviation is 9 and the cubed deviation is +27;
+    for x = 2, the squared deviation is 9 and the cubed deviation is −27. Equal spread, opposite
+    direction — the cube is what captures the difference.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">4</span><span class="qt">Illustrate how covariance is calculated using sample data.</span><span class="mk">2</span></div>
+  <div class="a">
+    <div class="f">cov(x, y) = Σ(xᵢ − x̄)(yᵢ − ȳ) / (n − 1)</div>
+    <p>Take x = [2, 3, 5, 7, 12] (x̄ = 5.8) and y = [4, 5, 9, 10, 20] (ȳ = 9.6).
+    The products of deviations are 21.28, 12.88, 0.48, 0.48 and 64.48, which sum to 99.6.
+    Therefore cov(x, y) = 99.6 / 4 = <strong>24.9</strong>.</p>
+    <p>A positive value means the two variables move together. Covariance is scale-dependent — multiply y
+    by 100 and the covariance multiplies by 100 — which is why correlation is preferred for reporting.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">5</span><span class="qt">Demonstrate the steps to compute a correlation line.</span><span class="mk">2</span></div>
+  <div class="a">
+    <ol class="steps">
+      <li>Plot the scatter diagram to confirm the relationship is roughly linear.</li>
+      <li>Compute x̄, ȳ, sₓ and s_y.</li>
+      <li>Compute r = Σ(xᵢ − x̄)(yᵢ − ȳ) / [(n − 1)·sₓ·s_y].</li>
+      <li>Compute the slope b = r·(s_y / sₓ).</li>
+      <li>Compute the intercept a = ȳ − b·x̄.</li>
+      <li>Write the line ŷ = a + b·x and plot it through (x̄, ȳ).</li>
+    </ol>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">6</span><span class="qt">Compare skewness and kurtosis in terms of their impact on data shape.</span><span class="mk">2</span></div>
+  <div class="a">
+    <p><strong>Skewness</strong> measures <strong>asymmetry</strong> — whether one tail is longer than the
+    other. Positive skew means a long right tail with mean &gt; median; negative skew means a long left
+    tail with mean &lt; median; zero means symmetric.</p>
+    <p><strong>Kurtosis</strong> measures <strong>tail heaviness and peakedness</strong>, not symmetry.
+    Leptokurtic (&gt; 3, excess &gt; 0) is sharply peaked with fat tails and more outliers; mesokurtic
+    (≈ 3) matches the normal curve; platykurtic (&lt; 3) is flat with thin tails.</p>
+    <p>Impact: skewness tells you whether the mean is trustworthy and whether a transformation is needed;
+    kurtosis tells you how much outlier risk and tail risk the data carries.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">7</span><span class="qt">Analyse the relationship between mean and median in skewed distributions.</span><span class="mk">2</span></div>
+  <div class="a">
+    <p>In a symmetric distribution mean = median = mode. In a right / positively skewed distribution the
+    long right tail pulls the mean upward, giving <strong>mode &lt; median &lt; mean</strong>. In a left /
+    negatively skewed distribution the tail pulls the mean downward, giving
+    <strong>mean &lt; median &lt; mode</strong>.</p>
+    <p>Practical consequence: when data is skewed, report the median as the typical value, because the
+    mean has been dragged by a few extreme observations. The empirical relation
+    mode ≈ 3·median − 2·mean is used to estimate the missing measure.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">8</span><span class="qt">Evaluate the usefulness of standard deviation versus variance in data interpretation.</span><span class="mk">2</span></div>
+  <div class="a">
+    <p><strong>Variance</strong> is in squared units, which makes it unsuitable for direct interpretation
+    but mathematically convenient — it is additive across independent sources and is the core term inside
+    ANOVA, regression and portfolio theory.</p>
+    <p><strong>Standard deviation</strong> is in the original units, so it can be reported directly:
+    "marks vary by ±8". It is the measure used in the empirical rule and in standard scores
+    (z = (x − x̄)/s), and it shares the units of the mean.</p>
+    <p>Rule to state: compute with variance, communicate with standard deviation.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">9</span><span class="qt">Show the use of normal distribution in real-world data modelling.</span><span class="mk">2</span></div>
+  <div class="a">
+    <p>The normal distribution is a symmetric bell curve defined by μ and σ, with 68% of values inside
+    ±1σ, 95% inside ±2σ and 99.7% inside ±3σ.</p>
+    <p>It is used for measurement errors in instruments, heights and IQ scores, strength of manufactured
+    parts, quality-control limits in industry, and as the sampling distribution of the mean. The central
+    limit theorem justifies this: sums and averages of many independent effects tend towards normality
+    regardless of the shape of the original data. It also underpins t-tests and confidence intervals.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">10</span><span class="qt">Prepare a dataset that fits a Gaussian distribution and explain why.</span><span class="mk">2</span></div>
+  <div class="a">
+    <p><strong>Dataset:</strong> the heights in centimetres of 1000 randomly selected adult men.</p>
+    <p><strong>Why it is Gaussian.</strong> The histogram is bell-shaped and symmetric about the mean of
+    170 cm with SD 6 cm. Mean, median and mode all fall near 170. Applying the empirical rule, about 68%
+    of the men lie between 164 and 176 cm, about 95% between 158 and 182 cm, and about 99.7% between 152
+    and 188 cm. The tails thin out symmetrically on both sides and no observation is wildly extreme.</p>
+    <p><strong>Reason.</strong> Height is controlled by many small independent genetic and environmental
+    factors acting additively, so by the central limit theorem the result is approximately normal.</p>
+  </div>
+</div>
+
+<h2>Part B — long answers</h2>
+
+<div class="q">
+  <div class="qh"><span class="n">1</span><span class="qt">(a) Explain the complete data preparation process with suitable examples. (b) For 12, 15, 18, 20, 22, 25, 30 calculate the mean, median and mode.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p><strong>(a) Data preparation process.</strong></p>
+    <ol class="steps">
+      <li><strong>Data collection and loading</strong> — read the source data into the working environment
+      using <code>read.csv()</code> or a database query.</li>
+      <li><strong>Profiling</strong> — inspect structure and summary using <code>str()</code>,
+      <code>summary()</code>, <code>dim()</code>, <code>head()</code> to know what has to be fixed.</li>
+      <li><strong>Handling missing values</strong> — detect with <code>is.na()</code>. Options are deletion
+      (row or column), or imputation with mean, median, mode, or a model-based estimate. Example: a missing
+      age is replaced by the median age because age is skewed.</li>
+      <li><strong>Outlier detection</strong> — the IQR rule flags values below Q1 − 1.5·IQR or above
+      Q3 + 1.5·IQR; a z-score beyond ±3 is another test. Outliers are removed, capped (winsorised), or the
+      variable is transformed. Example: a salary of 5 crore in a survey of 1000 employees.</li>
+      <li><strong>Removing duplicates</strong> — <code>df[!duplicated(df), ]</code>. Example: the same
+      customer entered twice by two different departments.</li>
+      <li><strong>Data transformation</strong> — log or square-root transform for skewed variables, scaling
+      for distance-based models, type conversion such as <code>as.factor()</code>. Example: log(salary) to
+      reduce right skew.</li>
+      <li><strong>Feature engineering</strong> — create ratios, extract date components, bin continuous
+      variables, encode categorical variables as dummy variables. Example: body-mass index from height and
+      weight.</li>
+      <li><strong>Splitting and documentation</strong> — divide into training and test sets and record every
+      step so the pipeline can be reproduced.</li>
+    </ol>
+
+    <p style="margin-top:10px"><strong>(b) Calculations for 12, 15, 18, 20, 22, 25, 30.</strong></p>
+    <div class="f">n = 7, Σx = 142
+Mean   = 142 / 7 = 20.29
+Sorted: 12, 15, 18, 20, 22, 25, 30
+Median = 4th value = 20          (n is odd → (n+1)/2 = 4)
+Mode   = none. Every value occurs exactly once.</div>
+    <p>Mean (20.29) is slightly greater than the median (20), which indicates a mild right skew caused by
+    the value 30. Where each value occurs once, the dataset is said to have no mode; if the question
+    demands a mode, the data must first be grouped into classes, and the modal class is then reported.</p>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 270" role="img" aria-label="Eight data preparation steps and the dot plot of the seven numbers"><defs><marker id="a11b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a11o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a11g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><rect class="bx" x="16.0" y="14.0" width="166.0" height="44.0" rx="7"/><circle class="p1" cx="31.0" cy="29.0" r="9.5"/><text class="numw" x="31.0" y="29.0" text-anchor="middle" dominant-baseline="central">1</text><text class="t" x="46.0" y="33.0" text-anchor="start">Collect</text><text class="ts" x="46.0" y="48.0" text-anchor="start">read.csv()</text><rect class="bx" x="190.0" y="14.0" width="166.0" height="44.0" rx="7"/><circle class="p1" cx="205.0" cy="29.0" r="9.5"/><text class="numw" x="205.0" y="29.0" text-anchor="middle" dominant-baseline="central">2</text><text class="t" x="220.0" y="33.0" text-anchor="start">Profile</text><text class="ts" x="220.0" y="48.0" text-anchor="start">str(), summary()</text><rect class="bx" x="364.0" y="14.0" width="166.0" height="44.0" rx="7"/><circle class="p1" cx="379.0" cy="29.0" r="9.5"/><text class="numw" x="379.0" y="29.0" text-anchor="middle" dominant-baseline="central">3</text><text class="t" x="394.0" y="33.0" text-anchor="start">Missing</text><text class="ts" x="394.0" y="48.0" text-anchor="start">delete or impute</text><rect class="bx" x="538.0" y="14.0" width="166.0" height="44.0" rx="7"/><circle class="p1" cx="553.0" cy="29.0" r="9.5"/><text class="numw" x="553.0" y="29.0" text-anchor="middle" dominant-baseline="central">4</text><text class="t" x="568.0" y="33.0" text-anchor="start">Outliers</text><text class="ts" x="568.0" y="48.0" text-anchor="start">IQR or z-score</text><rect class="bx" x="538.0" y="82.0" width="166.0" height="44.0" rx="7"/><circle class="p1" cx="553.0" cy="97.0" r="9.5"/><text class="numw" x="553.0" y="97.0" text-anchor="middle" dominant-baseline="central">5</text><text class="t" x="568.0" y="101.0" text-anchor="start">Duplicates</text><text class="ts" x="568.0" y="116.0" text-anchor="start">!duplicated()</text><rect class="bx" x="364.0" y="82.0" width="166.0" height="44.0" rx="7"/><circle class="p1" cx="379.0" cy="97.0" r="9.5"/><text class="numw" x="379.0" y="97.0" text-anchor="middle" dominant-baseline="central">6</text><text class="t" x="394.0" y="101.0" text-anchor="start">Transform</text><text class="ts" x="394.0" y="116.0" text-anchor="start">log, scale, types</text><rect class="bx" x="190.0" y="82.0" width="166.0" height="44.0" rx="7"/><circle class="p1" cx="205.0" cy="97.0" r="9.5"/><text class="numw" x="205.0" y="97.0" text-anchor="middle" dominant-baseline="central">7</text><text class="t" x="220.0" y="101.0" text-anchor="start">Features</text><text class="ts" x="220.0" y="116.0" text-anchor="start">ratios, dummies</text><rect class="bx" x="16.0" y="82.0" width="166.0" height="44.0" rx="7"/><circle class="p1" cx="31.0" cy="97.0" r="9.5"/><text class="numw" x="31.0" y="97.0" text-anchor="middle" dominant-baseline="central">8</text><text class="t" x="46.0" y="101.0" text-anchor="start">Split + document</text><text class="ts" x="46.0" y="116.0" text-anchor="start">train/test, log</text><line class="l1" x1="183.0" y1="36.0" x2="188.0" y2="36.0" marker-end="url(#a11b)"/><line class="l1" x1="357.0" y1="36.0" x2="362.0" y2="36.0" marker-end="url(#a11b)"/><line class="l1" x1="531.0" y1="36.0" x2="536.0" y2="36.0" marker-end="url(#a11b)"/><line class="l1" x1="621.0" y1="59.0" x2="621.0" y2="80.0" marker-end="url(#a11b)"/><line class="l1" x1="537.0" y1="104.0" x2="532.0" y2="104.0" marker-end="url(#a11b)"/><line class="l1" x1="363.0" y1="104.0" x2="358.0" y2="104.0" marker-end="url(#a11b)"/><line class="l1" x1="189.0" y1="104.0" x2="184.0" y2="104.0" marker-end="url(#a11b)"/><text class="tb" x="40.0" y="150.0" text-anchor="start">The 7 numbers as dots:</text><text class="ts" x="700.0" y="150.0" text-anchor="end">orange = median 20   ·   blue = mean 20.29</text><line class="ax" x1="40.0" y1="224.0" x2="700.0" y2="224.0" marker-end="url(#a11b)"/><circle class="p1" cx="99.1" cy="224.0" r="5.0"/><text class="ts" x="99.1" y="241.0" text-anchor="middle">12</text><circle class="p1" cx="187.7" cy="224.0" r="5.0"/><text class="ts" x="187.7" y="241.0" text-anchor="middle">15</text><circle class="p1" cx="276.4" cy="224.0" r="5.0"/><text class="ts" x="276.4" y="241.0" text-anchor="middle">18</text><circle class="p1" cx="335.5" cy="224.0" r="5.0"/><text class="ts" x="335.5" y="241.0" text-anchor="middle">20</text><circle class="p1" cx="394.5" cy="224.0" r="5.0"/><text class="ts" x="394.5" y="241.0" text-anchor="middle">22</text><circle class="p1" cx="483.2" cy="224.0" r="5.0"/><text class="ts" x="483.2" y="241.0" text-anchor="middle">25</text><circle class="p1" cx="630.9" cy="224.0" r="5.0"/><text class="ts" x="630.9" y="241.0" text-anchor="middle">30</text><line class="d2" x1="335.5" y1="224.0" x2="335.5" y2="174.0"/><line class="d1" x1="344.0" y1="224.0" x2="344.0" y2="162.0"/><text class="ts" x="700.0" y="258.0" text-anchor="end">mean (20.29) is right of median (20) → the value 30 pulls it → right skew</text></svg>
+      <figcaption><b>Fig. B1 — the 8 data-preparation steps, then the 7 numbers as dots on a number line.</b> The dots show at a glance why the mean (20.29) sits right of the median (20): the value 30 is the tail.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> two rows of four boxes with snake arrows, then a number line with 7 dots and dashed lines at 20 (median) and 20.29 (mean).</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">2</span><span class="qt">Describe EDA in detail. Explain data summarisation techniques including measures of central tendency and dispersion, with real-world examples of when each measure is most appropriate.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p><strong>Definition.</strong> Exploratory Data Analysis is the systematic examination of a dataset
+    using summary statistics and graphical methods, carried out before modelling, in order to understand
+    its structure, detect problems and generate hypotheses.</p>
+    <p><strong>Purpose.</strong> It reveals distributions and shapes, missing values, duplicates and
+    outliers, relationships between variables, and the assumptions that a proposed model requires. It
+    converts raw tables into understanding.</p>
+    <p><strong>Measures of central tendency</strong> — a single value representing the centre:</p>
+    <ul style="margin:6px 0 0;padding-left:18px">
+      <li><strong>Mean</strong> — best for symmetric numeric data without outliers, such as the average
+      marks of a class.</li>
+      <li><strong>Median</strong> — best for skewed data or data with extreme values, such as house prices
+      or income, where a few crore-level values would distort the mean.</li>
+      <li><strong>Mode</strong> — best for categorical data, such as the most frequently sold shoe size.</li>
+    </ul>
+    <p style="margin-top:8px"><strong>Measures of dispersion</strong> — how spread out the data is:</p>
+    <ul style="margin:6px 0 0;padding-left:18px">
+      <li><strong>Range</strong> = max − min. Quick and crude; suitable for a first glance or for
+      temperature readings. Sensitive to outliers.</li>
+      <li><strong>Inter-quartile range</strong> = Q3 − Q1. Robust spread measure; report it together with
+      the median for skewed data.</li>
+      <li><strong>Variance and standard deviation</strong> — the standard spread measures for symmetric
+      data, since they use every observation.</li>
+      <li><strong>Coefficient of variation</strong> = (s / x̄) × 100. Used to compare spread between
+      datasets with different units or very different means, such as risk per rupee of return.</li>
+    </ul>
+    <p style="margin-top:8px"><strong>Shape.</strong> Skewness measures asymmetry, kurtosis measures tail
+    heaviness; both are read from the histogram and from the values themselves.</p>
+    <p><strong>Graphical EDA.</strong> Histogram and box plot for one variable, scatter plot and
+    correlation matrix for relationships, bar chart for categorical variables, cross-tabulation for two
+    categorical variables.</p>
+    <p><strong>Conclusion.</strong> EDA is not a preliminary formality. It decides which summary measure
+    is valid, which variables are usable, and which model can be applied.</p>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 322" role="img" aria-label="Four families of EDA summaries: centre, spread, shape, pictures"><defs><marker id="a12b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a12o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a12g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><text class="tb" x="12.0" y="22.0" text-anchor="start">EDA — summarise and picture the data BEFORE modelling</text><rect class="bx" x="10.0" y="36.0" width="344.0" height="130.0" rx="7"/><text class="tb" x="22.0" y="58.0" text-anchor="start">1. Centre — one typical value</text><text class="ts" x="22.0" y="82.0" text-anchor="start">•</text><text class="ts" x="34.0" y="82.0" text-anchor="start">mean — symmetric data, no outliers (average marks)</text><text class="ts" x="22.0" y="100.0" text-anchor="start">•</text><text class="ts" x="34.0" y="100.0" text-anchor="start">median — skewed data (house prices, income)</text><text class="ts" x="22.0" y="118.0" text-anchor="start">•</text><text class="ts" x="34.0" y="118.0" text-anchor="start">mode — categorical data (most sold shoe size)</text><rect class="bx" x="366.0" y="36.0" width="344.0" height="130.0" rx="7"/><text class="tb" x="378.0" y="58.0" text-anchor="start">2. Spread — how far the data fans out</text><text class="ts" x="378.0" y="82.0" text-anchor="start">•</text><text class="ts" x="390.0" y="82.0" text-anchor="start">range = max - min (quick, distorted by outliers)</text><text class="ts" x="378.0" y="100.0" text-anchor="start">•</text><text class="ts" x="390.0" y="100.0" text-anchor="start">IQR = Q3 - Q1 (robust, report with the median)</text><text class="ts" x="378.0" y="118.0" text-anchor="start">•</text><text class="ts" x="390.0" y="118.0" text-anchor="start">SD and variance — use every point (symmetric)</text><text class="ts" x="378.0" y="136.0" text-anchor="start">•</text><text class="ts" x="390.0" y="136.0" text-anchor="start">CV = s / x-bar x 100 (compare different units)</text><rect class="bx" x="10.0" y="176.0" width="344.0" height="130.0" rx="7"/><text class="tb" x="22.0" y="198.0" text-anchor="start">3. Shape — lean and tails</text><text class="ts" x="22.0" y="222.0" text-anchor="start">•</text><text class="ts" x="34.0" y="222.0" text-anchor="start">skewness → left or right lean</text><text class="ts" x="22.0" y="240.0" text-anchor="start">•</text><text class="ts" x="34.0" y="240.0" text-anchor="start">kurtosis → how heavy the tails are</text><text class="ts" x="22.0" y="258.0" text-anchor="start">•</text><text class="ts" x="34.0" y="258.0" text-anchor="start">read from the histogram and from the numbers</text><rect class="bx" x="366.0" y="176.0" width="344.0" height="130.0" rx="7"/><text class="tb" x="378.0" y="198.0" text-anchor="start">4. Pictures — the graphs that show it</text><text class="ts" x="378.0" y="222.0" text-anchor="start">•</text><text class="ts" x="390.0" y="222.0" text-anchor="start">histogram, box plot → one variable</text><text class="ts" x="378.0" y="240.0" text-anchor="start">•</text><text class="ts" x="390.0" y="240.0" text-anchor="start">scatter, correlation matrix → two variables</text><text class="ts" x="378.0" y="258.0" text-anchor="start">•</text><text class="ts" x="390.0" y="258.0" text-anchor="start">bar chart, cross-tab → categorical data</text></svg>
+      <figcaption><b>Fig. B2 — the four families of EDA summaries.</b> Centre, spread, shape, pictures. Each card names when to use it, so the same card answers the “most appropriate measure” part.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> a 2×2 grid labelled Centre, Spread, Shape, Pictures; write one example and one “use when” under each.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">3</span><span class="qt">Explain hypothesis testing covering (a) null and alternative hypotheses, Type I and Type II errors (b) using confidence intervals (c) using p-values, with a practical A/B testing example.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p><strong>(a) Hypotheses and errors.</strong> The null hypothesis H₀ states that there is no effect
+    or no difference — the default position. The alternative hypothesis H₁ states the effect the analyst
+    wants to establish.</p>
+    <table>
+      <tr><th></th><th>H₀ is actually true</th><th>H₀ is actually false</th></tr>
+      <tr><td>Reject H₀</td><td>Type I error (α) — false alarm</td><td>Correct decision (power = 1 − β)</td></tr>
+      <tr><td>Fail to reject H₀</td><td>Correct decision</td><td>Type II error (β) — missed effect</td></tr>
+    </table>
+    <p>A Type I error declares an effect that does not exist; a Type II error misses an effect that does
+    exist. Lowering α (say from 0.05 to 0.01) reduces false alarms but increases β. Power is improved by
+    increasing the sample size. In a medical test, a Type II error means telling a sick patient they are
+    healthy, which is normally the more dangerous of the two.</p>
+
+    <p><strong>(b) Confidence intervals.</strong> A confidence interval gives a range of plausible values
+    for the true parameter. For a mean,</p>
+    <div class="f">CI = x̄ ± t · (s / √n)</div>
+    <p>For hypothesis testing, if the 95% CI for a difference excludes 0, H₀ is rejected at α = 0.05.
+    The interval is more informative than a bare p-value because it also states the size of the effect,
+    not merely that some effect exists.</p>
+
+    <p><strong>(c) p-values.</strong> The p-value is the probability of observing data at least as extreme
+    as the sample, assuming H₀ is true. If p &lt; α (usually 0.05), H₀ is rejected. The p-value is not
+    the probability that H₀ is true, and it does not measure the size or importance of the effect.</p>
+
+    <p><strong>A/B testing example.</strong> A company tests two checkout pages.</p>
+    <div class="f">Old page (A): 100 conversions out of 1000 = 10.0%
+New page (B): 130 conversions out of 1000 = 13.0%
+Observed lift = 3 percentage points
+Pooled p̂ = 0.115
+SE = √(0.115 × 0.885 × (1/1000 + 1/1000)) = 0.01427
+z  = 0.03 / 0.01427 = 2.10
+p  ≈ 0.036  < 0.05   → reject H₀
+95% CI for the lift = 0.03 ± 1.96(0.01425) = 0.2% to 5.8%</div>
+    <p><strong>Decision.</strong> Since p &lt; 0.05 and the confidence interval excludes zero, the new page
+    performs significantly better, and the interval indicates the true improvement lies between 0.2 and 5.8
+    percentage points. Roll it out, while confirming that the assignment to A and B was random and that the
+    test ran for a full business cycle.</p>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 340" role="img" aria-label="Hypothesis test flow, Type I and Type II error table, and A/B confidence interval"><defs><marker id="a13b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a13o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a13g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><rect class="bx" x="8.0" y="12.0" width="226.0" height="38.0" rx="7"/><text class="ts" x="18.0" y="35.0" text-anchor="start">State H₀ (no effect) and H₁ (effect)</text><line class="l1" x1="121.0" y1="51.0" x2="121.0" y2="55.0" marker-end="url(#a13b)"/><rect class="bx" x="8.0" y="56.0" width="226.0" height="38.0" rx="7"/><text class="ts" x="18.0" y="79.0" text-anchor="start">Choose significance level α = 0.05</text><line class="l1" x1="121.0" y1="95.0" x2="121.0" y2="99.0" marker-end="url(#a13b)"/><rect class="bx" x="8.0" y="100.0" width="226.0" height="38.0" rx="7"/><text class="ts" x="18.0" y="123.0" text-anchor="start">Compute test statistic (z, t, χ²)</text><line class="l1" x1="121.0" y1="139.0" x2="121.0" y2="143.0" marker-end="url(#a13b)"/><rect class="bx" x="8.0" y="144.0" width="226.0" height="38.0" rx="7"/><text class="ts" x="18.0" y="167.0" text-anchor="start">Find the p-value or the 95% CI</text><path class="l2" d="M90,183 L90,198 L70,198 L70,210" marker-end="url(#a13o)"/><path class="l1" d="M172,183 L172,198 L160,198 L160,210" marker-end="url(#a13b)"/><rect class="bxo" x="8.0" y="212.0" width="104.0" height="46.0" rx="7"/><text class="tb" x="60.0" y="231.0" text-anchor="middle">p < α</text><text class="ts" x="60.0" y="247.0" text-anchor="middle">reject H₀</text><rect class="bxg" x="124.0" y="212.0" width="110.0" height="46.0" rx="7"/><text class="tb" x="179.0" y="231.0" text-anchor="middle">p ≥ α</text><text class="ts" x="179.0" y="247.0" text-anchor="middle">fail to reject H₀</text><text class="ts" x="447.0" y="22.0" text-anchor="middle">H₀ is TRUE (no effect)</text><text class="ts" x="633.0" y="22.0" text-anchor="middle">H₀ is FALSE (effect real)</text><rect class="bxs" x="262.0" y="34.0" width="92.0" height="56.0" rx="0"/><text class="ts" x="308.0" y="66.0" text-anchor="middle">Reject H₀</text><rect class="bxo" x="354.0" y="34.0" width="186.0" height="56.0" rx="0"/><text class="tb" x="364.0" y="55.0" text-anchor="start">Type I error (α)</text><text class="ts" x="364.0" y="73.0" text-anchor="start">false alarm: effect invented</text><rect class="bxg" x="540.0" y="34.0" width="186.0" height="56.0" rx="0"/><text class="tg" x="550.0" y="55.0" text-anchor="start">Correct decision ✓</text><text class="ts" x="550.0" y="73.0" text-anchor="start">power = 1 − β</text><rect class="bxs" x="262.0" y="90.0" width="92.0" height="56.0" rx="0"/><text class="ts" x="308.0" y="114.0" text-anchor="middle">Fail to reject</text><text class="ts" x="308.0" y="130.0" text-anchor="middle">H₀</text><rect class="bxg" x="354.0" y="90.0" width="186.0" height="56.0" rx="0"/><text class="tg" x="364.0" y="111.0" text-anchor="start">Correct decision ✓</text><text class="ts" x="364.0" y="129.0" text-anchor="start">no effect, none claimed</text><rect class="bxo" x="540.0" y="90.0" width="186.0" height="56.0" rx="0"/><text class="tb" x="550.0" y="111.0" text-anchor="start">Type II error (β)</text><text class="ts" x="550.0" y="129.0" text-anchor="start">missed effect: real but missed</text><text class="ts" x="262.0" y="168.0" text-anchor="start">Lower α → fewer Type I errors but more Type II errors</text><text class="ts" x="262.0" y="184.0" text-anchor="start">Bigger sample size n → higher power = 1 − β</text><line class="th" x1="262.0" y1="198.0" x2="710.0" y2="198.0"/><text class="t" x="262.0" y="218.0" text-anchor="start">A/B test: 10.0% vs 13.0% → lift 3 points</text><text class="t" x="262.0" y="236.0" text-anchor="start">z = 2.10 · p = 0.036 < 0.05 → reject H₀</text><line class="ax" x1="270.0" y1="274.0" x2="704.0" y2="274.0" marker-end="url(#a13b)"/><line class="d3" x1="332.5" y1="264.0" x2="332.5" y2="284.0"/><text class="ts" x="338.5" y="250.0" text-anchor="start">0 = no effect</text><rect class="hl" x="343.0" y="269.0" width="294.0" height="10.0" rx="2"/><line class="l2" x1="343.0" y1="264.0" x2="343.0" y2="284.0"/><line class="l2" x1="637.0" y1="264.0" x2="637.0" y2="284.0"/><text class="ts" x="351.0" y="294.0" text-anchor="start">0.2%</text><text class="ts" x="629.0" y="294.0" text-anchor="end">5.8%</text><text class="ts" x="490.0" y="250.0" text-anchor="middle">95% CI for the lift</text><text class="ts" x="700.0" y="312.0" text-anchor="end">the whole interval lies right of 0 → significant</text></svg>
+      <figcaption><b>Fig. B3 — the test flow, the Type I / Type II table, and the A/B result.</b> The 2×2 table is the whole error question: rows are your decision, columns are reality. The bar below shows the 95% CI for the lift lies right of 0, so H₀ is rejected.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> four boxes in a column, the 2×2 table with α in the top-right cell and β in the bottom-left, and one CI bar that does not touch 0.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">4</span><span class="qt">Write the functions to detect missings, remove missings, replace missings, detect duplicates and rename columns.</span><span class="mk">8</span></div>
+  <div class="a">
+    <div class="f"># --- DETECT MISSING ---
+is.na(df)                        # logical matrix, TRUE where NA
+sum(is.na(df))                   # total missing cells
+colSums(is.na(df))               # missing count per column
+which(is.na(df$age))             # row indices of missing in one column
+
+# --- REMOVE MISSING ---
+df <- na.omit(df)                # drop every row containing any NA
+df <- df[complete.cases(df), ]   # same, explicit
+df <- df[!is.na(df$age), ]       # drop rows missing in one column
+
+# --- REPLACE / IMPUTE MISSING ---
+df$age[is.na(df$age)] <- mean(df$age, na.rm = TRUE)
+df$age[is.na(df$age)] <- median(df$age, na.rm = TRUE)
+df$city[is.na(df$city)] <- "Unknown"          # for categorical
+
+# --- DETECT DUPLICATES ---
+duplicated(df)                   # logical, TRUE for repeat rows
+sum(duplicated(df))
+duplicated(df$id)                # duplicates by one key column
+
+# --- REMOVE DUPLICATES ---
+df <- df[!duplicated(df), ]
+
+# --- RENAME COLUMNS ---
+names(df)[names(df) == "old_name"] <- "new_name"
+names(df) <- c("a", "b", "c")                 # rename all
+colnames(df)[2] <- "marks"                    # by position</div>
+    <p><strong>Where each is used.</strong> Detection comes first, because the correct treatment depends
+    on how much is missing and whether the missingness is random. Deleting rows is safe only when missing
+    data is a small fraction; otherwise it removes real information and biases the sample. Mean or median
+    imputation preserves the sample size but reduces variance; median is preferred when the variable is
+    skewed. Duplicate detection prevents double counting, which inflates counts and skews averages.</p>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 300" role="img" aria-label="Ask the question, then call the R function: missing values, duplicates, renaming"><defs><marker id="a14b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a14o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a14g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><text class="tb" x="10.0" y="22.0" text-anchor="start">Missing data, duplicates, names — ask, then call</text><rect class="bx" x="10.0" y="36.0" width="300.0" height="31.0" rx="7"/><text class="ts" x="20.0" y="56.0" text-anchor="start">How many cells are missing?</text><line class="l1" x1="314.0" y1="52.0" x2="334.0" y2="52.0" marker-end="url(#a14b)"/><rect class="bxs" x="340.0" y="36.0" width="370.0" height="31.0" rx="6"/><text class="mono" x="350.0" y="56.0" text-anchor="start">colSums(is.na(df))   ·   sum(is.na(df))</text><rect class="bx" x="10.0" y="73.0" width="300.0" height="31.0" rx="7"/><text class="ts" x="20.0" y="93.0" text-anchor="start">Only a few rows missing? delete them</text><line class="l1" x1="314.0" y1="89.0" x2="334.0" y2="89.0" marker-end="url(#a14b)"/><rect class="bxs" x="340.0" y="73.0" width="370.0" height="31.0" rx="6"/><text class="mono" x="350.0" y="93.0" text-anchor="start">df <- na.omit(df)</text><rect class="bx" x="10.0" y="110.0" width="300.0" height="31.0" rx="7"/><text class="ts" x="20.0" y="130.0" text-anchor="start">Numeric, skewed? fill with median</text><line class="l1" x1="314.0" y1="126.0" x2="334.0" y2="126.0" marker-end="url(#a14b)"/><rect class="bxs" x="340.0" y="110.0" width="370.0" height="31.0" rx="6"/><text class="mono" x="350.0" y="130.0" text-anchor="start">df$x[is.na(df$x)] <- median(df$x, na.rm=TRUE)</text><rect class="bx" x="10.0" y="147.0" width="300.0" height="31.0" rx="7"/><text class="ts" x="20.0" y="167.0" text-anchor="start">Numeric, symmetric? fill with mean</text><line class="l1" x1="314.0" y1="163.0" x2="334.0" y2="163.0" marker-end="url(#a14b)"/><rect class="bxs" x="340.0" y="147.0" width="370.0" height="31.0" rx="6"/><text class="mono" x="350.0" y="167.0" text-anchor="start">df$x[is.na(df$x)] <- mean(df$x, na.rm=TRUE)</text><rect class="bx" x="10.0" y="184.0" width="300.0" height="31.0" rx="7"/><text class="ts" x="20.0" y="204.0" text-anchor="start">Text column? fill with a label</text><line class="l1" x1="314.0" y1="200.0" x2="334.0" y2="200.0" marker-end="url(#a14b)"/><rect class="bxs" x="340.0" y="184.0" width="370.0" height="31.0" rx="6"/><text class="mono" x="350.0" y="204.0" text-anchor="start">df$city[is.na(df$city)] <- "Unknown"</text><rect class="bx" x="10.0" y="221.0" width="300.0" height="31.0" rx="7"/><text class="ts" x="20.0" y="241.0" text-anchor="start">Same row entered twice? keep first</text><line class="l1" x1="314.0" y1="237.0" x2="334.0" y2="237.0" marker-end="url(#a14b)"/><rect class="bxs" x="340.0" y="221.0" width="370.0" height="31.0" rx="6"/><text class="mono" x="350.0" y="241.0" text-anchor="start">df <- df[!duplicated(df), ]</text><rect class="bx" x="10.0" y="258.0" width="300.0" height="31.0" rx="7"/><text class="ts" x="20.0" y="278.0" text-anchor="start">Wrong column name?</text><line class="l1" x1="314.0" y1="274.0" x2="334.0" y2="274.0" marker-end="url(#a14b)"/><rect class="bxs" x="340.0" y="258.0" width="370.0" height="31.0" rx="6"/><text class="mono" x="350.0" y="278.0" text-anchor="start">names(df)[names(df)=="old"] <- "new"</text></svg>
+      <figcaption><b>Fig. B4 — the situation on the left, the exact R call on the right.</b> Marks here come from the function names. Read the left box as the situation, write the right box as the code.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> two columns: six situations on the left, the matching R function on the right.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">5</span><span class="qt">Write the code to perform the EDA operations.</span><span class="mk">8</span></div>
+  <div class="a">
+    <div class="f"># 1. Load and inspect
+data(mtcars)                     # built-in dataset
+df <- mtcars
+head(df); tail(df); dim(df); names(df)
+str(df)                          # type of every column
+summary(df)                      # min, quartiles, mean, max per column
+
+# 2. Data quality
+colSums(is.na(df))               # missing per column
+sum(duplicated(df))              # duplicate rows
+
+# 3. Univariate summary
+mean(df$mpg); median(df$mpg); sd(df$mpg); var(df$mpg)
+quantile(df$mpg, c(.25, .5, .75)); IQR(df$mpg); range(df$mpg)
+
+# 4. Distribution of one variable
+hist(df$mpg, breaks = 10, col = "skyblue", main = "MPG", xlab = "mpg")
+boxplot(df$mpg, main = "MPG spread")        # shows median, IQR, outliers
+stem(df$mpg)                                # stem-and-leaf
+plot(density(df$mpg))                       # smoothed density
+
+# 5. Categorical summary
+table(df$cyl); prop.table(table(df$cyl))
+
+# 6. Relationships between variables
+cor(df[, c("mpg","wt","hp","disp")])        # correlation matrix
+pairs(df[, c("mpg","wt","hp")])             # scatter matrix
+plot(df$wt, df$mpg, pch = 19)               # one scatter plot
+abline(lm(mpg ~ wt, data = df), col = "red")
+boxplot(mpg ~ cyl, data = df)               # numeric vs categorical
+
+# 7. Outlier check
+boxplot(df$mpg)$out</div>
+    <p><strong>Interpretation to write after the code.</strong> mpg has mean ≈ 20.1 and SD ≈ 6.0, so
+    most cars fall between 14 and 26 mpg; the distribution is mildly right-skewed. Weight is strongly
+    negatively correlated with mpg (r ≈ −0.87), while horsepower is also negatively correlated, indicating
+    that heavier and more powerful cars consume more fuel. Cylinder count is most commonly 8, and the box
+    plot shows the 8-cylinder group has the lowest median mpg.</p>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 306" role="img" aria-label="The EDA script and what each call reveals about mtcars"><defs><marker id="a15b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a15o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a15g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><text class="tb" x="10.0" y="22.0" text-anchor="start">EDA code line → what it tells you</text><rect class="bxh" x="8.0" y="34.0" width="252.0" height="32.0" rx="6"/><text class="mono" x="18.0" y="55.0" text-anchor="start">str(df)</text><line class="l1" x1="264.0" y1="50.0" x2="282.0" y2="50.0" marker-end="url(#a15b)"/><rect class="bxs" x="288.0" y="34.0" width="422.0" height="32.0" rx="6"/><text class="ts" x="298.0" y="55.0" text-anchor="start">type and structure of every column</text><rect class="bxh" x="8.0" y="72.0" width="252.0" height="32.0" rx="6"/><text class="mono" x="18.0" y="93.0" text-anchor="start">summary(df)</text><line class="l1" x1="264.0" y1="88.0" x2="282.0" y2="88.0" marker-end="url(#a15b)"/><rect class="bxs" x="288.0" y="72.0" width="422.0" height="32.0" rx="6"/><text class="ts" x="298.0" y="93.0" text-anchor="start">min, Q1, median, mean, max for every column</text><rect class="bxh" x="8.0" y="110.0" width="252.0" height="32.0" rx="6"/><text class="mono" x="18.0" y="131.0" text-anchor="start">hist(df$mpg)</text><line class="l1" x1="264.0" y1="126.0" x2="282.0" y2="126.0" marker-end="url(#a15b)"/><rect class="bxs" x="288.0" y="110.0" width="422.0" height="32.0" rx="6"/><text class="ts" x="298.0" y="131.0" text-anchor="start">shape: symmetric or skewed</text><rect class="bxh" x="8.0" y="148.0" width="252.0" height="32.0" rx="6"/><text class="mono" x="18.0" y="169.0" text-anchor="start">boxplot(df$mpg)</text><line class="l1" x1="264.0" y1="164.0" x2="282.0" y2="164.0" marker-end="url(#a15b)"/><rect class="bxs" x="288.0" y="148.0" width="422.0" height="32.0" rx="6"/><text class="ts" x="298.0" y="169.0" text-anchor="start">median, IQR and outliers (dots beyond whiskers)</text><rect class="bxh" x="8.0" y="186.0" width="252.0" height="32.0" rx="6"/><text class="mono" x="18.0" y="207.0" text-anchor="start">cor(df[, c("mpg","wt","hp")])</text><line class="l1" x1="264.0" y1="202.0" x2="282.0" y2="202.0" marker-end="url(#a15b)"/><rect class="bxs" x="288.0" y="186.0" width="422.0" height="32.0" rx="6"/><text class="ts" x="298.0" y="207.0" text-anchor="start">r = -0.87 for mpg vs wt → heavier cars use more fuel</text><rect class="bxh" x="8.0" y="224.0" width="252.0" height="32.0" rx="6"/><text class="mono" x="18.0" y="245.0" text-anchor="start">plot(df$wt, df$mpg)  /  pairs(df)</text><line class="l1" x1="264.0" y1="240.0" x2="282.0" y2="240.0" marker-end="url(#a15b)"/><rect class="bxs" x="288.0" y="224.0" width="422.0" height="32.0" rx="6"/><text class="ts" x="298.0" y="245.0" text-anchor="start">the relationship as a picture, not one number</text><rect class="bxh" x="8.0" y="262.0" width="252.0" height="32.0" rx="6"/><text class="mono" x="18.0" y="283.0" text-anchor="start">boxplot(mpg ~ cyl)</text><line class="l1" x1="264.0" y1="278.0" x2="282.0" y2="278.0" marker-end="url(#a15b)"/><rect class="bxs" x="288.0" y="262.0" width="422.0" height="32.0" rx="6"/><text class="ts" x="298.0" y="283.0" text-anchor="start">groups compared: 8-cylinder cars have lowest median mpg</text></svg>
+      <figcaption><b>Fig. B5 — one EDA code line, and what it tells you.</b> Shortest way to reproduce the answer: code on the left, one line of interpretation on the right.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> two columns, six code lines on the left, a one-line reading of each on the right.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">6</span><span class="qt">For the dataset x = [2, 3, 5, 7, 12] compute the correlation and covariance.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p><strong>Step 1 — summary values.</strong></p>
+    <div class="f">n = 5, Σx = 29, x̄ = 5.8
+sₓ² = 62.8/4 = 15.7,  sₓ = 3.962</div>
+    <p><strong>Step 2 — covariance.</strong> The question gives one vector; a second variable is required
+    for a meaningful measure. Two correct interpretations are shown.</p>
+    <p>(i) x against itself:</p>
+    <div class="f">cov(x, x) = Σ(xᵢ − x̄)² / (n − 1) = 62.8/4 = 15.7
+which is exactly the variance — the covariance of a variable with itself is its variance.</div>
+    <p>(ii) x against a second variable y = [4, 5, 9, 10, 20] (ȳ = 9.6):</p>
+    <div class="f">deviations   x − x̄ : −3.8, −2.8, −0.8, 1.2, 6.2
+             y − ȳ : −5.6, −4.6, −0.6, 0.4, 10.4
+products              : 21.28, 12.88, 0.48, 0.48, 64.48
+Σ = 99.6
+cov(x, y) = 99.6/4 = 24.9</div>
+    <p><strong>Step 3 — correlation.</strong></p>
+    <div class="f">Σ(yᵢ − ȳ)² = 161.2  →  s_y² = 40.3,  s_y = 6.348
+r = cov(x, y) / (sₓ · s_y) = 24.9 / (3.962 × 6.348) = 24.9 / 25.15 = 0.99</div>
+    <p><strong>Interpretation.</strong> r = 0.99 is a very strong positive linear relationship: as x
+    increases, y increases almost proportionally. r² = 0.98 means 98% of the variation in y is explained
+    by the linear relation with x. Because covariance is 24.9 (positive), the variables move in the same
+    direction; because it is unit-dependent, r is reported instead.</p>
+    <p><strong>R code.</strong> <code>mean(x)</code>, <code>var(x)</code>, <code>sd(x)</code>,
+    <code>cov(x, y)</code> = 24.9, <code>cor(x, y)</code> = 0.99.</p>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 286" role="img" aria-label="Scatter of x and y about the mean point, giving positive covariance and r = 0.99"><defs><marker id="a16b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a16o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a16g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><line class="ax" x1="44.0" y1="224.0" x2="356.0" y2="224.0" marker-end="url(#a16b)"/><line class="ax" x1="54.0" y1="232.0" x2="54.0" y2="32.0" marker-end="url(#a16b)"/><text class="ts" x="350.0" y="242.0" text-anchor="start">x</text><text class="ts" x="40.0" y="34.0" text-anchor="start">y</text><circle class="p1" cx="95.4" cy="190.2" r="4.5"/><circle class="p1" cx="116.1" cy="181.7" r="4.5"/><circle class="p1" cx="157.6" cy="147.9" r="4.5"/><circle class="p1" cx="199.0" cy="139.5" r="4.5"/><circle class="p1" cx="302.6" cy="54.9" r="4.5"/><line class="d3" x1="174.1" y1="224.0" x2="174.1" y2="36.0"/><line class="d3" x1="54.0" y1="142.8" x2="348.0" y2="142.8"/><circle class="p2" cx="174.1" cy="142.8" r="5.5"/><text class="ts" x="182.1" y="158.8" text-anchor="start">mean (5.8, 9.6)</text><text class="ts" x="200.0" y="264.0" text-anchor="middle">3 points sit low-left, 2 high-right → every product is positive</text><rect class="bx2" x="372.0" y="12.0" width="340.0" height="232.0" rx="9"/><text class="tb" x="384.0" y="34.0" text-anchor="start">covariance</text><text class="t" x="384.0" y="54.0" text-anchor="start">cov(x,y) = Σ(x−x̄)(y−ȳ) / (n−1)</text><text class="t" x="384.0" y="72.0" text-anchor="start">= 99.6 / 4 = +24.9</text><text class="tb" x="384.0" y="102.0" text-anchor="start">correlation</text><text class="t" x="384.0" y="122.0" text-anchor="start">r = cov / (sₓ · s_y)</text><text class="t" x="384.0" y="140.0" text-anchor="start">= 24.9 / (3.962 × 6.348) = 0.99</text><text class="ts" x="384.0" y="168.0" text-anchor="start">r² = 0.98 → 98% of y's variation</text><text class="ts" x="384.0" y="184.0" text-anchor="start">is explained by x</text><text class="ts" x="384.0" y="210.0" text-anchor="start">sign of cov → direction only</text><text class="ts" x="384.0" y="226.0" text-anchor="start">r is scaled to −1..+1 → comparable</text></svg>
+      <figcaption><b>Fig. B6 — x and y plotted about their mean point (5.8, 9.6).</b> All five products (x−x̄)(y−ȳ) are positive, so cov = +24.9; dividing by sₓ·s_y brings it to r = 0.99.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> axes, five points, dashed lines through the mean point, then the two formulas: cov = 99.6/4 = +24.9 and r = 0.99.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">7</span><span class="qt">For the dataset x = [2, 3, 5, 7, 12] compute the skewness.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p><strong>Step 1 — deviations and moments.</strong> x̄ = 5.8.</p>
+    <div class="f">x − x̄ :  −3.8, −2.8, −0.8, 1.2, 6.2
+(x − x̄)² : 14.44, 7.84, 0.64, 1.44, 38.44   Σ = 62.8
+(x − x̄)³ : −54.872, −21.952, −0.512, 1.728, 238.328   Σ = 162.72
+
+m₂ = Σ(x − x̄)²/n = 62.8/5  = 12.56
+m₃ = Σ(x − x̄)³/n = 162.72/5 = 32.544</div>
+    <p><strong>Step 2 — skewness.</strong></p>
+    <div class="f">Skewness = m₃ / m₂^(3/2)
+         = 32.544 / (12.56)^1.5
+         = 32.544 / 44.513
+         = +0.731</div>
+    <p><strong>Interpretation.</strong> The value is positive, so the distribution is
+    <strong>positively (right) skewed</strong> — the tail extends to the right, caused by the value 12
+    (and secondarily 7) being far above the mean. This is confirmed by mean (5.8) being greater than
+    median (5). A positive skew means the mean overstates the typical value, the median should be reported
+    instead, and a log or square-root transformation may be applied before modelling.</p>
+    <p><strong>Thresholds.</strong> Between −0.5 and +0.5 the distribution is approximately symmetric;
+    ±0.5 to ±1.0 is moderate skew; beyond ±1.0 is highly skewed. Here +0.73 is moderate-to-high.</p>
+    <div class="flag"><strong>Convention flag.</strong> Different textbooks put different denominators in
+    the final step. Using the population moments m₂ and m₃ (both divided by n) gives <strong>+0.731</strong>.
+    Using the sample standard deviation s = 3.962 in the denominator gives 162.72/5/3.962³ = 0.52, and the
+    bias-corrected form n/((n−1)(n−2))·Σ((x−x̄)/s)³ gives about 1.09. This is a convention difference, not
+    an error. In the exam, state the formula you are using before substituting — examiners accept any of
+    the three if the formula is written down. R: <code>library(e1071); skewness(x)</code> returns 0.995.</div>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 294" role="img" aria-label="The dataset is right-skewed: dots on a number line and the three skew shapes"><defs><marker id="a17b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a17o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a17g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><text class="tb" x="10.0" y="24.0" text-anchor="start">x = [2, 3, 5, 7, 12]</text><line class="ax" x1="16.0" y1="96.0" x2="354.0" y2="96.0" marker-end="url(#a17b)"/><circle class="p1" cx="72.5" cy="96.0" r="5.0"/><text class="ts" x="72.5" y="112.0" text-anchor="middle">2</text><circle class="p1" cx="97.7" cy="96.0" r="5.0"/><text class="ts" x="97.7" y="112.0" text-anchor="middle">3</text><circle class="p1" cx="148.2" cy="96.0" r="5.0"/><text class="ts" x="148.2" y="112.0" text-anchor="middle">5</text><circle class="p1" cx="198.6" cy="96.0" r="5.0"/><text class="ts" x="198.6" y="112.0" text-anchor="middle">7</text><circle class="p1" cx="324.8" cy="96.0" r="5.0"/><text class="ts" x="324.8" y="112.0" text-anchor="middle">12</text><line class="d2" x1="148.2" y1="96.0" x2="148.2" y2="54.0"/><line class="d1" x1="168.3" y1="96.0" x2="168.3" y2="42.0"/><text class="ts" x="142.2" y="48.0" text-anchor="end">median 5</text><text class="ts" x="174.3" y="38.0" text-anchor="start">mean 5.8</text><text class="ts" x="10.0" y="132.0" text-anchor="start">mean is right of median → the tail is on the right</text><text class="ts" x="10.0" y="148.0" text-anchor="start">→ positive (right) skew</text><path class="l1" d="M2,0 C30,0 34,-78 52,-78 C70,-78 74,0 102,0" transform="translate(376,136)"/><line class="th" x1="376.0" y1="142.0" x2="480.0" y2="142.0"/><text class="ts" x="428.0" y="160.0" text-anchor="middle">symmetric</text><text class="ts" x="428.0" y="176.0" text-anchor="middle">skew = 0</text><path class="l1" d="M2,0 C8,0 12,-78 30,-78 C48,-78 62,0 102,0" transform="translate(490,136)"/><line class="th" x1="490.0" y1="142.0" x2="594.0" y2="142.0"/><text class="ts" x="542.0" y="160.0" text-anchor="middle">right-skewed</text><text class="ts" x="542.0" y="176.0" text-anchor="middle">skew > 0</text><path class="l1" d="M2,0 C42,0 56,-78 74,-78 C92,-78 96,0 102,0" transform="translate(604,136)"/><line class="th" x1="604.0" y1="142.0" x2="708.0" y2="142.0"/><text class="ts" x="656.0" y="160.0" text-anchor="middle">left-skewed</text><text class="ts" x="656.0" y="176.0" text-anchor="middle">skew < 0</text><line class="th" x1="368.0" y1="16.0" x2="368.0" y2="186.0"/><text class="ts" x="704.0" y="190.0" text-anchor="end">positive skew: mean > median · negative skew: mean < median</text><rect class="bx2" x="10.0" y="198.0" width="700.0" height="90.0" rx="9"/><text class="t" x="24.0" y="220.0" text-anchor="start">m₂ = Σ(x−x̄)²/n = 62.8/5 = 12.56</text><text class="t" x="370.0" y="220.0" text-anchor="start">m₃ = Σ(x−x̄)³/n = 162.72/5 = 32.544</text><text class="tb" x="24.0" y="246.0" text-anchor="start">Skewness = m₃ / m₂^1.5 = 32.544 / 44.513 = +0.731</text><text class="ts" x="24.0" y="270.0" text-anchor="start">positive → right-skewed   ·   |skew| < 0.5 symmetric, 0.5–1 moderate, > 1 high</text></svg>
+      <figcaption><b>Fig. B7 — the data as dots, the three skew shapes, and the formula.</b> The mean (5.8) lying right of the median (5) already predicts positive skew; the formula confirms +0.731.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> the number line with the 5 dots and both mean and median marked, then three small curves: symmetric, right-tailed, left-tailed.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">8</span><span class="qt">Demonstrate the normal and Gaussian distribution for an example dataset.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p><strong>Definition.</strong> A continuous random variable X follows a normal distribution if its
+    probability density is</p>
+    <div class="f">f(x) = 1/(σ√(2π)) · e^(−(x−μ)²/(2σ²))</div>
+    <p>written X ~ N(μ, σ²), where μ is the mean and σ is the standard deviation.</p>
+    <p><strong>Properties.</strong> Bell-shaped and symmetric about μ; mean = median = mode = μ; the
+    curve is asymptotic to the x-axis and never touches it; total area under the curve is 1; the shape is
+    fully determined by μ and σ; 68% of the area lies within ±1σ, 95% within ±2σ and 99.7% within ±3σ;
+    linear combinations of normal variables are themselves normal.</p>
+    <p><strong>Example dataset — heights of adult men.</strong> From a sample of 1000 men, the mean height
+    is 170 cm with standard deviation 6 cm.</p>
+    <div class="f">μ = 170, σ = 6
+±1σ : 164 – 176 cm  →  about 680 men (68%)
+±2σ : 158 – 182 cm  →  about 950 men (95%)
+±3σ : 152 – 188 cm  →  about 997 men (99.7%)
+
+Standard score: z = (x − μ)/σ
+A man of height 182 cm: z = (182 − 170)/6 = +2.0
+His height is 2 standard deviations above the mean — about the 97.5th percentile.</div>
+    <p><strong>R demonstration.</strong></p>
+    <div class="f">x <- rnorm(1000, mean = 170, sd = 6)
+hist(x, breaks = 30, freq = FALSE, col = "lightblue", main = "Heights")
+curve(dnorm(x, 170, 6), add = TRUE, col = "red", lwd = 2)   # theoretical curve
+shapiro.test(x)                 # p &gt; 0.05 supports normality
+qqnorm(x); qqline(x)            # points on the line → normal</div>
+    <p><strong>Interpretation.</strong> The histogram is symmetric and bell-shaped, the fitted normal curve
+    follows it closely, and the Q-Q plot places points almost exactly on the straight line. Mean
+    (≈170) and median (≈170) coincide, so the empirical rule applies. Heights are approximately normal
+    because many small independent genetic and environmental factors add together — the central limit
+    theorem in action.</p>
+    <p><strong>State this distinction.</strong> A distribution can be symmetric and still not normal;
+    normality additionally requires the 68–95–99.7 areas to hold exactly and the Q-Q plot to be straight.</p>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 322" role="img" aria-label="Normal curve for heights N(170, 6) with 68-95-99.7 brackets and z = +2"><defs><marker id="a18b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a18o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a18g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><path class="l1" d="M50.0,220.8 L60.0,220.3 L70.0,219.8 L80.0,219.0 L90.0,218.1 L100.0,216.9 L110.0,215.4 L120.0,213.6 L130.0,211.3 L140.0,208.7 L150.0,205.5 L160.0,201.7 L170.0,197.3 L180.0,192.3 L190.0,186.6 L200.0,180.3 L210.0,173.3 L220.0,165.7 L230.0,157.6 L240.0,149.0 L250.0,140.1 L260.0,131.0 L270.0,122.0 L280.0,113.1 L290.0,104.6 L300.0,96.7 L310.0,89.6 L320.0,83.5 L330.0,78.6 L340.0,75.0 L350.0,72.7 L360.0,72.0 L370.0,72.7 L380.0,75.0 L390.0,78.6 L400.0,83.5 L410.0,89.6 L420.0,96.7 L430.0,104.6 L440.0,113.1 L450.0,122.0 L460.0,131.0 L470.0,140.1 L480.0,149.0 L490.0,157.6 L500.0,165.7 L510.0,173.3 L520.0,180.3 L530.0,186.6 L540.0,192.3 L550.0,197.3 L560.0,201.7 L570.0,205.5 L580.0,208.7 L590.0,211.3 L600.0,213.6 L610.0,215.4 L620.0,216.9 L630.0,218.1 L640.0,219.0 L650.0,219.8 L660.0,220.3 L670.0,220.8"/><line class="ax" x1="30.0" y1="222.0" x2="700.0" y2="222.0" marker-end="url(#a18b)"/><text class="tb" x="360.0" y="30.0" text-anchor="middle">heights of 1000 men:  μ = 170 cm,  σ = 6 cm</text><line class="d3" x1="60.0" y1="222.0" x2="60.0" y2="220.3"/><text class="ts" x="60.0" y="240.0" text-anchor="middle">152</text><text class="ts" x="60.0" y="256.0" text-anchor="middle">−3σ</text><line class="d3" x1="160.0" y1="222.0" x2="160.0" y2="201.7"/><text class="ts" x="160.0" y="240.0" text-anchor="middle">158</text><text class="ts" x="160.0" y="256.0" text-anchor="middle">−2σ</text><line class="d3" x1="260.0" y1="222.0" x2="260.0" y2="131.0"/><text class="ts" x="260.0" y="240.0" text-anchor="middle">164</text><text class="ts" x="260.0" y="256.0" text-anchor="middle">−1σ</text><line class="d2" x1="360.0" y1="222.0" x2="360.0" y2="60.0"/><text class="ts" x="360.0" y="240.0" text-anchor="middle">170</text><text class="ts" x="360.0" y="256.0" text-anchor="middle">μ</text><line class="d3" x1="460.0" y1="222.0" x2="460.0" y2="131.0"/><text class="ts" x="460.0" y="240.0" text-anchor="middle">176</text><text class="ts" x="460.0" y="256.0" text-anchor="middle">+1σ</text><line class="d3" x1="560.0" y1="222.0" x2="560.0" y2="201.7"/><text class="ts" x="560.0" y="240.0" text-anchor="middle">182</text><text class="ts" x="560.0" y="256.0" text-anchor="middle">+2σ</text><line class="d3" x1="660.0" y1="222.0" x2="660.0" y2="220.3"/><text class="ts" x="660.0" y="240.0" text-anchor="middle">188</text><text class="ts" x="660.0" y="256.0" text-anchor="middle">+3σ</text><circle class="p2" cx="560.0" cy="221.0" r="4.8"/><line class="d2" x1="560.0" y1="221.0" x2="560.0" y2="190.0"/><text class="ts" x="568.0" y="188.0" text-anchor="start">182 cm → z = +2.0</text><line class="d1" x1="260.0" y1="280.0" x2="460.0" y2="280.0"/><line class="d1" x1="260.0" y1="276.0" x2="260.0" y2="284.0"/><line class="d1" x1="460.0" y1="276.0" x2="460.0" y2="284.0"/><text class="ts" x="360.0" y="275.0" text-anchor="middle">68%  ·  164 – 176 cm</text><line class="d1" x1="160.0" y1="298.0" x2="560.0" y2="298.0"/><line class="d1" x1="160.0" y1="294.0" x2="160.0" y2="302.0"/><line class="d1" x1="560.0" y1="294.0" x2="560.0" y2="302.0"/><text class="ts" x="360.0" y="293.0" text-anchor="middle">95%  ·  158 – 182 cm</text><line class="d1" x1="60.0" y1="316.0" x2="660.0" y2="316.0"/><line class="d1" x1="60.0" y1="312.0" x2="60.0" y2="320.0"/><line class="d1" x1="660.0" y1="312.0" x2="660.0" y2="320.0"/><text class="ts" x="360.0" y="311.0" text-anchor="middle">99.7%  ·  152 – 188 cm</text></svg>
+      <figcaption><b>Fig. B8 — normal curve for heights N(170, 6) with the 68–95–99.7 brackets.</b> Each sigma is 6 cm. 182 cm is 2 sigma above the mean, so z = +2.0.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> one bell curve, ticks at 152 … 188, three nested brackets labelled 68%, 95%, 99.7%, and a dot at 182 marked z = +2.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">9</span><span class="qt">For the dataset x = [2, 3, 5, 7, 12] compute the kurtosis.</span><span class="mk">8</span></div>
+  <div class="a">
+    <p><strong>Step 1 — fourth moment.</strong> x̄ = 5.8, m₂ = 12.56 (from the previous question).</p>
+    <div class="f">x − x̄ :  −3.8,   −2.8,  −0.8,   1.2,    6.2
+(x − x̄)⁴ : 208.5136, 61.4656, 0.4096, 2.0736, 1477.6336
+Σ = 1750.096
+m₄ = 1750.096 / 5 = 350.0192</div>
+    <p><strong>Step 2 — kurtosis.</strong></p>
+    <div class="f">m₂² = 12.56² = 157.7536
+Kurtosis        = m₄ / m₂²  = 350.0192 / 157.7536 = 2.219
+Excess kurtosis = 2.219 − 3 = −0.781</div>
+    <p><strong>Step 3 — interpretation.</strong> Since the value 2.219 is less than 3, and the excess
+    kurtosis is negative, this distribution is <strong>platykurtic</strong> — flatter than the normal curve
+    with thinner tails, so extreme values are less likely than under normality. This is consistent with the
+    earlier result that the dataset is spread out (s = 3.96) with no extreme far-out value: the single large
+    value 12 raises the variance and the fourth moment together, which tempers the ratio.</p>
+    <p><strong>Reference values to quote.</strong></p>
+    <div class="f">Mesokurtic (normal)   kurtosis = 3,  excess = 0
+Leptokurtic (peaked)  kurtosis &gt; 3,  excess &gt; 0
+Platykurtic (flat)    kurtosis &lt; 3,  excess &lt; 0</div>
+    <p><strong>Why it matters.</strong> Kurtosis measures tail risk, not peakedness alone. Leptokurtic data
+    produces more outliers than the normal model predicts, so a mean-and-SD summary understates risk.
+    In finance this is exactly the reason market returns show "fat tails".</p>
+    <div class="flag"><strong>Convention flag.</strong> Here the population moment m₄/m₂² gives 2.219.
+    Using the sample standard deviation in the denominator (m₄ / s⁴ = 350.0192 / 246.53) gives about 1.42,
+    and the bias-corrected estimator gives about 2.6. Exam-safe method: write the formula
+    "Kurtosis = m₄/m₂²" and the classification, then substitute. R:
+    <code>library(e1071); kurtosis(x)</code> returns the excess value.</div>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 300" role="img" aria-label="Leptokurtic, mesokurtic and platykurtic curves; our data is platykurtic"><defs><marker id="a19b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a19o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a19g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><text class="tb" x="10.0" y="24.0" text-anchor="start">Kurtosis — how much sits in the tails (compared with the normal curve)</text><rect class="bxs" x="10.0" y="38.0" width="224.0" height="150.0" rx="10"/><text class="tb" x="122.0" y="58.0" text-anchor="middle">Leptokurtic  κ > 3</text><path class="l1" d="M14,174 C24,174 34,174 50,172 C64,150 76,74 113,74 C150,74 162,150 176,172 C192,174 202,174 212,174" transform="translate(10,0)"/><text class="ts" x="122.0" y="196.0" text-anchor="middle">tall peak, fat tails</text><text class="ts" x="122.0" y="210.0" text-anchor="middle">more outliers than normal</text><line class="th" x1="30.0" y1="174.0" x2="214.0" y2="174.0"/><rect class="bxs" x="246.0" y="38.0" width="224.0" height="150.0" rx="10"/><text class="tb" x="358.0" y="58.0" text-anchor="middle">Mesokurtic  κ = 3</text><path class="l1" d="M14,174 C44,174 56,86 113,86 C170,86 182,174 212,174" transform="translate(246,0)"/><text class="ts" x="358.0" y="196.0" text-anchor="middle">the normal curve</text><text class="ts" x="358.0" y="210.0" text-anchor="middle">excess = 0</text><line class="th" x1="266.0" y1="174.0" x2="450.0" y2="174.0"/><rect class="bxo" x="482.0" y="38.0" width="224.0" height="150.0" rx="10"/><text class="tb" x="594.0" y="58.0" text-anchor="middle">Platykurtic  κ < 3</text><path class="l2" d="M14,174 C36,174 42,106 84,102 C100,100 126,100 142,102 C184,106 190,174 212,174" transform="translate(482,0)"/><text class="ts" x="594.0" y="196.0" text-anchor="middle">flat top, thin tails</text><text class="ts" x="594.0" y="210.0" text-anchor="middle">fewer outliers than normal</text><line class="th" x1="502.0" y1="174.0" x2="686.0" y2="174.0"/><rect class="bx2" x="10.0" y="222.0" width="700.0" height="68.0" rx="9"/><text class="tb" x="24.0" y="246.0" text-anchor="start">Kurtosis = m₄ / m₂² = 350.0192 / 157.7536 = 2.219   (normal = 3)</text><text class="ts" x="24.0" y="270.0" text-anchor="start">Excess = 2.219 − 3 = −0.781 → negative → platykurtic: flatter, thinner tails</text></svg>
+      <figcaption><b>Fig. B9 — the three kurtosis shapes side by side.</b> Kurtosis 2.219 < 3, so this dataset is platykurtic: flatter than normal with thinner tails, excess −0.781.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> three curves in a row: tall and peaked (κ > 3), normal (κ = 3), flat and thin-tailed (κ < 3); box the flat one.</p>
+  </div>
+</div>
+
+<div class="q">
+  <div class="qh"><span class="n">10</span><span class="qt">Write the code to perform the data cleaning operations.</span><span class="mk">8</span></div>
+  <div class="a">
+    <div class="f"># 0. Load
+df <- read.csv("students.csv", stringsAsFactors = FALSE)
+
+# 1. Inspect before cleaning
+str(df); summary(df); dim(df)
+colSums(is.na(df))                        # missing per column
+sum(duplicated(df))                       # duplicate rows
+
+# 2. Fix data types
+df$age    <- as.numeric(df$age)           # "22" (text) → 22 (number)
+df$gender <- as.factor(df$gender)         # category
+df$joined <- as.Date(df$joined)           # date
+
+# 3. Handle missing values
+df$age[is.na(df$age)]   <- median(df$age,   na.rm = TRUE)   # skewed numeric
+df$marks[is.na(df$marks)] <- mean(df$marks, na.rm = TRUE)   # symmetric numeric
+df$city[is.na(df$city)] <- "Unknown"                        # categorical
+df <- df[!is.na(df$id), ]                 # id cannot be imputed → drop
+
+# 4. Remove duplicates
+df <- df[!duplicated(df), ]
+
+# 5. Detect and treat outliers (IQR rule)
+q1 <- quantile(df$salary, 0.25, na.rm = TRUE)
+q3 <- quantile(df$salary, 0.75, na.rm = TRUE)
+iqr <- q3 - q1
+low  <- q1 - 1.5*iqr
+high <- q3 + 1.5*iqr
+sum(df$salary &lt; low | df$salary &gt; high)      # count them first
+df$salary[df$salary &lt; low]  <- low           # capping (winsorising)
+df$salary[df$salary &gt; high] <- high
+
+# 6. Fix impossible and inconsistent values
+df$age[df$age &lt; 0 | df$age &gt; 100] <- NA
+df$city <- trimws(tolower(df$city))       # " Hyd " → "hyd"
+df$city[df$city %in% c("banglore","bengaluru")] <- "bangalore"
+
+# 7. Transform and scale
+df$salary <- log1p(df$salary)             # reduce right skew
+df$marks_z <- scale(df$marks)             # standardise
+
+# 8. Verify
+summary(df); colSums(is.na(df)); sum(duplicated(df))
+write.csv(df, "students_clean.csv", row.names = FALSE)</div>
+    <p><strong>Justify each decision.</strong> Counting missing values before treating them decides whether
+    deletion is safe. Median imputation is used for skewed variables and mean imputation for symmetric ones,
+    because the median is not dragged by outliers. Capping is chosen over deletion here because the extreme
+    salaries are genuine observations, and removing them would bias the mean; deletion would be used instead
+    if they were data-entry errors. Type conversion must precede any arithmetic, otherwise R treats
+    <code>"22"</code> as text and <code>mean()</code> fails. Every step is verified at the end, because
+    cleaning can silently introduce new missing values.</p>
+  
+    <figure class="fig-ds">
+      <svg class="dsfig" viewBox="0 0 720 214" role="img" aria-label="The data cleaning pipeline with the R call under each step"><defs><marker id="a20b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h1" d="M0 0L10 5L0 10z"/></marker><marker id="a20o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h2" d="M0 0L10 5L0 10z"/></marker><marker id="a20g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="h3" d="M0 0L10 5L0 10z"/></marker></defs><rect class="bx" x="16.0" y="14.0" width="166.0" height="64.0" rx="7"/><circle class="p1" cx="31.0" cy="29.0" r="9.5"/><text class="numw" x="31.0" y="29.0" text-anchor="middle" dominant-baseline="central">1</text><text class="t" x="46.0" y="33.0" text-anchor="start">Load + inspect</text><text class="mono" x="28.0" y="52.0" text-anchor="start">read.csv(); str();</text><text class="mono" x="28.0" y="67.0" text-anchor="start">colSums(is.na(df))</text><rect class="bx" x="190.0" y="14.0" width="166.0" height="64.0" rx="7"/><circle class="p1" cx="205.0" cy="29.0" r="9.5"/><text class="numw" x="205.0" y="29.0" text-anchor="middle" dominant-baseline="central">2</text><text class="t" x="220.0" y="33.0" text-anchor="start">Fix data types</text><text class="mono" x="202.0" y="52.0" text-anchor="start">as.numeric · as.factor</text><text class="mono" x="202.0" y="67.0" text-anchor="start">as.Date</text><rect class="bx" x="364.0" y="14.0" width="166.0" height="64.0" rx="7"/><circle class="p1" cx="379.0" cy="29.0" r="9.5"/><text class="numw" x="379.0" y="29.0" text-anchor="middle" dominant-baseline="central">3</text><text class="t" x="394.0" y="33.0" text-anchor="start">Handle missing</text><text class="mono" x="376.0" y="52.0" text-anchor="start">median / mean /</text><text class="mono" x="376.0" y="67.0" text-anchor="start">"Unknown" / na.omit(df)</text><rect class="bx" x="538.0" y="14.0" width="166.0" height="64.0" rx="7"/><circle class="p1" cx="553.0" cy="29.0" r="9.5"/><text class="numw" x="553.0" y="29.0" text-anchor="middle" dominant-baseline="central">4</text><text class="t" x="568.0" y="33.0" text-anchor="start">Remove duplicates</text><text class="mono" x="550.0" y="52.0" text-anchor="start">duplicated(df)</text><text class="mono" x="550.0" y="67.0" text-anchor="start">df[!duplicated(df), ]</text><rect class="bx" x="538.0" y="106.0" width="166.0" height="64.0" rx="7"/><circle class="p1" cx="553.0" cy="121.0" r="9.5"/><text class="numw" x="553.0" y="121.0" text-anchor="middle" dominant-baseline="central">5</text><text class="t" x="568.0" y="125.0" text-anchor="start">Treat outliers (IQR)</text><text class="mono" x="550.0" y="144.0" text-anchor="start">IQR = Q3 - Q1</text><text class="mono" x="550.0" y="159.0" text-anchor="start">cap at 1.5 x IQR</text><rect class="bx" x="364.0" y="106.0" width="166.0" height="64.0" rx="7"/><circle class="p1" cx="379.0" cy="121.0" r="9.5"/><text class="numw" x="379.0" y="121.0" text-anchor="middle" dominant-baseline="central">6</text><text class="t" x="394.0" y="125.0" text-anchor="start">Impossible values</text><text class="mono" x="376.0" y="144.0" text-anchor="start">trimws(tolower(x))</text><text class="mono" x="376.0" y="159.0" text-anchor="start">age < 0 | age > 100</text><rect class="bx" x="190.0" y="106.0" width="166.0" height="64.0" rx="7"/><circle class="p1" cx="205.0" cy="121.0" r="9.5"/><text class="numw" x="205.0" y="121.0" text-anchor="middle" dominant-baseline="central">7</text><text class="t" x="220.0" y="125.0" text-anchor="start">Transform + scale</text><text class="mono" x="202.0" y="144.0" text-anchor="start">log1p(salary)</text><text class="mono" x="202.0" y="159.0" text-anchor="start">scale(marks)</text><rect class="bx" x="16.0" y="106.0" width="166.0" height="64.0" rx="7"/><circle class="p1" cx="31.0" cy="121.0" r="9.5"/><text class="numw" x="31.0" y="121.0" text-anchor="middle" dominant-baseline="central">8</text><text class="t" x="46.0" y="125.0" text-anchor="start">Verify + save</text><text class="mono" x="28.0" y="144.0" text-anchor="start">summary(); colSums()</text><text class="mono" x="28.0" y="159.0" text-anchor="start">write.csv(df, ...)</text><line class="l1" x1="183.0" y1="46.0" x2="188.0" y2="46.0" marker-end="url(#a20b)"/><line class="l1" x1="357.0" y1="46.0" x2="362.0" y2="46.0" marker-end="url(#a20b)"/><line class="l1" x1="531.0" y1="46.0" x2="536.0" y2="46.0" marker-end="url(#a20b)"/><line class="l1" x1="621.0" y1="79.0" x2="621.0" y2="104.0" marker-end="url(#a20b)"/><line class="l1" x1="537.0" y1="138.0" x2="532.0" y2="138.0" marker-end="url(#a20b)"/><line class="l1" x1="363.0" y1="138.0" x2="358.0" y2="138.0" marker-end="url(#a20b)"/><line class="l1" x1="189.0" y1="138.0" x2="184.0" y2="138.0" marker-end="url(#a20b)"/><text class="ts" x="360.0" y="206.0" text-anchor="middle">always verify at the end — cleaning can silently create new missing values</text></svg>
+      <figcaption><b>Fig. B10 — the cleaning pipeline with the R call under each step.</b> Eight steps, one function each. Copy the code chips, not paragraphs.</figcaption>
+    </figure>
+    <p class="do"><b>Draw it (60 s):</b> two rows of four boxes, one cleaning step per box, the function name written under each.</p>
+  </div>
+</div>
+
+<h2>Quick revision — one screen</h2>
+<div class="rev">
+  <ul>
+    <li><strong>Centre:</strong> mean (symmetric), median (skewed / outliers), mode (categorical).</li>
+    <li><strong>Spread:</strong> range (crude), IQR (robust), SD (standard), CV (compare across units).</li>
+    <li><strong>Dividing by n−1</strong> corrects the optimism caused by measuring deviations from the
+    sample mean. That is the unbiased estimate.</li>
+    <li><strong>Skewness uses cubed deviations</strong> because they keep the sign, so direction survives.</li>
+    <li><strong>Mean chases the tail.</strong> Right skew → mean &gt; median &gt; mode.</li>
+    <li><strong>Normal:</strong> f(x) with μ and σ; 68–95–99.7; z = (x − μ)/σ.</li>
+    <li><strong>Standard error</strong> SE = s/√n; CI = x̄ ± t·SE.</li>
+    <li><strong>p-value</strong> = probability of such data if H₀ were true. Reject when p &lt; α.</li>
+    <li><strong>Type I</strong> = false alarm (α); <strong>Type II</strong> = missed effect (β);
+    power = 1 − β, raised by a bigger sample.</li>
+    <li><strong>The numbers to have ready:</strong> x = [2,3,5,7,12] → mean 5.8, median 5, s 3.962,
+    skew +0.731, kurtosis 2.219 (excess −0.781). cov 24.9 and r 0.99 against y = [4,5,9,10,20].</li>
+  </ul>
+</div>
+
+<h3 style="margin-top:20px">Active recall — answer without scrolling</h3>
+<ol class="plain">
+  <li>Why does the sample variance divide by n − 1?</li>
+  <li>A dataset has mean 40 and median 32. Which way is it skewed, and where is the mode?</li>
+  <li>Write the CI formula and say what it lets you conclude that a p-value does not.</li>
+  <li>Give m₂, m₃, m₄ for x = [2,3,5,7,12] from memory.</li>
+  <li>State the difference between leptokurtic and platykurtic, and why it matters in finance.</li>
+</ol>
+
+<footer>
+  Unit II connects upward: the assumptions here (normality, spread, outliers) are the assumptions
+  Unit IV regression depends on, and the standardisation step here is what makes Unit V's KNN work.
+  Next: Unit III — R programming.
+</footer>
+
+</div>
+</body>
+</html>
