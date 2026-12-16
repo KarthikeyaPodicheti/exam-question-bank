@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1PC509AD — Part A: all 50 two-mark answers</title>
+<style>
+  :root { color-scheme: light dark; --surface-raised: #171d29; }
+  @media (prefers-color-scheme: light) { :root { --surface-raised: #fafbfc; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; }
+  body { font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+    color: var(--foreground, #16181c); font-size: 14px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; }
+  .doc { max-width: 720px; }
+  header { padding-bottom: 12px; border-bottom: 2px solid var(--primary, #16181c); }
+  .kicker { font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted-foreground, #6b7280); font-weight: 600; }
+  h1 { font-size: 24px; line-height: 1.2; margin: 6px 0 4px; font-weight: 700; letter-spacing: -.015em; }
+  .meta { font-size: 12.5px; color: var(--muted-foreground, #6b7280); }
+  .meta b { color: var(--foreground, #16181c); font-weight: 600; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--muted-foreground, #6b7280); font-weight: 700; margin: 26px 0 4px;
+    padding-bottom: 6px; border-bottom: 1px solid var(--border, #e5e7eb); }
+  .box { background: var(--surface-raised, #fafbfc); border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 10px); padding: 12px 14px; margin: 12px 0; font-size: 13px; }
+  .box b { font-weight: 650; }
+  .box p { margin: 0 0 6px; } .box p:last-child { margin: 0; }
+  .why { border-left: 3px solid var(--chart-1, #84cc16); padding-left: 11px; }
+
+  .qa { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 4px 9px;
+    padding: 8px 0; border-bottom: 1px solid var(--border, #f0f2f4); }
+  .qa:last-child { border-bottom: 0; }
+  .num { font-family: var(--font-mono, ui-monospace, monospace); font-size: 10.5px; font-weight: 600;
+    color: var(--muted-foreground, #6b7280); padding-top: 2px; }
+  .q { font-weight: 640; font-size: 13.5px; letter-spacing: -.005em; }
+  .a { grid-column: 2; font-size: 13.5px; }
+  .f { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px;
+    background: var(--surface-recessed, #f5f6f8); padding: 3px 7px; border-radius: 5px; display: inline-block;
+    margin: 2px 0; }
+  code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px;
+    background: var(--surface-recessed, #f5f6f8); padding: 1px 4px; border-radius: 4px; }
+  strong { font-weight: 660; }
+  .rev { border: 1px solid var(--border, #e5e7eb); border-left: 3px solid var(--chart-2, #3b82f6);
+    border-radius: var(--radius, 8px); padding: 11px 13px; margin-top: 12px; font-size: 13px; }
+  .rev ul { margin: 5px 0 0; padding-left: 18px; } .rev li { margin-bottom: 3px; }
+  footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--border, #e5e7eb);
+    font-size: 12px; color: var(--muted-foreground, #6b7280); }
+  @media (max-width: 420px) { h1 { font-size: 20px; } .q, .a { font-size: 13px; } }
+  @media print { .qa { break-inside: avoid; } .f, code { background: #fff; } }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<header>
+  <div class="kicker">Data Science · 1PC509AD · Part A · 10 × 2 = 20 marks</div>
+  <h1>All 50 two-mark answers, unit by unit</h1>
+  <div class="meta">Two questions per unit appear in the paper, compulsory. Written to the
+  <b>minimum that scores 2/2</b> — no padding.</div>
+</header>
+
+<div class="box why">
+  <p><b>How to write a 2-marker:</b> one sentence definition + one keyword or formula. Two sentences
+  maximum. Never write an introduction and never start with "In this answer I will explain…".</p>
+  <p><b>The scoring trap:</b> a 2-mark question expects a <em>complete</em> short answer — omit the
+  example or the second term and you get 1/2.</p>
+</div>
+
+<h2>Unit I — Data Science &amp; linear algebra</h2>
+
+<div class="qa"><div class="num">1</div><div class="q">Define Data Science.</div>
+  <div class="a">The interdisciplinary field that uses scientific methods, statistics, computing and domain
+  knowledge to extract insights and knowledge from structured and unstructured data for decision making.</div></div>
+
+<div class="qa"><div class="num">2</div><div class="q">List any five real-world applications.</div>
+  <div class="a">Fraud detection in banking · recommendation systems in e-commerce · disease diagnosis from
+  scans · sales and demand forecasting · sentiment analysis on social media.</div></div>
+
+<div class="qa"><div class="num">3</div><div class="q">Data Scientist vs Data Engineer.</div>
+  <div class="a">The Data Engineer builds the pipelines, ETL and databases that make data available and
+  reliable; the Data Scientist analyses that data to build models and generate insights.</div></div>
+
+<div class="qa"><div class="num">4</div><div class="q">Bayes' theorem — formula and components.</div>
+  <div class="a"><span class="f">P(A|B) = P(B|A)·P(A) / P(B)</span> P(A) prior · P(B|A) likelihood ·
+  P(B) evidence · P(A|B) posterior.</div></div>
+
+<div class="qa"><div class="num">5</div><div class="q">Contribution in healthcare or finance.</div>
+  <div class="a">Healthcare: predicting disease risk, assisting diagnosis from scans, analysing drug
+  response. Finance: credit scoring, fraud detection, market forecasting and risk modelling.</div></div>
+
+<div class="qa"><div class="num">6</div><div class="q">Life cycle of the Data Science process.</div>
+  <div class="a">Problem definition → data collection → cleaning and preparation → exploratory data
+  analysis → modelling → evaluation → deployment → monitoring.</div></div>
+
+<div class="qa"><div class="num">7</div><div class="q">Data Cleaning vs Data Preparation.</div>
+  <div class="a">Cleaning fixes defects — missing values, duplicates, outliers, wrong types. Preparation
+  shapes clean data for modelling — encoding, scaling, feature creation, train/test split.</div></div>
+
+<div class="qa"><div class="num">8</div><div class="q">Importance of EDA before modelling.</div>
+  <div class="a">EDA reveals distributions, outliers, missing values and relationships, validates model
+  assumptions and guides feature and model selection — preventing garbage-in, garbage-out.</div></div>
+
+<div class="qa"><div class="num">9</div><div class="q">Concept of correlation and its three types.</div>
+  <div class="a">Correlation measures the strength and direction of a linear relationship, r ∈ [−1, +1].
+  Types: <strong>positive</strong> (both rise), <strong>negative</strong> (one rises, one falls),
+  <strong>zero</strong> (no linear relation).</div></div>
+
+<div class="qa"><div class="num">10</div><div class="q">Formulas for eigen values and eigen vectors.</div>
+  <div class="a"><span class="f">A·v = λ·v</span> λ from the characteristic equation
+  <span class="f">det(A − λI) = 0</span> then v from (A − λI)v = 0.</div></div>
+
+<h2>Unit II — Descriptive statistics &amp; inference</h2>
+
+<div class="qa"><div class="num">1</div><div class="q">Formulas for mean, median and mode.</div>
+  <div class="a">Mean <span class="f">x̄ = (1/n)Σxᵢ</span> Median: middle value of sorted data (average of
+  the two middle values when n is even). Mode: the value of highest frequency.</div></div>
+
+<div class="qa"><div class="num">2</div><div class="q">Formulas for range, variance and standard deviation.</div>
+  <div class="a">Range = max − min · <span class="f">s² = Σ(xᵢ − x̄)²/(n − 1)</span> ·
+  <span class="f">s = √s²</span></div></div>
+
+<div class="qa"><div class="num">3</div><div class="q">Squared and cubed deviations with examples.</div>
+  <div class="a">Squared deviation (x − x̄)² removes the sign → measures spread (variance). Cubed deviation
+  (x − x̄)³ keeps the sign → measures asymmetry (skewness). With x̄ = 5: x = 8 gives 9 and +27; x = 2 gives
+  9 and −27.</div></div>
+
+<div class="qa"><div class="num">4</div><div class="q">Covariance from sample data.</div>
+  <div class="a"><span class="f">cov(x,y) = Σ(xᵢ − x̄)(yᵢ − ȳ)/(n − 1)</span> Positive → variables move
+  together; negative → opposite. For x = [2,3,5,7,12] and y = [4,5,9,10,20]: cov = 99.6/4 = <strong>24.9</strong>.</div></div>
+
+<div class="qa"><div class="num">5</div><div class="q">Steps to compute a correlation line.</div>
+  <div class="a">Compute x̄, ȳ, sₓ, s_y → compute r → slope b = r·(s_y/sₓ) → intercept a = ȳ − b·x̄ →
+  write ŷ = a + b·x and plot through (x̄, ȳ).</div></div>
+
+<div class="qa"><div class="num">6</div><div class="q">Skewness vs kurtosis and their impact on shape.</div>
+  <div class="a">Skewness measures <strong>asymmetry</strong> (one tail longer); kurtosis measures
+  <strong>tail heaviness / peakedness</strong> (leptokurtic &gt; 3, mesokurtic = 3, platykurtic &lt; 3).
+  Skewness tells you whether the mean is trustworthy; kurtosis tells you the outlier risk.</div></div>
+
+<div class="qa"><div class="num">7</div><div class="q">Mean–median relationship in skewed distributions.</div>
+  <div class="a">Symmetric: mean = median = mode. Right skewed: mode &lt; median &lt; mean. Left skewed:
+  mean &lt; median &lt; mode. The mean is pulled toward the tail.</div></div>
+
+<div class="qa"><div class="num">8</div><div class="q">Usefulness of standard deviation vs variance.</div>
+  <div class="a">Variance is in squared units — mathematically convenient but hard to interpret. Standard
+  deviation is in the original units, so it is reported and used in the empirical rule and z-scores.
+  Compute with variance, communicate with standard deviation.</div></div>
+
+<div class="qa"><div class="num">9</div><div class="q">Use of the normal distribution in real-world modelling.</div>
+  <div class="a">Bell-shaped and symmetric; 68% within ±1σ, 95% within ±2σ, 99.7% within ±3σ. Used for
+  measurement errors, heights, IQ scores, quality-control limits, and it underpins t-tests and confidence
+  intervals via the central limit theorem.</div></div>
+
+<div class="qa"><div class="num">10</div><div class="q">A dataset that fits a Gaussian distribution and why.</div>
+  <div class="a">Heights of 1000 adult men: mean 170 cm, SD 6 cm. The histogram is bell-shaped and
+  symmetric, mean ≈ median ≈ mode, and about 68% lie between 164 and 176 cm. Height results from many small
+  independent genetic and environmental factors adding together — the central limit theorem.</div></div>
+
+<h2>Unit III — R programming</h2>
+
+<div class="qa"><div class="num">1</div><div class="q">Types of variables, operators, datatypes and R objects.</div>
+  <div class="a"><strong>Types:</strong> numeric, integer, character, logical, complex · <strong>operators:</strong>
+  arithmetic + − * / ^, relational == != &lt; &gt;, logical &amp; | !, <code>%*%</code> matrix multiply ·
+  <strong>objects:</strong> vector, list, matrix, array, factor, data frame.</div></div>
+
+<div class="qa"><div class="num">2</div><div class="q">Vector operations on (10, 20, 30, 40).</div>
+  <div class="a"><span class="f">v &lt;- c(10,20,30,40)</span> · <code>v + 5</code> → 15 25 35 45 ·
+  <code>v[2]</code> → 20 · <code>sum(v)</code> → 100 · <code>length(v)</code> → 4 ·
+  <code>v[v &gt; 20]</code> → 30 40.</div></div>
+
+<div class="qa"><div class="num">3</div><div class="q">Steps to install R software.</div>
+  <div class="a">Download from CRAN → choose the build for your OS → run the installer with default options
+  → open R to verify with <code>R.version.string</code>. Packages are installed with
+  <code>install.packages()</code> and loaded with <code>library()</code>.</div></div>
+
+<div class="qa"><div class="num">4</div><div class="q">Create a matrix and apply multiplication and transpose.</div>
+  <div class="a"><span class="f">m &lt;- matrix(1:6, nrow = 2, byrow = TRUE)</span>
+  <code>t(m)</code> transpose · <code>m %*% t(m)</code> matrix product · <code>solve(m2)</code> inverse ·
+  note <code>*</code> is element-wise.</div></div>
+
+<div class="qa"><div class="num">5</div><div class="q">How do you create a vector in R?</div>
+  <div class="a"><code>c()</code>: <code>v &lt;- c(1,2,3)</code>; sequences <code>1:10</code> or
+  <code>seq(1, 10, by = 2)</code>; repetition <code>rep(5, 3)</code>.</div></div>
+
+<div class="qa"><div class="num">6</div><div class="q">Basic statistical measures in R.</div>
+  <div class="a"><code>mean(x)</code> · <code>median(x)</code> · <code>sd(x)</code> ·
+  <code>IQR(x)</code> · mode via <code>names(sort(table(x), decreasing = TRUE))[1]</code>. One-call summary:
+  <code>summary(x)</code>.</div></div>
+
+<div class="qa"><div class="num">7</div><div class="q">Mathematical functions in R.</div>
+  <div class="a"><code>sqrt(16)</code>=4 · <code>abs(-7)</code>=7 · <code>log(1)</code>=0 ·
+  <code>exp(1)</code>≈2.718 · <code>sin(pi/2)</code>=1 · <code>cos(0)</code>=1 ·
+  <code>tan(pi/4)</code>=1.</div></div>
+
+<div class="qa"><div class="num">8</div><div class="q">Descriptive statistics on a dataset and interpretation.</div>
+  <div class="a"><code>summary(mtcars)</code>, <code>mean(mtcars$mpg)</code> → 20.09,
+  <code>sd(mtcars$mpg)</code> → 6.03, <code>table(mtcars$cyl)</code>. Interpretation: mpg averages about
+  20 with a spread of about 6, so most cars fall between 14 and 26 mpg.</div></div>
+
+<div class="qa"><div class="num">9</div><div class="q">How do you check the class of a variable in R?</div>
+  <div class="a"><code>class(x)</code> — returns "numeric", "character", "data.frame" etc.
+  <code>typeof(x)</code> gives the internal storage type; <code>is.numeric(x)</code> returns TRUE/FALSE.</div></div>
+
+<div class="qa"><div class="num">10</div><div class="q">Command to display the structure of an object.</div>
+  <div class="a"><code>str(x)</code> — displays the type, dimensions and first few values of every element
+  of the object.</div></div>
+
+<h2>Unit IV — Regression</h2>
+
+<div class="qa"><div class="num">1</div><div class="q">Define linear regression and its purpose.</div>
+  <div class="a">A supervised technique that models a continuous target as a linear combination of input
+  variables. Purpose: to predict the target and quantify the effect of each predictor.</div></div>
+
+<div class="qa"><div class="num">2</div><div class="q">Simple vs multiple linear regression.</div>
+  <div class="a">Simple uses <strong>one</strong> predictor (y = β₀ + β₁x + ε). Multiple uses
+  <strong>two or more</strong> (y = β₀ + β₁x₁ + … + βₖxₖ + ε) and estimates each effect while holding the
+  others constant.</div></div>
+
+<div class="qa"><div class="num">3</div><div class="q">Formula for a simple linear regression model.</div>
+  <div class="a"><span class="f">y = β₀ + β₁x + ε</span> fitted line ŷ = β₀ + β₁x;
+  β₁ = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)², β₀ = ȳ − β₁x̄.</div></div>
+
+<div class="qa"><div class="num">4</div><div class="q">Meaning of slope and intercept.</div>
+  <div class="a">Slope β₁: change in y per one-unit increase in x. Intercept β₀: predicted y when x = 0 —
+  often meaningless when x = 0 lies outside the data range.</div></div>
+
+<div class="qa"><div class="num">5</div><div class="q">Interpretation of coefficients in multiple regression.</div>
+  <div class="a">Each βᵢ is the expected change in y for a one-unit increase in xᵢ <strong>while all other
+  predictors are held constant</strong>. Its p-value tests whether the effect differs from zero.</div></div>
+
+<div class="qa"><div class="num">6</div><div class="q">What is logistic regression used for? Give an example.</div>
+  <div class="a">For binary classification — predicting the probability of one of two outcomes. Example:
+  predicting whether a loan applicant will default (yes/no) from income, credit score and debt.</div></div>
+
+<div class="qa"><div class="num">7</div><div class="q">Logistic regression equation and components.</div>
+  <div class="a"><span class="f">p = 1/(1 + e^−z), z = β₀ + β₁x₁ + … + βₖxₖ</span>
+  Equivalently <span class="f">log(p/(1−p)) = z</span>. p = probability, p/(1−p) = odds, z = log-odds.</div></div>
+
+<div class="qa"><div class="num">8</div><div class="q">How is the accuracy of a regression model evaluated?</div>
+  <div class="a"><strong>R²</strong> — proportion of variance explained (1 − SS_res/SS_tot).
+  <strong>RMSE</strong> — root mean squared error, in target units, punishes large errors; also
+  <strong>MAE</strong> and adjusted R². Always measured on test data.</div></div>
+
+<div class="qa"><div class="num">9</div><div class="q">Difference between R² and adjusted R².</div>
+  <div class="a">R² always rises when a predictor is added, even a useless one. Adjusted R² penalises the
+  number of predictors: <span class="f">1 − (1−R²)(n−1)/(n−k−1)</span> — use it to compare models with
+  different numbers of predictors.</div></div>
+
+<div class="qa"><div class="num">10</div><div class="q">What is overfitting?</div>
+  <div class="a">The model memorises noise in the training data, giving excellent training error but poor
+  test error. Prevented by more data, cross-validation, simpler models or regularisation.
+  <em>(This slot is blank in your QB — overfitting is the standard fill and also LAQ 10's topic.)</em></div></div>
+
+<h2>Unit V — Classification, clustering, databases</h2>
+
+<div class="qa"><div class="num">1</div><div class="q">Define classification.</div>
+  <div class="a">A supervised learning task that assigns an input to one of a set of known discrete classes,
+  learned from labelled examples. Example: spam / not-spam.</div></div>
+
+<div class="qa"><div class="num">2</div><div class="q">Common performance measures for classification.</div>
+  <div class="a">Accuracy, precision, recall (sensitivity), specificity, F1-score, confusion matrix, ROC
+  curve and AUC. For imbalanced data, precision, recall and F1 are preferred over accuracy.</div></div>
+
+<div class="qa"><div class="num">3</div><div class="q">Define K-Nearest Neighbours.</div>
+  <div class="a">A supervised, instance-based (lazy) classifier: to classify a new point it finds the k
+  nearest training points by distance and takes their majority class. No training phase; features must be
+  scaled.</div></div>
+
+<div class="qa"><div class="num">4</div><div class="q">Explain time series analysis.</div>
+  <div class="a">Analysis of data recorded in time order to identify trend, seasonality, cyclical and
+  irregular components and to forecast future values. Methods: moving average, decomposition, Holt-Winters,
+  ARIMA.</div></div>
+
+<div class="qa"><div class="num">5</div><div class="q">Explain social network analysis.</div>
+  <div class="a">The study of social structures as graphs of nodes (people) and edges (relationships) to
+  find influential nodes and communities. Key measures: degree, betweenness, closeness and clustering
+  coefficient. Practical uses: influencer targeting, fraud-ring detection, recommender input.</div></div>
+
+<div class="qa"><div class="num">6</div><div class="q">What is logistic regression?</div>
+  <div class="a">A binary classification model that estimates the probability of a class using the sigmoid
+  of a linear combination of inputs: <span class="f">p = 1/(1 + e^−z)</span>, z = β₀ + Σβᵢxᵢ.</div></div>
+
+<div class="qa"><div class="num">7</div><div class="q">Define clustering.</div>
+  <div class="a">An unsupervised task that groups objects so that items in the same cluster are more
+  similar to each other than to items in other clusters, without using labels.</div></div>
+
+<div class="qa"><div class="num">8</div><div class="q">Explain the K-means algorithm briefly.</div>
+  <div class="a">Choose k and initialise k centroids → assign each point to the nearest centroid →
+  recompute each centroid as the mean of its points → repeat until assignments stop changing. Minimises
+  the within-cluster sum of squares.</div></div>
+
+<div class="qa"><div class="num">9</div><div class="q">Types of correlation used in classification evaluation.</div>
+  <div class="a">Matthews correlation coefficient (correlation between predicted and actual labels, balanced
+  for imbalanced data), point-biserial correlation between a binary and a continuous variable, and
+  feature–target correlation used for feature selection.</div></div>
+
+<div class="qa"><div class="num">10</div><div class="q">Purpose of reading data from MySQL in R.</div>
+  <div class="a">To analyse live, centrally maintained operational data directly — no CSV export needed,
+  filtering is done in SQL before loading, and the result arrives as a data frame ready for analysis
+  (RMySQL / <code>dbConnect</code>).</div></div>
+
+<div class="rev">
+  <p style="margin:0 0 4px"><strong>Before the paper — the only revision needed for Part A</strong></p>
+  <ul>
+    <li>Skim the 10 bolded keyword lists per unit — not the full sentences.</li>
+    <li>Make sure you can write the 6 formulas: Bayes, eigen, variance, covariance, SLR, logistic.</li>
+    <li>Remember: <strong>2 marks = 2 sentences</strong>. Definition + keyword. That is all.</li>
+  </ul>
+</div>
+
+<footer>
+  Source: QB Part A, 10 SAQs per unit. Unit IV #10 is blank in the QB and filled with overfitting — flagged
+  in place. Cross-references: worked derivations live in the Unit I and Unit II Q&amp;A pages.
+</footer>
+
+</div>
+</body>
+</html>

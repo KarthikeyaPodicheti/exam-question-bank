@@ -16,6 +16,7 @@ Every question is in exam order, marked as SAQ or LAQ, with the paper code on th
 | [Data Science - Unit I Q&A](https://karthikeyapodicheti.github.io/exam-question-bank/ds-unit1-qa.html) | 1PC509AD | 20 questions with model answers, Part A + Part B, diagram on every Part B answer |
 | [Data Science - Unit II Q&A](https://karthikeyapodicheti.github.io/exam-question-bank/ds-unit2-qa.html) | 1PC509AD | Descriptive statistics, EDA, inference - 20 questions, diagram on every Part B answer |
 | [Data Science - Unit III LAQ](https://karthikeyapodicheti.github.io/exam-question-bank/ds-unit3-laq.html) | 1PC509AD | R programming - six Tier 1 long answers, diagram + draw-it box on each |
+| [Data Science - Part A, all 50](https://karthikeyapodicheti.github.io/exam-question-bank/ds-part-a-all-units.html) | 1PC509AD | All 50 two-mark answers, unit by unit |
 | [Maths-II - Jan 2025 Paper](https://karthikeyapodicheti.github.io/exam-question-bank/m2-previous-paper-jan2025.html) | BS202HS | Actual previous paper, Part A + Part B |
 | [Maths-II - QB mapped to M21](https://karthikeyapodicheti.github.io/exam-question-bank/qb-m2-mapped.html) | BS202HS | M24 question bank remapped to your syllabus units |
 | [Maths-II - Friend's QB](https://karthikeyapodicheti.github.io/exam-question-bank/qb-m2-friend.html) | BS202HS | Peer question bank, unit by unit |
