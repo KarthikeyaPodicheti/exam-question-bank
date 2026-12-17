@@ -15,6 +15,7 @@ Every question is in exam order, marked as SAQ or LAQ, with the paper code on th
 | [Deep Learning - Unit II Part A](https://karthikeyapodicheti.github.io/exam-question-bank/dl/dl-unit2-partA.html) | 1PC713AD | Backprop, optimizers, bias-variance, regularization - 17 two-mark answers with diagrams |
 | [Deep Learning - Unit III Part A](https://karthikeyapodicheti.github.io/exam-question-bank/dl/dl-unit3-partA.html) | 1PC713AD | CNNs, LeNet to ResNet, object detection - 17 two-mark answers with diagrams |
 | [Deep Learning - Gap fillers Part A](https://karthikeyapodicheti.github.io/exam-question-bank/dl/dl-gaps-partA.html) | 1PC713AD | Unit II + Unit III gap-filler questions - 8 two-mark answers with diagrams |
+| [Deep Learning - Part B high-yield](https://karthikeyapodicheti.github.io/exam-question-bank/dl/dl-partB-highyield.html) | 1PC713AD | 16 likely LAQs across units I-V - 8-mark plan, diagram and write-this bullets on each |
 | [Data Science - Question Bank](https://karthikeyapodicheti.github.io/exam-question-bank/data-science-qb.html) | 1PC509AD | Units 1-5, SAQ + LAQ |
 | [Data Science - Crash Notes](https://karthikeyapodicheti.github.io/exam-question-bank/ds-crash-all-units.html) | 1PC509AD | All units, condensed |
 | [Data Science - Unit I Q&A](https://karthikeyapodicheti.github.io/exam-question-bank/ds-unit1-qa.html) | 1PC509AD | 20 questions with model answers, Part A + Part B, diagram on every Part B answer |

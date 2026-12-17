@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --ink: var(--foreground, #111827);
+    --mut: var(--muted-foreground, #4b5563);
+    --sub: var(--subtle-foreground, #6b7280);
+    --line: var(--border, #d1d5db);
+    --panel: var(--card, #ffffff);
+    --raised: var(--surface-raised, #f3f4f6);
+    --key: var(--primary, #65a30d);
+    --conv: var(--chart-2, #2563eb);
+    --pool: var(--chart-3, #7c3aed);
+    --fc: var(--chart-1, #65a30d);
+    --out: var(--success, #16a34a);
+    --skip: var(--warning, #d97706);
+    --red: var(--destructive, #dc2626);
+    --u1: #2563eb;
+    --u2: #7c3aed;
+    --u3: #0d9488;
+    --u4: #c2410c;
+    --u5: #be185d;
+    --shadow: 0 1px 2px rgba(15,23,42,.05), 0 10px 26px -16px rgba(15,23,42,.22);
+  }
+  html, body { margin:0; padding:0; background:transparent; color:var(--ink);
+    font-family:var(--font-sans, system-ui, sans-serif); font-size:14px; line-height:1.55;
+    -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:800px; margin:0 auto; padding:4px 14px 30px; box-sizing:border-box; }
+
+  /* ---------- header ---------- */
+  .head { padding:6px 2px 14px; }
+  .eyebrow { display:inline-flex; align-items:center; gap:7px; font-family:var(--font-mono, ui-monospace, monospace);
+    font-size:10.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--mut); }
+  .eyebrow::before { content:""; width:18px; height:2px; border-radius:2px; background:var(--key); }
+  .head h1 { font-size:29px; line-height:1.1; letter-spacing:-.025em; font-weight:800; margin:9px 0 7px; }
+  .head h1 .dot { color:var(--key); }
+  .head .sub { margin:0 0 13px; font-size:13.5px; color:var(--mut); max-width:600px; }
+  .head .sub b { color:var(--ink); font-weight:650; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:13px; }
+  .pill { font-size:11.5px; color:var(--mut); background:var(--raised); border:1px solid var(--line);
+    border-radius:999px; padding:3px 10px; white-space:nowrap; line-height:1.5; }
+  .pill b { color:var(--ink); font-weight:700; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; padding-top:12px; border-top:1px solid var(--line);
+    font-size:11.5px; font-weight:600; color:var(--mut); }
+  .lg { display:inline-flex; align-items:center; gap:6px; }
+  .lg i { width:8px; height:8px; border-radius:50%; background:var(--c); display:inline-block; }
+  .lg.u1 { --c:var(--u1); } .lg.u2 { --c:var(--u2); } .lg.u3 { --c:var(--u3); }
+  .lg.u4 { --c:var(--u4); } .lg.u5 { --c:var(--u5); }
+
+  /* ---------- question cards ---------- */
+  .item { --uc:var(--u1); position:relative; overflow:hidden; background:var(--panel);
+    border:1px solid var(--line); border-radius:16px; padding:18px 16px 18px; box-shadow:var(--shadow); }
+  .item + .item { margin-top:14px; }
+  .item.u1 { --uc:var(--u1); } .item.u2 { --uc:var(--u2); } .item.u3 { --uc:var(--u3); }
+  .item.u4 { --uc:var(--u4); } .item.u5 { --uc:var(--u5); }
+  .item::before { content:""; position:absolute; left:0; right:0; top:0; height:3px; background:var(--uc); }
+
+  .q { display:flex; gap:11px; align-items:flex-start; }
+  .num { flex:0 0 auto; width:30px; height:30px; border-radius:9px; background:var(--uc); color:#fff;
+    font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .qhead { flex:1 1 auto; min-width:0; }
+  .qt { font-weight:700; font-size:16px; line-height:1.35; letter-spacing:-.01em; color:var(--ink); overflow-wrap:anywhere; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+  .tag { display:inline-block; white-space:nowrap; font-family:var(--font-mono, ui-monospace, monospace);
+    font-size:10px; font-weight:700; letter-spacing:.04em; color:var(--uc); background:var(--raised);
+    border:1px solid var(--line); border-radius:999px; padding:2px 8px; line-height:1.4; }
+  .tag.pyq { color:#b45309; border-color:rgba(217,119,6,.35); background:rgba(217,119,6,.1); }
+
+  .split { display:flex; gap:8px; align-items:flex-start; font-size:12.5px; line-height:1.5; color:var(--mut);
+    background:var(--raised); border-radius:10px; padding:8px 10px; margin:12px 0 10px; }
+  .planlab { flex:0 0 auto; font-family:var(--font-mono, ui-monospace, monospace); font-size:9.5px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--uc); padding:2px 7px;
+    border-radius:5px; margin-top:1px; white-space:nowrap; }
+  .plantxt { flex:1 1 auto; min-width:0; }
+
+  .fig { background:var(--raised); border:1px solid var(--line); border-radius:12px; padding:9px 11px; }
+  svg { display:block; width:100%; height:auto; font-family:var(--font-mono, ui-monospace, monospace); }
+  .cap { display:flex; gap:6px; align-items:flex-start; font-size:11px; line-height:1.45; color:var(--sub); margin:7px 2px 0; }
+  .cap::before { content:"FIG"; flex:0 0 auto; font-family:var(--font-mono, ui-monospace, monospace); font-size:9px;
+    font-weight:700; letter-spacing:.08em; color:var(--uc); border:1px solid currentColor; border-radius:4px;
+    padding:0 4px; margin-top:1px; }
+
+  .ans { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+  .ans .lab { display:inline-block; font-family:var(--font-mono, ui-monospace, monospace); font-size:10px;
+    font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--uc); background:var(--raised);
+    border:1px solid var(--line); border-radius:6px; padding:2px 8px; margin-bottom:8px; }
+  .ans ol { margin:0; padding:0 0 0 22px; }
+  .ans li { margin:0 0 6px; padding-left:2px; font-size:13.5px; line-height:1.55; }
+  .ans li:last-child { margin-bottom:0; }
+  .ans li::marker { color:var(--uc); font-weight:700; font-size:13px; }
+  .ans b { font-weight:650; color:var(--ink); }
+
+  .kw { display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-top:12px; padding-top:10px;
+    border-top:1px dashed var(--line); }
+  .kwlab { font-family:var(--font-mono, ui-monospace, monospace); font-size:9.5px; font-weight:700;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--sub); margin-right:3px; }
+  .kc { font-size:11px; font-weight:600; color:var(--uc); background:var(--raised); border-radius:999px;
+    padding:2px 8px; line-height:1.4; white-space:nowrap; }
+
+  @media (max-width:480px){
+    .head h1 { font-size:24px; }
+    .qt { font-size:15px; }
+    .item { padding:16px 12px; border-radius:14px; }
+    .ans li { font-size:13px; }
+  }
+</style>
+<style>
+:root{
+  --foreground:#e6eaf2; --muted-foreground:#96a0b5; --primary:#e6eaf2;
+  --border:#28303f; --surface-recessed:#1c2230; --surface-attention:#2a2418;
+  --surface-selected:#1f2735; --warning-text:#f0b357;
+  --chart-1:#7c6cff; --chart-2:#4c8dff; --chart-3:#3fbf8f; --radius:8px;
+  --font-sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:light){
+  :root{
+    --foreground:#141a24; --muted-foreground:#5b6678; --primary:#141a24;
+    --border:#dfe4ee; --surface-recessed:#f2f4f9; --surface-attention:#fff8e6;
+    --surface-selected:#eef1f8; --warning-text:#8a5a00;
+    --chart-1:#5b48d6; --chart-2:#2a5bd7; --chart-3:#12805c;
+  }
+}
+html{scroll-behavior:smooth}
+html body{background:#0e1117;padding:0}
+@media (prefers-color-scheme:light){ html body{background:#f7f8fb} }
+.wrapbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;
+  align-items:center;padding:12px 22px;border-bottom:1px solid var(--border);
+  background:#151a23;font:600 13.5px/1.4 var(--font-sans)}
+@media (prefers-color-scheme:light){ .wrapbar{background:#fff} }
+.wrapbar a{color:var(--foreground);text-decoration:none}
+.wrapbar a:hover{color:#8fb4ff}
+.wrapbar .code{font:600 11px var(--font-mono);letter-spacing:.08em;
+  color:var(--muted-foreground);border:1px solid var(--border);border-radius:999px;
+  padding:3px 9px;background:var(--surface-recessed)}
+.wrapbody{max-width:780px;margin:0 auto;padding:30px 22px 90px}
+</style>
+<style>
+:root{--card:#151a23;--surface-raised:#1c2230;--primary:#84cc16;
+  --subtle-foreground:#96a0b5;--success:#3fbf8f;--warning:#f0b357;--destructive:#f87171}
+@media (prefers-color-scheme:light){
+  :root{--card:#fff;--surface-raised:#f2f4f9;--primary:#4d7c0f;
+    --subtle-foreground:#6b7280;--success:#12805c;--warning:#8a5a00;--destructive:#b91c1c}
+}
+</style>
+</head>
+<body>
+<div class="wrapbar"><a href="../index.html">&larr; All papers</a><span class="code">1PC713AD</span></div>
+<div class="wrapbody">
+<div class="wrap">
+  <div class="head">
+    <span class="eyebrow">Deep Learning &middot; 1PC713AD &middot; Part B</span>
+    <h1>16 high-yield LAQs<span class="dot">.</span></h1>
+    <p class="sub">Every answer = <b>8-mark plan</b> &rarr; <b>diagram to redraw</b> &rarr; <b>write-this bullets</b>. Simple words, no analogies.</p>
+    <div class="meta">
+      <span class="pill"><b>Part B</b> any 5 of 8</span>
+      <span class="pill"><b>8 marks</b> each</span>
+      <span class="pill"><b>40 marks</b> total</span>
+      <span class="pill"><b>18 Dec</b> &middot; 2&ndash;5 pm</span>
+    </div>
+    <div class="legend">
+      <span class="lg u1"><i></i>Unit I &middot; NN basics</span>
+      <span class="lg u2"><i></i>Unit II &middot; Training</span>
+      <span class="lg u3"><i></i>Unit III &middot; CNN</span>
+      <span class="lg u4"><i></i>Unit IV &middot; Sequences</span>
+      <span class="lg u5"><i></i>Unit V &middot; GANs</span>
+    </div>
+  </div>
+  <div id="items"></div>
+</div>
+
+<script>
+const VW = 680;
+const AR = 'ar' + Math.random().toString(36).slice(2, 6);
+
+function defs(){
+  return `<defs><marker id="${AR}" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+    <path d="M0,0 L7,3 L0,6 z" fill="var(--ink)"/></marker></defs>`;
+}
+function arrow(x1,x2,y){
+  return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#${AR})"/>`;
+}
+function arrowV(x,y1,y2){
+  return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#${AR})"/>`;
+}
+function arrowP(x1,y1,x2,y2,color){
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color||'var(--ink)'}" stroke-width="1.5" marker-end="url(#${AR})"/>`;
+}
+function box(x,y,w,h,label,sub,color,fs){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--panel)" stroke="${color||'var(--conv)'}" stroke-width="2"/>
+    <text x="${x+w/2}" y="${y+(sub?h/2-2:h/2+4)}" text-anchor="middle" font-size="${fs||10}" font-weight="600" fill="var(--ink)">${label}</text>
+    ${sub?`<text x="${x+w/2}" y="${y+h/2+12}" text-anchor="middle" font-size="8" fill="var(--mut)">${sub}</text>`:''}`;
+}
+
+/* ================= FIGURES ================= */
+function figMLP(){
+  const cols=[
+    {x:70, ys:[84,116,148], c:'var(--mut)', l:'Input layer'},
+    {x:240, ys:[66,98,130,162], c:'var(--conv)', l:'Hidden layer 1'},
+    {x:420, ys:[66,98,130,162], c:'var(--pool)', l:'Hidden layer 2'},
+    {x:590, ys:[100,132], c:'var(--out)', l:'Output layer'}
+  ];
+  let s=`<svg viewBox="0 0 ${VW} 244">${defs()}`;
+  for(let k=0;k<3;k++){
+    cols[k].ys.forEach(y1=>cols[k+1].ys.forEach(y2=>{
+      s+=`<line x1="${cols[k].x}" y1="${y1}" x2="${cols[k+1].x}" y2="${y2}" stroke="var(--ink)" stroke-width="1" opacity="0.28"/>`;
+    }));
+  }
+  cols.forEach(c=>{
+    c.ys.forEach(y=>{ s+=`<circle cx="${c.x}" cy="${y}" r="13" fill="var(--panel)" stroke="${c.c}" stroke-width="1.8"/>`; });
+    s+=`<text x="${c.x}" y="192" text-anchor="middle" font-size="9.5" font-weight="600" fill="${c.c}">${c.l}</text>`;
+  });
+  s+=`<text x="340" y="216" text-anchor="middle" font-size="9.5" fill="var(--ink)">Each layer:  a[l] = f( W[l] · a[l−1] + b[l] )    f = ReLU / sigmoid / tanh</text>`;
+  s+=`<text x="340" y="234" text-anchor="middle" font-size="9" fill="var(--sub)">signal moves only forward: input → hidden layers → output (softmax for classes)</text>`;
+  return s+'</svg>';
+}
+
+function figXOR(){
+  let s=`<svg viewBox="0 0 ${VW} 244">${defs()}`;
+  // left panel
+  s+=`<rect x="10" y="14" width="322" height="200" rx="9" fill="var(--panel)" stroke="var(--red)" stroke-width="1.6"/>`;
+  s+=`<text x="171" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="var(--red)">SINGLE-LAYER PERCEPTRON</text>`;
+  s+=`<line x1="45" y1="182" x2="310" y2="182" stroke="var(--line)" stroke-width="1.5"/>`;
+  s+=`<line x1="45" y1="182" x2="45" y2="50" stroke="var(--line)" stroke-width="1.5"/>`;
+  s+=`<line x1="45" y1="140" x2="215" y2="86" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+  s+=`<text x="228" y="94" font-size="9" fill="var(--red)">one line fails ✗</text>`;
+  // points: origin (60,170), unit 95
+  s+=`<circle cx="60" cy="170" r="7" fill="var(--conv)"/><circle cx="155" cy="75" r="7" fill="var(--conv)"/>`;
+  s+=`<rect x="148" y="163" width="14" height="14" fill="var(--pool)"/><rect x="53" y="68" width="14" height="14" fill="var(--pool)"/>`;
+  s+=`<text x="60" y="200" text-anchor="middle" font-size="8.5" fill="var(--mut)">0,0</text>`;
+  s+=`<text x="155" y="200" text-anchor="middle" font-size="8.5" fill="var(--mut)">1,0</text>`;
+  s+=`<text x="38" y="78" text-anchor="end" font-size="8.5" fill="var(--mut)">0,1</text>`;
+  s+=`<text x="38" y="170" text-anchor="end" font-size="8.5" fill="var(--mut)">0,0</text>`;
+  s+=`<text x="300" y="60" text-anchor="end" font-size="8.5" fill="var(--conv)">○ = 0</text>`;
+  s+=`<text x="300" y="74" text-anchor="end" font-size="8.5" fill="var(--pool)">□ = 1</text>`;
+
+  // right panel
+  s+=`<rect x="348" y="14" width="322" height="200" rx="9" fill="var(--panel)" stroke="var(--out)" stroke-width="1.6"/>`;
+  s+=`<text x="509" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="var(--out)">MLP WITH A HIDDEN LAYER</text>`;
+  s+=`<line x1="390" y1="182" x2="650" y2="182" stroke="var(--line)" stroke-width="1.5"/>`;
+  s+=`<line x1="390" y1="182" x2="390" y2="50" stroke="var(--line)" stroke-width="1.5"/>`;
+  // band: origin (400,170), unit 95
+  s+=`<polygon points="400,122.5 400,75 447.5,75 495,122.5 495,170 447.5,170" fill="var(--skip)" opacity="0.16"/>`;
+  s+=`<line x1="400" y1="122.5" x2="447.5" y2="170" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+  s+=`<line x1="447.5" y1="75" x2="495" y2="122.5" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+  s+=`<circle cx="400" cy="170" r="7" fill="var(--conv)"/><circle cx="495" cy="75" r="7" fill="var(--conv)"/>`;
+  s+=`<rect x="393" y="68" width="14" height="14" fill="var(--pool)"/><rect x="488" y="163" width="14" height="14" fill="var(--pool)"/>`;
+  s+=`<text x="509" y="204" text-anchor="middle" font-size="9" fill="var(--out)">two lines → the 1s fit in the band ✓</text>`;
+  s+=`<text x="340" y="236" text-anchor="middle" font-size="9.5" fill="var(--sub)">Hidden layer maps (x1, x2) → new features (OR, NAND); output AND gives XOR.</text>`;
+  return s+'</svg>';
+}
+
+function figBackprop(){
+  let s=`<svg viewBox="0 0 ${VW} 236">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10" font-weight="700" fill="var(--conv)">Backpropagation — one training step</text>`;
+  s+=box(14,46,74,52,'Input x','','var(--mut)',10);
+  s+=arrow(88,100,72);
+  s+=box(100,40,140,64,'Forward pass','x → h1 → h2 → ŷ','var(--conv)',10);
+  s+=arrow(240,256,72);
+  s+=box(256,46,92,52,'Loss L','L(ŷ, y)','var(--red)',10);
+  s+=arrow(348,364,72);
+  s+=box(364,40,146,64,'Backward pass','∂L/∂w, output → input','var(--skip)',10);
+  s+=arrow(510,526,72);
+  s+=box(526,46,140,52,'Update weights','w ← w − η·∂L/∂w','var(--out)',9.5);
+  // return arrow
+  s+=`<path d="M 596 98 L 596 148 L 170 148 L 170 110" fill="none" stroke="var(--key)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#${AR})"/>`;
+  s+=`<text x="383" y="140" text-anchor="middle" font-size="9" fill="var(--key)">repeat for each batch, many epochs</text>`;
+  s+=`<text x="340" y="186" text-anchor="middle" font-size="10" fill="var(--ink)">w_new = w_old − η · ∂L/∂w        b_new = b_old − η · ∂L/∂b</text>`;
+  s+=`<text x="340" y="208" text-anchor="middle" font-size="9" fill="var(--mut)">Forward pass stores activations → backward pass uses them with the chain rule.</text>`;
+  s+=`<text x="340" y="226" text-anchor="middle" font-size="9" fill="var(--sub)">Two passes per step: forward = predict + loss, backward = gradients + update.</text>`;
+  return s+'</svg>';
+}
+
+function figGD3(){
+  let s=`<svg viewBox="0 0 ${VW} 226">${defs()}`;
+  const panels=[
+    {x:10, title:'BATCH GD', sub:'all data per update', col:'var(--conv)',
+     dots:[[28,130],[52,107],[74,94],[94,86],[101,85]], poly:false},
+    {x:234, title:'SGD (1 sample)', sub:'noisy zigzag path', col:'var(--skip)',
+     dots:[[28,128],[60,98],[48,116],[80,90],[66,102],[92,86],[102,85]], poly:true},
+    {x:458, title:'MOMENTUM', sub:'smooth + fast', col:'var(--out)',
+     dots:[[28,132],[52,108],[76,93],[98,85]], poly:false}
+  ];
+  panels.forEach(p=>{
+    const ox=p.x;
+    s+=`<rect x="${ox}" y="26" width="212" height="166" rx="9" fill="var(--panel)" stroke="${p.col}" stroke-width="1.6"/>`;
+    s+=`<text x="${ox+106}" y="44" text-anchor="middle" font-size="9.5" font-weight="700" fill="${p.col}">${p.title}</text>`;
+    s+=`<path d="M ${ox+12} 150 Q ${ox+106} 20 ${ox+200} 150" fill="none" stroke="var(--line)" stroke-width="1.8"/>`;
+    if(p.poly){
+      const pts=p.dots.map(d=>`${ox+d[0]},${d[1]}`).join(' ');
+      s+=`<polyline points="${pts}" fill="none" stroke="${p.col}" stroke-width="1.4" opacity="0.8"/>`;
+    }
+    p.dots.forEach((d,i)=>{
+      s+=`<circle cx="${ox+d[0]}" cy="${d[1]}" r="4" fill="${p.col}"/>`;
+    });
+    s+=`<text x="${ox+106}" y="178" text-anchor="middle" font-size="8.5" fill="var(--mut)">${p.sub}</text>`;
+  });
+  s+=`<text x="340" y="212" text-anchor="middle" font-size="9.5" fill="var(--ink)">GD: w ← w − η∇L (all data) · SGD: one sample · Momentum: v ← βv + η∇L; w ← w − v</text>`;
+  return s+'</svg>';
+}
+
+function figBiasVar(){
+  let s=`<svg viewBox="0 0 ${VW} 250">${defs()}`;
+  s+=`<line x1="46" y1="196" x2="650" y2="196" stroke="var(--line)" stroke-width="1.5"/>`;
+  s+=`<line x1="46" y1="196" x2="46" y2="34" stroke="var(--line)" stroke-width="1.5"/>`;
+  s+=`<text x="652" y="214" text-anchor="end" font-size="9.5" fill="var(--mut)">model complexity →</text>`;
+  s+=`<text x="54" y="42" font-size="9.5" fill="var(--mut)">error</text>`;
+  // regions
+  s+=`<rect x="46" y="34" width="190" height="162" fill="var(--conv)" opacity="0.06"/>`;
+  s+=`<rect x="236" y="34" width="180" height="162" fill="var(--out)" opacity="0.07"/>`;
+  s+=`<rect x="416" y="34" width="234" height="162" fill="var(--red)" opacity="0.06"/>`;
+  s+=`<line x1="236" y1="34" x2="236" y2="196" stroke="var(--line)" stroke-dasharray="4 4"/>`;
+  s+=`<line x1="416" y1="34" x2="416" y2="196" stroke="var(--line)" stroke-dasharray="4 4"/>`;
+  // curves
+  s+=`<path d="M 60 84 C 160 120, 300 160, 640 176" fill="none" stroke="var(--conv)" stroke-width="2.4"/>`;
+  s+=`<path d="M 60 74 C 160 150, 250 142, 320 132 C 430 118, 520 90, 640 58" fill="none" stroke="var(--red)" stroke-width="2.4"/>`;
+  s+=`<text x="600" y="190" font-size="9" fill="var(--conv)">train error</text>`;
+  s+=`<text x="560" y="48" font-size="9" fill="var(--red)">validation error</text>`;
+  s+=`<text x="141" y="222" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--conv)">UNDERFITTING · high bias</text>`;
+  s+=`<text x="326" y="222" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--out)">GOOD FIT · sweet spot</text>`;
+  s+=`<text x="533" y="222" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--red)">OVERFITTING · high variance</text>`;
+  s+=`<text x="340" y="242" text-anchor="middle" font-size="9" fill="var(--sub)">Total error = bias² + variance + noise. More complexity → bias ↓, variance ↑.</text>`;
+  return s+'</svg>';
+}
+function figReg(){
+  let s=`<svg viewBox="0 0 ${VW} 274">${defs()}`;
+  // left: early stopping
+  s+=`<rect x="10" y="20" width="322" height="178" rx="9" fill="var(--panel)" stroke="var(--conv)" stroke-width="1.6"/>`;
+  s+=`<text x="171" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="var(--conv)">EARLY STOPPING</text>`;
+  s+=`<line x1="42" y1="172" x2="316" y2="172" stroke="var(--line)" stroke-width="1.4"/>`;
+  s+=`<line x1="42" y1="172" x2="42" y2="54" stroke="var(--line)" stroke-width="1.4"/>`;
+  s+=`<path d="M 52 76 C 120 112, 190 136, 310 150" fill="none" stroke="var(--conv)" stroke-width="2.2"/>`;
+  s+=`<path d="M 52 72 C 120 132, 200 138, 250 132 C 275 128, 295 112, 310 100" fill="none" stroke="var(--red)" stroke-width="2.2"/>`;
+  s+=`<line x1="250" y1="56" x2="250" y2="172" stroke="var(--key)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  s+=`<text x="258" y="66" font-size="8.5" fill="var(--key)">stop here</text>`;
+  s+=`<text x="305" y="166" text-anchor="end" font-size="8.5" fill="var(--conv)">train</text>`;
+  s+=`<text x="82" y="96" font-size="8.5" fill="var(--red)">validation</text>`;
+  s+=`<text x="171" y="190" text-anchor="middle" font-size="8.5" fill="var(--mut)">stop when validation error starts to rise</text>`;
+  // right: dropout
+  s+=`<rect x="348" y="20" width="322" height="178" rx="9" fill="var(--panel)" stroke="var(--pool)" stroke-width="1.6"/>`;
+  s+=`<text x="509" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="var(--pool)">DROPOUT — drop neurons</text>`;
+  const xs=[392,510,628], ys=[86,110,134];
+  for(let i=0;i<3;i++) for(let j=0;j<3;j++){
+    if(j!==1) s+=`<line x1="${xs[0]}" y1="${ys[i]}" x2="${xs[1]}" y2="${ys[j]}" stroke="var(--ink)" stroke-width="1" opacity="0.4"/>`;
+    if(i!==1) s+=`<line x1="${xs[1]}" y1="${ys[i]}" x2="${xs[2]}" y2="${ys[j]}" stroke="var(--ink)" stroke-width="1" opacity="0.4"/>`;
+  }
+  for(let l=0;l<3;l++) for(let r=0;r<3;r++){
+    if(l===1 && r===1){
+      s+=`<circle cx="${xs[l]}" cy="${ys[r]}" r="10" fill="var(--panel)" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      s+=`<line x1="${xs[l]-8}" y1="${ys[r]-8}" x2="${xs[l]+8}" y2="${ys[r]+8}" stroke="var(--red)" stroke-width="1.6"/>`;
+    } else {
+      s+=`<circle cx="${xs[l]}" cy="${ys[r]}" r="10" fill="var(--panel)" stroke="var(--pool)" stroke-width="1.6"/>`;
+    }
+  }
+  s+=`<text x="509" y="168" text-anchor="middle" font-size="8.5" fill="var(--mut)">each step: randomly switch off p% of neurons</text>`;
+  s+=`<text x="509" y="184" text-anchor="middle" font-size="8.5" fill="var(--mut)">→ no neuron depends on any one other neuron</text>`;
+  // formula strip
+  s+=`<text x="340" y="222" text-anchor="middle" font-size="9.5" fill="var(--ink)">L1: L + λ|w| → sparse weights · L2: L + λw² → small weights · Dropout: drop neurons</text>`;
+  s+=`<text x="340" y="240" text-anchor="middle" font-size="9.5" fill="var(--ink)">Batch Norm: normalise each mini-batch (mean 0, var 1), then scale γ + shift β → stable, faster</text>`;
+  s+=`<text x="340" y="260" text-anchor="middle" font-size="9" fill="var(--sub)">All of them reduce overfitting by limiting how much the network can memorise the training data.</text>`;
+  return s+'</svg>';
+}
+
+function figCNN(){
+  const items=[
+    ['Input','32×32×3','var(--mut)'],
+    ['Conv 3×3','28×28×6','var(--conv)'],
+    ['Pool 2×2','14×14×6','var(--pool)'],
+    ['Conv 3×3','10×10×16','var(--conv)'],
+    ['Pool 2×2','5×5×16','var(--pool)'],
+    ['FC','400→120','var(--skip)'],
+    ['Softmax','10 classes','var(--out)']
+  ];
+  const w=88, gap=8, y=28, h=56, x0=8;
+  let s=`<svg viewBox="0 0 ${VW} 190">${defs()}`;
+  items.forEach((it,i)=>{
+    const x=x0+i*(w+gap);
+    s+=box(x,y,w,h,it[0],it[1],it[2],9.5);
+    if(i<items.length-1) s+=arrow(x+w,x+w+gap,y+h/2);
+  });
+  s+=`<text x="340" y="110" text-anchor="middle" font-size="9" fill="var(--mut)">Conv 3×3 = small filter slides over the input → feature map (edges → parts → objects)</text>`;
+  s+=`<text x="340" y="130" text-anchor="middle" font-size="9" fill="var(--mut)">ReLU after conv adds non-linearity · Pool keeps the max (smaller map, no params)</text>`;
+  s+=`<text x="340" y="150" text-anchor="middle" font-size="9" fill="var(--mut)">Weight sharing → few parameters · Flatten → FC → softmax = class probabilities</text>`;
+  s+=`<text x="340" y="174" text-anchor="middle" font-size="9" fill="var(--sub)">Output size of conv: (N − F + 2P)/S + 1  (N input, F filter, P padding, S stride)</text>`;
+  return s+'</svg>';
+}
+
+function figDepth(){
+  const nets=[
+    ['LeNet-5 (1998)',7,'60K','var(--conv)'],
+    ['AlexNet (2012)',8,'60M','var(--pool)'],
+    ['VGG-16 (2014)',16,'138M','var(--skip)'],
+    ['GoogLeNet (2014)',22,'5M','var(--key)'],
+    ['ResNet-50 (2015)',50,'25M','var(--out)']
+  ];
+  const x0=150, unit=9.4, h=20;
+  let s=`<svg viewBox="0 0 ${VW} 262">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10" font-weight="700" fill="var(--mut)">Depth (number of layers) — bar length = layers</text>`;
+  nets.forEach((n,i)=>{
+    const y=34+i*30, len=n[1]*unit;
+    s+=`<text x="140" y="${y+14}" text-anchor="end" font-size="9.5" font-weight="600" fill="var(--ink)">${n[0]}</text>`;
+    s+=`<rect x="${x0}" y="${y}" width="${len}" height="${h}" rx="5" fill="${n[3]}" opacity="0.85"/>`;
+    const lbl=`${n[1]} layers · ${n[2]} params`;
+    if(len>300){
+      s+=`<text x="${x0+len-8}" y="${y+14}" text-anchor="end" font-size="8.5" font-weight="600" fill="#fff">${lbl}</text>`;
+    } else {
+      s+=`<text x="${x0+len+8}" y="${y+14}" font-size="8.5" fill="var(--mut)">${lbl}</text>`;
+    }
+  });
+  s+=`<text x="340" y="210" text-anchor="middle" font-size="9.5" fill="var(--ink)">ImageNet top-5 error:  AlexNet 15.3%  →  VGG 7.3%  →  GoogLeNet 6.7%  →  ResNet 3.57%</text>`;
+  s+=`<text x="340" y="230" text-anchor="middle" font-size="9" fill="var(--mut)">Depth ↑ 7 → 50 layers, error ↓ 15% → 3.6%. Parameters: rise in AlexNet/VGG, then fall in GoogLeNet/ResNet.</text>`;
+  s+=`<text x="340" y="250" text-anchor="middle" font-size="9" fill="var(--sub)">Why deeper works: small 3×3 filters, Inception modules, batch norm, skip connections.</text>`;
+  return s+'</svg>';
+}
+
+function figRCNNvsYOLO(){
+  const xs=[14,126,268,410,552], ws=[96,126,126,126,114];
+  function row(y,labels,subs,color){
+    let o='';
+    xs.forEach((x,i)=>{
+      o+=box(x,y,ws[i],46,labels[i],subs[i]||'',color,9.5);
+      if(i<4) o+=arrow(x+ws[i], xs[i+1], y+23);
+    });
+    return o;
+  }
+  let s=`<svg viewBox="0 0 ${VW} 238">${defs()}`;
+  s+=`<text x="10" y="22" font-size="9.5" font-weight="700" fill="var(--skip)">R-CNN — two stages: proposals, then classify (accurate, slow)</text>`;
+  s+=row(32,['Image','Region proposals','CNN per region','Classify + boxes','NMS → output'],['','~2000 regions','one pass each','',''],'var(--skip)');
+  s+=`<text x="10" y="112" font-size="9.5" font-weight="700" fill="var(--out)">YOLO — single stage: the whole image once (fast, ~45 FPS)</text>`;
+  s+=row(122,['Image','One CNN','7×7×30','Threshold + NMS','Final boxes'],['448×448','whole image','boxes + classes','',''],'var(--out)');
+  s+=`<text x="340" y="192" text-anchor="middle" font-size="9" fill="var(--mut)">R-CNN: region proposals (selective search) → CNN on each region → classify → NMS.</text>`;
+  s+=`<text x="340" y="210" text-anchor="middle" font-size="9" fill="var(--mut)">YOLO: S×S grid → one pass → boxes (x,y,w,h,conf) + class probs → NMS.</text>`;
+  s+=`<text x="340" y="228" text-anchor="middle" font-size="9" fill="var(--sub)">R-CNN is more accurate on small objects; YOLO is faster and simple → used for live video.</text>`;
+  return s+'</svg>';
+}
+function figRNN(){
+  const xs=[120,260,400,540];
+  let s=`<svg viewBox="0 0 ${VW} 252">${defs()}`;
+  // outputs
+  xs.forEach((x,i)=>{
+    s+=box(x-28,12,56,46,'','','var(--out)');
+    s+=`<text x="${x}" y="32" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">y${i+1}</text>`;
+  });
+  // hidden boxes
+  s+=`<rect x="14" y="72" width="56" height="34" rx="7" fill="var(--panel)" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  s+=`<text x="42" y="93" text-anchor="middle" font-size="10" font-weight="600" fill="var(--mut)">h0</text>`;
+  xs.forEach((x,i)=>{
+    s+=box(x-28,72,56,34,'h'+(i+1),'','var(--conv)',10);
+  });
+  // inputs
+  xs.forEach((x,i)=>{
+    s+=box(x-28,140,56,34,'x'+(i+1),'','var(--mut)',10);
+  });
+  // arrows x -> h, h -> y, h -> h
+  xs.forEach((x,i)=>{
+    s+=arrowV(x,140,108);
+    s+=arrowV(x,72,50);
+    if(i<3) s+=arrow(x+28,x+100,89);
+  });
+  s+=arrow(70,90,89);
+  // weight labels
+  xs.forEach((x,i)=>{
+    s+=`<text x="${x+6}" y="130" font-size="8.5" fill="var(--skip)">W</text>`;
+    s+=`<text x="${x+6}" y="66" font-size="8.5" fill="var(--skip)">V</text>`;
+    if(i<3) s+=`<text x="${x+62}" y="82" font-size="8.5" fill="var(--skip)">U</text>`;
+  });
+  s+=`<text x="340" y="194" text-anchor="middle" font-size="9.5" fill="var(--ink)">h_t = tanh( W·x_t + U·h_{t−1} + b )        y_t = softmax( V·h_t + c )</text>`;
+  s+=`<text x="340" y="216" text-anchor="middle" font-size="9" fill="var(--mut)">Same W, U, V at every time step (weight sharing) → few parameters, any sequence length.</text>`;
+  s+=`<text x="340" y="236" text-anchor="middle" font-size="9" fill="var(--sub)">Training = backpropagation through time (BPTT): unroll the loop, then backprop.</text>`;
+  return s+'</svg>';
+}
+
+function figLSTMGRU(){
+  let s=`<svg viewBox="0 0 ${VW} 240">${defs()}`;
+  /* ---- LSTM ---- */
+  const ox=10;
+  s+=`<rect x="${ox}" y="20" width="326" height="200" rx="9" fill="var(--panel)" stroke="var(--conv)" stroke-width="1.6"/>`;
+  s+=`<text x="${ox+163}" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="var(--conv)">LSTM — cell state + 3 gates</text>`;
+  s+=`<text x="${ox+30}" y="58" font-size="8.5" font-weight="600" fill="var(--ink)">C_{t−1}</text>`;
+  s+=`<text x="${ox+318}" y="58" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--ink)">C_t</text>`;
+  s+=`<line x1="${ox+22}" y1="68" x2="${ox+318}" y2="68" stroke="var(--ink)" stroke-width="2"/>`;
+  s+=`<rect x="${ox+92}" y="59" width="18" height="18" rx="3" fill="var(--panel)" stroke="var(--red)" stroke-width="1.6"/>`;
+  s+=`<text x="${ox+101}" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="var(--red)">×</text>`;
+  s+=`<rect x="${ox+198}" y="59" width="18" height="18" rx="3" fill="var(--panel)" stroke="var(--out)" stroke-width="1.6"/>`;
+  s+=`<text x="${ox+207}" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="var(--out)">+</text>`;
+  // gates
+  s+=`<rect x="${ox+30}" y="104" width="92" height="28" rx="6" fill="var(--panel)" stroke="var(--red)" stroke-width="1.6"/>`;
+  s+=`<text x="${ox+76}" y="121" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--ink)">forget gate f_t</text>`;
+  s+=`<rect x="${ox+136}" y="104" width="104" height="28" rx="6" fill="var(--panel)" stroke="var(--out)" stroke-width="1.6"/>`;
+  s+=`<text x="${ox+188}" y="121" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--ink)">input i_t · C~</text>`;
+  s+=`<rect x="${ox+248}" y="104" width="68" height="28" rx="6" fill="var(--panel)" stroke="var(--skip)" stroke-width="1.6"/>`;
+  s+=`<text x="${ox+282}" y="121" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--ink)">output o_t</text>`;
+  s+=arrowP(ox+76,104,ox+98,79,'var(--red)');
+  s+=arrowP(ox+188,104,ox+203,79,'var(--out)');
+  s+=arrowP(ox+282,104,ox+290,70,'var(--skip)');
+  s+=`<rect x="${ox+60}" y="154" width="216" height="30" rx="6" fill="var(--raised)" stroke="var(--line)" stroke-width="1"/>`;
+  s+=`<text x="${ox+168}" y="173" text-anchor="middle" font-size="9" fill="var(--ink)">C_t = f_t·C_{t−1} + i_t·C~_t</text>`;
+  s+=arrowP(ox+282,132,ox+282,152,'var(--skip)');
+  s+=`<text x="${ox+163}" y="202" text-anchor="middle" font-size="8.5" fill="var(--mut)">h_t = o_t · tanh(C_t) ·  gates = σ(W·[h_{t−1}, x_t])</text>`;
+  s+=`<text x="${ox+163}" y="214" text-anchor="middle" font-size="8" fill="var(--sub)">C_t carries long-term memory; gates decide keep / add / output</text>`;
+
+  /* ---- GRU ---- */
+  const gx=350;
+  s+=`<rect x="${gx}" y="20" width="320" height="200" rx="9" fill="var(--panel)" stroke="var(--pool)" stroke-width="1.6"/>`;
+  s+=`<text x="${gx+160}" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="var(--pool)">GRU — 2 gates only</text>`;
+  s+=`<text x="${gx+22}" y="58" font-size="8.5" font-weight="600" fill="var(--ink)">h_{t−1}</text>`;
+  s+=`<text x="${gx+314}" y="58" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--ink)">h_t</text>`;
+  s+=`<line x1="${gx+18}" y1="68" x2="${gx+314}" y2="68" stroke="var(--ink)" stroke-width="2"/>`;
+  s+=`<rect x="${gx+18}" y="104" width="86" height="28" rx="6" fill="var(--panel)" stroke="var(--skip)" stroke-width="1.6"/>`;
+  s+=`<text x="${gx+61}" y="121" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--ink)">reset r_t</text>`;
+  s+=`<rect x="${gx+122}" y="104" width="92" height="28" rx="6" fill="var(--panel)" stroke="var(--conv)" stroke-width="1.6"/>`;
+  s+=`<text x="${gx+168}" y="121" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--ink)">update z_t</text>`;
+  s+=`<rect x="${gx+232}" y="104" width="82" height="28" rx="6" fill="var(--panel)" stroke="var(--pool)" stroke-width="1.6"/>`;
+  s+=`<text x="${gx+273}" y="121" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--ink)">candidate h~</text>`;
+  s+=arrowP(gx+168,104,gx+180,80,'var(--conv)');
+  s+=arrowP(gx+273,104,gx+268,80,'var(--pool)');
+  s+=`<rect x="${gx+40}" y="154" width="240" height="30" rx="6" fill="var(--raised)" stroke="var(--line)" stroke-width="1"/>`;
+  s+=`<text x="${gx+160}" y="173" text-anchor="middle" font-size="9" fill="var(--ink)">h_t = (1 − z_t)·h_{t−1} + z_t·h~_t</text>`;
+  s+=`<text x="${gx+160}" y="202" text-anchor="middle" font-size="8.5" fill="var(--mut)">r_t: how much past to ignore · z_t: how much past to keep</text>`;
+  s+=`<text x="${gx+160}" y="214" text-anchor="middle" font-size="8" fill="var(--sub)">No separate cell state → fewer parameters, faster than LSTM</text>`;
+  return s+'</svg>';
+}
+
+function figEncDec(){
+  const ex=[16,100,184], dx=[416,500,584];
+  let s=`<svg viewBox="0 0 ${VW} 204">${defs()}`;
+  s+=`<text x="120" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--conv)">ENCODER (reads input)</text>`;
+  s+=`<text x="520" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="var(--out)">DECODER (writes output)</text>`;
+  ex.forEach((x,i)=>{
+    s+=box(x,46,64,38,'h'+(i+1),'RNN','var(--conv)',10);
+    s+=`<text x="${x+32}" y="112" text-anchor="middle" font-size="9" fill="var(--mut)">${['x1','x2','x3'][i]}</text>`;
+    s+=arrowV(x+32,106,86);
+    if(i<2) s+=arrow(x+64,x+82,65);
+  });
+  s+=box(288,42,88,48,'c','context','var(--skip)',11);
+  s+=arrow(248,286,66);
+  s+=arrow(376,414,66);
+  dx.forEach((x,i)=>{
+    s+=box(x,46,64,38,'s'+(i+1),'RNN','var(--out)',10);
+    s+=box(x,124,64,30,'y'+(i+1),'','var(--pool)',10);
+    s+=arrowV(x+32,84,122);
+    if(i<2) s+=arrow(x+64,x+82,65);
+  });
+  s+=`<text x="340" y="180" text-anchor="middle" font-size="9" fill="var(--mut)">Training = teacher forcing: the correct previous word is fed to the next decoder step.</text>`;
+  s+=`<text x="340" y="198" text-anchor="middle" font-size="9" fill="var(--sub)">Limitation: one fixed-length vector c must hold the whole sentence → long sentences lose info.</text>`;
+  return s+'</svg>';
+}
+
+function figAttention(){
+  const hx=[26,146,266,386];
+  let s=`<svg viewBox="0 0 ${VW} 240">${defs()}`;
+  s+=`<text x="10" y="22" font-size="9.5" fill="var(--mut)">Every encoder state gets a weight α (softmax → sum of weights = 1)</text>`;
+  s+=box(476,34,120,44,'s_t','decoder','var(--out)',10);
+  s+=arrow(596,610,56);
+  s+=box(612,34,54,44,'y_t','','var(--pool)',10);
+  hx.forEach((x,i)=>{
+    s+=box(x,162,76,38,'h'+(i+1),'encoder','var(--conv)',10);
+    s+=arrowP(x+38,162,474,48+i*10,'var(--ink)');
+    s+=`<text x="${x+50}" y="152" font-size="9" fill="var(--red)">α${i+1}</text>`;
+    s+=`<text x="${x+38}" y="216" text-anchor="middle" font-size="8.5" fill="var(--mut)">x${i+1}</text>`;
+  });
+  s+=`<text x="340" y="234" text-anchor="middle" font-size="9" fill="var(--ink)">e_tj = s_{t−1}·h_j  →  α_tj = softmax(e_tj)  →  c_t = Σ α_tj h_j  →  c_t + s_{t−1} → y_t</text>`;
+  return s+'</svg>';
+}
+
+function figGAN(){
+  let s=`<svg viewBox="0 0 ${VW} 252">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10" font-weight="700" fill="var(--pool)">GAN — Generator vs Discriminator</text>`;
+  s+=box(14,96,76,44,'Noise z','random','var(--mut)',9.5);
+  s+=arrow(90,114,118);
+  s+=box(114,82,110,72,'Generator','G(z)','var(--conv)',10);
+  s+=arrow(224,250,118);
+  s+=box(250,96,102,44,'Fake G(z)','fake image','var(--pool)',9.5);
+  s+=arrow(352,388,118);
+  s+=box(388,72,130,82,'Discriminator','D','var(--skip)',10);
+  s+=box(404,14,100,36,'Real x','real image','var(--out)',9.5);
+  s+=arrowV(454,50,70);
+  s+=arrow(518,546,114);
+  s+=box(546,92,118,44,'Real / Fake','prob. 0..1','var(--out)',9.5);
+  s+=`<text x="170" y="172" text-anchor="middle" font-size="9" fill="var(--conv)">makes fakes</text>`;
+  s+=`<text x="453" y="172" text-anchor="middle" font-size="9" fill="var(--skip)">catches fakes</text>`;
+  s+=`<text x="340" y="202" text-anchor="middle" font-size="10" fill="var(--ink)">min_G max_D  E[log D(x)] + E[log(1 − D(G(z)))]</text>`;
+  s+=`<text x="340" y="222" text-anchor="middle" font-size="9" fill="var(--mut)">D maximises: real x → 1, fake G(z) → 0.   G minimises: wants D(G(z)) → 1.</text>`;
+  s+=`<text x="340" y="240" text-anchor="middle" font-size="9" fill="var(--sub)">Alternate the two updates for many steps → D → 0.5 everywhere and G(z) looks real.</text>`;
+  return s+'</svg>';
+}
+
+function figPix2Pix(){
+  let s=`<svg viewBox="0 0 ${VW} 238">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10" font-weight="700" fill="var(--out)">pix2pix — conditional GAN: input image → output image</text>`;
+  s+=box(14,36,112,52,'Input image','edge map / sketch','var(--mut)',9.5);
+  s+=arrow(126,146,62);
+  s+=box(146,36,136,52,'U-Net Generator','encoder + skip + decoder','var(--conv)',9.5);
+  s+=arrow(282,302,62);
+  s+=box(302,36,112,52,'Output image','fake photo','var(--pool)',9.5);
+  s+=arrow(414,434,62);
+  s+=box(434,36,130,52,'PatchGAN D','scores patches','var(--skip)',9.5);
+  s+=arrow(564,584,62);
+  s+=box(584,42,82,40,'Real / Fake','per patch','var(--out)',9.5);
+  s+=box(434,112,130,42,'Target image y','real pair','var(--out)',9.5);
+  s+=arrowV(499,112,90);
+  s+=`<text x="340" y="184" text-anchor="middle" font-size="9" fill="var(--mut)">Paired data: (input image, target image). Condition = input image → given to G and D.</text>`;
+  s+=`<text x="340" y="204" text-anchor="middle" font-size="9" fill="var(--ink)">Loss = cGAN loss (looks real) + λ·L1 (stays close to target, λ ≈ 100)</text>`;
+  s+=`<text x="340" y="224" text-anchor="middle" font-size="9" fill="var(--sub)">U-Net skips pass fine details · PatchGAN checks each patch · edges→photo, map→satellite, day→night</text>`;
+  return s+'</svg>';
+}
+
+function figGANFixes(){
+  const cardsL=[
+    ['Mode collapse','G gives the same / few outputs for every z'],
+    ['Unstable training','G and D keep beating each other;','the loss never settles'],
+    ['No clear metric','Loss value ≠ image quality;','a too-strong D kills G gradient']
+  ];
+  const cardsR=[
+    ['Better loss + mini-batch','Mini-batch features, more capacity,','non-saturating G loss'],
+    ['Stabilise training','Label smoothing, batch norm,','Adam (β1=0.5), TTUR'],
+    ['Metric + better loss','FID / Inception score;','WGAN-GP loss; don\'t over-train D']
+  ];
+  let s=`<svg viewBox="0 0 ${VW} 276">${defs()}`;
+  s+=`<text x="171" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="var(--red)">PROBLEMS IN GAN TRAINING</text>`;
+  s+=`<text x="509" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="var(--out)">FIXES</text>`;
+  function card(x,y,w,color,title,d1,d2){
+    let o=`<rect x="${x}" y="${y}" width="${w}" height="68" rx="8" fill="var(--panel)" stroke="${color}" stroke-width="1.6"/>`;
+    o+=`<text x="${x+12}" y="${y+22}" font-size="10" font-weight="700" fill="${color}">${title}</text>`;
+    o+=`<text x="${x+12}" y="${y+40}" font-size="8.5" fill="var(--ink)">${d1}</text>`;
+    if(d2) o+=`<text x="${x+12}" y="${y+55}" font-size="8.5" fill="var(--ink)">${d2}</text>`;
+    return o;
+  }
+  for(let i=0;i<3;i++){
+    const y=32+i*76;
+    s+=card(10,y,322,'var(--red)',cardsL[i][0],cardsL[i][1],cardsL[i][2]);
+    s+=card(348,y,322,'var(--out)',cardsR[i][0],cardsR[i][1],cardsR[i][2]);
+  }
+  s+=`<text x="340" y="266" text-anchor="middle" font-size="9" fill="var(--sub)">Same root cause: two networks train against each other, so the loss can oscillate.</text>`;
+  return s+'</svg>';
+}
+/* ================= CONTENT ================= */
+const QA = [
+  {
+    q: 'Explain the architecture and working of a Multilayer Perceptron (MLP). Compare it with a single-layer perceptron.',
+    tag: 'Unit I', pyq: 'PYQ Dec25',
+    plan: '1M definition · 2M diagram · 3M working (formula, forward pass, training) · 2M comparison with perceptron',
+    fig: figMLP,
+    cap: 'Input → hidden layers → output; every layer is fully connected to the next.',
+    a: [
+      '<b>MLP</b> = Multilayer Perceptron: a feed-forward neural network with an <b>input layer</b>, one or more <b>hidden layers</b>, and an <b>output layer</b>.',
+      'Neurons of one layer connect to <b>all neurons</b> of the next layer with weights w and bias b. No connections inside a layer.',
+      'Each neuron computes <b>z = Σ wᵢxᵢ + b</b> and applies a non-linear activation <b>a = f(z)</b> (ReLU, sigmoid, tanh).',
+      '<b>Forward pass:</b> a[l] = f(W[l]·a[l−1] + b[l]). The output layer uses <b>softmax</b> for class probabilities.',
+      '<b>Training:</b> compute loss L(ŷ, y) → backpropagation gives ∂L/∂w → gradient descent / Adam updates the weights. Repeat for many epochs.',
+      'Hidden layers with a non-linear f let the MLP learn <b>non-linear decision boundaries</b> and complex functions.',
+      '<b>Perceptron vs MLP:</b> the perceptron has a single layer and a step function → only a straight-line boundary, cannot solve XOR. The MLP has hidden layers + non-linear f → learns curves, can solve XOR.',
+      'Uses: classification, regression, pattern recognition, speech and image tasks.'
+    ],
+    kw: 'input layer · hidden layer · weights · bias · activation · forward pass · backpropagation · non-linear'
+  },
+  {
+    q: 'Explain why a multilayer network can solve the XOR problem while a single-layer perceptron cannot.',
+    tag: 'Unit I',
+    plan: '2M truth table + plot · 2M why one layer fails · 2M how the hidden layer solves it · 2M conclusion',
+    fig: figXOR,
+    cap: 'Left: one line fails on XOR. Right: a hidden layer draws two lines and separates the classes.',
+    a: [
+      '<b>XOR truth table:</b> (0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0.',
+      'Plot the four points: the <b>0s</b> are at (0,0) and (1,1); the <b>1s</b> are at (0,1) and (1,0). They sit <b>diagonally</b>.',
+      'A single-layer perceptron computes <b>y = step(w1x1 + w2x2 + b)</b> → it draws <b>one straight line</b>.',
+      'No single straight line can put both 1s on one side and both 0s on the other → XOR is <b>not linearly separable</b> → the perceptron fails.',
+      'An MLP has a <b>hidden layer</b> that maps the inputs to a new space where the classes <b>become linearly separable</b> (the shaded band in the diagram).',
+      'Example with 2 hidden neurons: <b>h1 = OR</b> (x1 + x2 ≥ 1), <b>h2 = NAND</b> (not both 1); output = <b>AND(h1, h2)</b> = XOR.',
+      'Check: (0,0): OR=0, NAND=1 → 0. (0,1): 1,1 → 1. (1,0): 1,1 → 1. (1,1): 1,0 → 0. ✓',
+      '<b>Conclusion:</b> the hidden layer + non-linear activation is what lets an MLP solve XOR; one hidden layer with 2 neurons is enough.'
+    ],
+    kw: 'linearly separable · straight line · hidden layer · OR · NAND · AND · non-linear activation'
+  },
+  {
+    q: 'Explain the forward and backward passes involved in Backpropagation with a suitable flow diagram.',
+    tag: 'Unit II',
+    plan: '1M definition · 2M flow diagram · 4M four steps (forward, loss, backward, update) · 1M chain rule',
+    fig: figBackprop,
+    cap: 'Forward pass → loss → backward pass → weight update → repeat.',
+    a: [
+      '<b>Backpropagation</b> = algorithm that finds the gradient of the loss with respect to every weight using the <b>chain rule</b>, layer by layer from output to input.',
+      '<b>Step 1 — Forward pass:</b> feed input x through the network: h1 = f(W1·x + b1), ..., ŷ = output. Store all activations.',
+      '<b>Step 2 — Loss:</b> compute the error L(ŷ, y). Examples: MSE for regression, cross-entropy for classification.',
+      '<b>Step 3 — Backward pass:</b> start at the output layer. Compute ∂L/∂ŷ, then ∂L/∂w for each weight with the chain rule, moving back layer by layer.',
+      'For a layer: <b>∂L/∂W = δ · aᵀ</b>, where δ is the error signal of that layer; δ is passed back to the previous layer.',
+      '<b>Step 4 — Update:</b> w_new = w_old − η·(∂L/∂w), b_new = b_old − η·(∂L/∂b), η = learning rate.',
+      'Repeat forward + backward for each batch, for many epochs, until the loss stops falling.',
+      'Forward pass predicts and gives the loss; backward pass gives the gradients and updates the weights. Both use the same stored activations.'
+    ],
+    kw: 'chain rule · forward pass · loss · backward pass · gradient · partial derivative · learning rate · epoch'
+  },
+  {
+    q: 'Compare Batch Gradient Descent, Stochastic Gradient Descent and Momentum-based Gradient Descent.',
+    tag: 'Unit II',
+    plan: '1M update rule · 3M GD, SGD, momentum · 2M diagram · 2M comparison + Adam',
+    fig: figGD3,
+    cap: 'GD: smooth but slow. SGD: noisy zigzag. Momentum: smooth and fast.',
+    a: [
+      'All three follow the same idea: move the weights <b>against the gradient</b> to reduce loss: <b>w ← w − η·∇L(w)</b>, η = learning rate.',
+      '<b>Batch Gradient Descent:</b> computes the gradient using <b>all training samples</b> → 1 update per epoch. Smooth path; slow and memory heavy on big data.',
+      '<b>Stochastic GD:</b> computes the gradient from <b>one sample</b> → N updates per epoch. Much faster, but the path is noisy (zigzag). Noise can escape local minima and saddle points.',
+      '<b>Mini-batch GD:</b> uses a small batch (32–256 samples). Stable + fast; used in practice.',
+      '<b>Momentum-based GD:</b> adds a velocity term: <b>v = β·v + η·∇L</b>; <b>w ← w − v</b> (β ≈ 0.9). Smooths the zigzag, speeds up on flat regions, pushes through small bumps.',
+      '<b>Adam:</b> momentum + adaptive learning rate per parameter (RMSProp). Usually the default optimizer.',
+      '<b>Comparison:</b> data per update — all / one / mini-batch. Updates per epoch — 1 / N / N·batch. Path — smooth / noisy / smooth-fast. Convergence — slow / fast but unstable / fast and stable.',
+      'GD gives a stable direction; SGD gives speed and noise; momentum + Adam combine both.'
+    ],
+    kw: 'batch · stochastic · mini-batch · learning rate · momentum · velocity β · Adam · convergence · zigzag'
+  },
+  {
+    q: 'Explain the bias-variance trade-off. Discuss overfitting and underfitting with mitigation techniques.',
+    tag: 'Unit II', pyq: 'PYQ Dec25',
+    plan: '1M bias · 1M variance · 2M U-curve diagram · 2M underfitting · 2M overfitting + fixes · 2M trade-off',
+    fig: figBiasVar,
+    cap: 'Bias falls and variance rises with complexity; validation error is U-shaped.',
+    a: [
+      '<b>Bias</b> = error caused by a model that is <b>too simple</b> (wrong assumptions). High bias → <b>underfitting</b>.',
+      '<b>Variance</b> = error caused by a model that is <b>too sensitive to the training data</b>. High variance → <b>overfitting</b>.',
+      'Total error = <b>bias² + variance + irreducible noise</b>.',
+      '<b>Underfitting:</b> high training error AND high test error. Model too small, too few features, trained too little. Fix: bigger model, better features, train longer, less regularization.',
+      '<b>Overfitting:</b> low training error but high test error. Model too complex, too little data, trained too long. Fix: more data / augmentation, L1/L2, dropout, early stopping, simpler model, cross-validation.',
+      '<b>Trade-off:</b> increasing complexity lowers bias but raises variance. Decreasing complexity lowers variance but raises bias.',
+      'Goal: choose the complexity at the <b>lowest validation error</b> (the bottom of the U-shaped curve).',
+      'k-fold <b>cross-validation</b> is used to measure this and pick the best model.'
+    ],
+    kw: 'bias · variance · underfitting · overfitting · complexity · U-curve · validation error · cross-validation'
+  },
+  {
+    q: 'Explain regularization techniques: L1, L2, dropout, batch normalization and early stopping.',
+    tag: 'Unit II', pyq: 'PYQ Dec25',
+    plan: '1M definition · 2M L1/L2 · 2M dropout (+ drop connect) · 2M batch norm · 1M early stopping',
+    fig: figReg,
+    cap: 'Regularization toolbox: early stopping, dropout, L1/L2, batch norm, data augmentation.',
+    a: [
+      '<b>Regularization</b> = any technique that reduces <b>overfitting</b> and helps the model generalize to unseen data.',
+      '<b>L1 (Lasso):</b> adds λ·Σ|w| to the loss → drives some weights to exactly <b>0</b> → sparse model, feature selection.',
+      '<b>L2 (Ridge / weight decay):</b> adds λ·Σw² to the loss → keeps weights <b>small</b>, smooth model.',
+      '<b>Dropout:</b> at each training step, randomly switch off a fraction p of neurons (with their edges). The network cannot rely on any one neuron. All neurons are used at test time.',
+      '<b>DropConnect:</b> same idea, but drops random <b>weights (connections)</b> instead of neurons.',
+      '<b>Batch Normalization:</b> for each mini-batch, normalize a layer output to mean 0 and variance 1, then learn scale γ and shift β. Gives faster, stable training and a mild regularization effect.',
+      '<b>Early stopping:</b> monitor validation error each epoch; stop when it starts to rise (at the minimum validation error).',
+      'Also: <b>data augmentation</b> (more training data). All of them limit how much the network can memorise the training data.'
+    ],
+    kw: 'overfitting · L1 · L2 · λ · dropout · drop connect · batch norm · early stopping · validation error'
+  },
+  {
+    q: 'Explain the architecture of CNNs, including convolution and pooling layers.',
+    tag: 'Unit III', pyq: 'PYQ Dec25',
+    plan: '2M diagram · 2M convolution · 2M pooling · 2M full pipeline + why CNN',
+    fig: figCNN,
+    cap: 'Image → conv + pool blocks → flatten → FC → softmax.',
+    a: [
+      '<b>CNN</b> = Convolutional Neural Network; a feed-forward network designed for <b>images</b>.',
+      '<b>Input:</b> the image as numbers, shape H × W × C (e.g., 32×32×3).',
+      '<b>Convolution layer:</b> a small filter (3×3) slides over the input and computes a dot product at each position → <b>feature map</b>. Filters learn edges → corners → textures → parts → objects.',
+      '<b>Weight sharing:</b> the same filter is used at every position → very few parameters. Output size = (N − F + 2P)/S + 1 (N input, F filter, P padding, S stride).',
+      '<b>ReLU:</b> applied after each conv → adds non-linearity.',
+      '<b>Pooling layer:</b> max pool 2×2 keeps the largest value in each window → halves the map size, keeps the strongest feature, gives small shift tolerance. It has <b>no parameters</b>.',
+      '<b>Stack:</b> [Conv → ReLU → Pool] repeated → <b>Flatten</b> → fully connected layers → <b>softmax</b> gives class probabilities.',
+      '<b>Training:</b> cross-entropy loss → backpropagation + gradient descent. Applications: image classification, face recognition, object detection, medical images.'
+    ],
+    kw: 'convolution · filter / kernel · feature map · stride · padding · weight sharing · ReLU · max pooling · flatten · softmax'
+  },
+  {
+    q: 'Compare LeNet, AlexNet, VGGNet, GoogLeNet and ResNet in terms of depth and performance.',
+    tag: 'Unit III', pyq: 'PYQ Dec25',
+    plan: '2M bar chart · 6M one short paragraph per network · 2M trend of depth / error / parameters',
+    fig: figDepth,
+    cap: 'Depth grows from 7 to 50 layers; error falls from 15.3% to 3.57%.',
+    a: [
+      '<b>LeNet-5 (1998, LeCun):</b> 7 layers (2 conv, 2 pool, 3 FC); 5×5 filters; for handwritten digit recognition (MNIST); ~60K parameters. Shallow, only simple images.',
+      '<b>AlexNet (2012, Krizhevsky):</b> 8 layers (5 conv + 3 FC); 60M parameters; ReLU, dropout, max pool, data augmentation, trained on 2 GPUs; ImageNet top-5 error <b>15.3%</b>. It started the deep learning boom.',
+      '<b>VGG-16/19 (2014):</b> 16–19 layers; only <b>3×3 convolutions</b> stacked deeper; 138M parameters; top-5 error <b>7.3%</b>. High accuracy but very heavy and slow.',
+      '<b>GoogLeNet / Inception (2014):</b> <b>22 layers</b>; the Inception module runs 1×1, 3×3, 5×5 convs + 3×3 max pool in parallel and concatenates them; 1×1 convs reduce channels; global average pooling; only <b>~5M parameters</b>; top-5 error <b>6.7%</b>.',
+      '<b>ResNet (2015, He):</b> 50 / 101 / 152 layers; <b>residual skip connections</b> y = F(x) + x and batch norm; solves the vanishing gradient in very deep nets; top-5 error <b>3.57%</b>.',
+      '<b>Depth trend:</b> 7 → 8 → 16 → 22 → 50 layers.',
+      '<b>Performance trend:</b> top-5 error 15.3% → 7.3% → 6.7% → 3.57%. Deeper networks give lower error.',
+      '<b>Parameter trend:</b> rises in AlexNet / VGG (60M / 138M), then falls in GoogLeNet / ResNet (5M / 25M) thanks to 1×1 convs, global average pooling and skip connections.'
+    ],
+    kw: 'depth · parameters · top-5 error · ImageNet · ReLU · 3×3 filters · Inception · 1×1 conv · skip connection'
+  },
+  {
+    q: 'Explain the working principle of YOLO for object detection and its applications. Differentiate R-CNN and YOLO.',
+    tag: 'Unit III',
+    plan: '2M object detection + R-CNN steps · 3M YOLO working · 1M applications · 2M comparison',
+    fig: figRCNNvsYOLO,
+    cap: 'R-CNN: two stages. YOLO: one pass on the whole image.',
+    a: [
+      '<b>Object detection</b> = find every object in an image: draw a bounding box (x, y, w, h) and give its class label.',
+      '<b>R-CNN (two-stage):</b> (1) generate ~2000 region proposals by selective search, (2) run a CNN on each region, (3) classify + refine boxes, (4) non-max suppression removes duplicate boxes.',
+      'Fast / Faster R-CNN share the conv features and use a region proposal network (RPN), but it is still two-stage → accurate but slow.',
+      '<b>YOLO (single-stage):</b> resize the image to 448×448 and pass it through <b>one CNN once</b>.',
+      'Divide the image into an <b>S×S grid</b> (7×7). Each cell predicts <b>B = 2 boxes</b> with (x, y, w, h, confidence) and <b>C = 20 class probabilities</b> → output tensor <b>7×7×30</b>.',
+      'Post-processing: threshold low-confidence boxes, then <b>non-max suppression (NMS)</b> removes overlapping duplicate boxes → final boxes.',
+      '<b>Training:</b> labelled images with boxes + classes; loss = coordinate error + confidence error + classification error.',
+      '<b>R-CNN vs YOLO:</b> two-stage vs single-stage; ~2000 CNN passes vs 1 pass; accurate vs very fast (~45 FPS); better on small objects vs weaker on small objects; YOLO suits live video.',
+      '<b>Applications:</b> self-driving (vehicles, pedestrians), CCTV surveillance, traffic counting, PPE / mask detection.'
+    ],
+    kw: 'bounding box · region proposal · selective search · NMS · single-stage · grid · confidence · 7×7×30 · real-time'
+  },
+  {
+    q: 'Explain the architecture and working of Recurrent Neural Networks (RNNs).',
+    tag: 'Unit IV', pyq: 'PYQ Dec25',
+    plan: '2M diagram · 2M recurrence formula · 2M weight sharing / BPTT · 2M types and problems',
+    fig: figRNN,
+    cap: 'Unrolled RNN: the same cell at each step; the hidden state carries memory.',
+    a: [
+      '<b>RNN</b> = Recurrent Neural Network; processes <b>sequential data</b> where order matters: text, speech, time series.',
+      'It has a <b>hidden state h_t</b> that carries information from past steps → acts as memory.',
+      'At each step: <b>h_t = tanh(W·x_t + U·h_{t−1} + b)</b>; output <b>y_t = softmax(V·h_t + c)</b>.',
+      '<b>Weight sharing:</b> the same W, U, V are used at every time step → fewer parameters and it works for any sequence length.',
+      '<b>Unrolling:</b> draw the loop over time steps (x1 → h1 → h2 → ...) to see it as a deep feed-forward chain.',
+      '<b>Training:</b> backpropagation through time (BPTT) — forward pass through all steps, then backprop gradients through time.',
+      '<b>Types:</b> many-to-one (sentiment), one-to-many (image captioning), many-to-many (NER), encoder–decoder (translation).',
+      '<b>Problems:</b> vanishing / exploding gradients on long sequences → forgets early inputs. Fix: LSTM, GRU, gradient clipping.'
+    ],
+    kw: 'sequence · hidden state · recurrence · weight sharing · unroll · BPTT · vanishing gradient'
+  },
+  {
+    q: 'Explain the architecture and working of GRU and LSTM networks.',
+    tag: 'Unit IV', pyq: 'PYQ Dec25',
+    plan: '2M LSTM diagram · 3M gates + cell update · 2M GRU gates · 1M comparison',
+    fig: figLSTMGRU,
+    cap: 'LSTM: cell state + 3 gates. GRU: 2 gates, no separate cell state.',
+    a: [
+      '<b>Problem:</b> a simple RNN forgets long-range information because of vanishing gradients.',
+      '<b>LSTM</b> (Long Short-Term Memory): adds a <b>cell state C_t</b> (long-term memory) and <b>three gates</b> that control it.',
+      '<b>Forget gate:</b> f_t = σ(W_f·[h_{t−1}, x_t] + b_f) → keeps or drops old memory (values 0..1).',
+      '<b>Input gate:</b> i_t = σ(...) decides what new info to store; candidate C~_t = tanh(...). Cell update: <b>C_t = f_t·C_{t−1} + i_t·C~_t</b>.',
+      '<b>Output gate:</b> o_t = σ(...); <b>h_t = o_t·tanh(C_t)</b>.',
+      '<b>GRU</b> (Gated Recurrent Unit): no separate cell state; only <b>two gates</b> — <b>reset r</b> (how much past to ignore) and <b>update z</b> (how much past to keep).',
+      'GRU: h~_t = tanh(W·[r_t·h_{t−1}, x_t]); <b>h_t = (1 − z_t)·h_{t−1} + z_t·h~_t</b>.',
+      '<b>Compare:</b> LSTM = 3 gates, more parameters, strong on long sequences. GRU = 2 gates, fewer parameters, faster, similar accuracy. Both fix vanishing gradients much better than RNN.'
+    ],
+    kw: 'cell state · forget gate · input gate · output gate · sigmoid · reset gate · update gate · candidate · long-term memory'
+  },
+  {
+    q: 'Illustrate the Encoder–Decoder architecture and explain its role in machine translation.',
+    tag: 'Unit IV', pyq: 'PYQ Dec25',
+    plan: '2M diagram · 3M encoder · 3M decoder · 2M translation + limitation',
+    fig: figEncDec,
+    cap: 'Encoder compresses the sentence into one context vector; decoder writes the output.',
+    a: [
+      '<b>Seq2Seq</b> = sequence-to-sequence model: maps an input sequence to an output sequence, possibly of a different length.',
+      'It has <b>two RNNs</b> (often LSTM or GRU): an <b>encoder</b> and a <b>decoder</b>.',
+      '<b>Encoder:</b> reads the input tokens x1, x2, ..., xT one by one and updates its hidden state. The final hidden state becomes the <b>context vector c</b> = summary of the whole input.',
+      '<b>Decoder:</b> starts from c (as its initial hidden state) and generates the output one token at a time: s_t = f(s_{t−1}, y_{t−1}), y_t = softmax(V·s_t).',
+      'Each predicted word is fed back as the input of the next step; special <b>&lt;sos&gt;</b> and <b>&lt;eos&gt;</b> tokens mark start and end.',
+      '<b>Training:</b> teacher forcing — the correct previous word is fed to the decoder; loss = cross-entropy on target words; train with BPTT.',
+      '<b>Machine translation:</b> English sentence → encoder → context c → decoder → Hindi sentence, word by word. Works for different word orders and sentence lengths.',
+      '<b>Limitation:</b> one fixed-length vector must hold the whole sentence → information is lost for long sentences → solved by <b>attention</b>.'
+    ],
+    kw: 'encoder · decoder · context vector · hidden state · teacher forcing · sos / eos · softmax · translation'
+  },
+  {
+    q: 'Illustrate the attention mechanism in Seq2Seq models and how it improves sequence-based applications.',
+    tag: 'Unit IV', pyq: 'PYQ Dec25',
+    plan: '1M problem · 2M diagram · 3M steps / formula · 2M benefits · 2M design + uses',
+    fig: figAttention,
+    cap: 'Decoder looks at all encoder states with weights α.',
+    a: [
+      '<b>Problem:</b> the encoder squeezes the whole sentence into one fixed-length vector → long sentences lose information.',
+      '<b>Attention</b> lets the decoder look back at <b>all encoder hidden states</b> h1..hT at every output step.',
+      '<b>Step 1 — Score:</b> e_tj = score(s_{t−1}, h_j), e.g., dot product e_tj = s_{t−1}·h_j.',
+      '<b>Step 2 — Weights:</b> α_tj = softmax(e_tj) → positive weights that sum to 1.',
+      '<b>Step 3 — Context:</b> c_t = Σ_j α_tj·h_j (weighted sum → focuses on the important input words).',
+      '<b>Step 4 — Decode:</b> s_t = f(s_{t−1}, c_t, y_{t−1}); y_t = softmax(V·s_t).',
+      '<b>Benefits:</b> much better on long sentences; no single fixed bottleneck; gives <b>interpretability</b> — you can see which word the model attends to (alignment in translation).',
+      '<b>Design an RNN with attention for translation:</b> encoder = bidirectional LSTM, decoder = LSTM with attention; justify: long-range context, alignment, handles different sentence lengths.',
+      'Used in: machine translation, text summarisation, image captioning; the idea leads to the Transformer (self-attention).'
+    ],
+    kw: 'attention score · softmax · weights α · context vector · alignment · bottleneck · interpretability · self-attention'
+  },
+  {
+    q: 'Explain the architecture and working of Generative Adversarial Networks (GANs). Analyze the loss functions.',
+    tag: 'Unit V', pyq: 'PYQ Dec25',
+    plan: '2M diagram · 2M G · 2M D · 2M minimax loss · 2M training loop + equilibrium',
+    fig: figGAN,
+    cap: 'z → G → fake → D; real x → D; D outputs real / fake.',
+    a: [
+      '<b>GAN</b> = Generative Adversarial Network: two networks trained against each other — a <b>Generator (G)</b> and a <b>Discriminator (D)</b>.',
+      '<b>Generator:</b> takes random noise z and outputs a fake sample G(z) that should look like real data.',
+      '<b>Discriminator:</b> takes a sample (real x or fake G(z)) and outputs the probability that it is real.',
+      '<b>Loss (minimax):</b> min_G max_D E[log D(x)] + E[log(1 − D(G(z)))]',
+      '<b>Train D:</b> real x → label 1, fake G(z) → label 0. D maximises log D(x) + log(1 − D(G(z))) → learns to catch fakes.',
+      '<b>Train G:</b> send noise z → G(z) → D and want D(G(z)) = 1. G minimises log(1 − D(G(z))) (in practice non-saturating: maximise log D(G(z))).',
+      '<b>Loop:</b> alternate the D step and the G step for many iterations (freeze the other network). At equilibrium D outputs 0.5 everywhere and G(z) matches real data.',
+      '<b>Loss functions used:</b> minimax (original), non-saturating loss (stable gradients for G), Wasserstein loss (WGAN, smoother), hinge loss.',
+      'After training, keep G and discard D → G can generate new images.'
+    ],
+    kw: 'generator · discriminator · noise z · minimax · adversarial · non-saturating loss · Wasserstein · equilibrium'
+  },
+  {
+    q: 'Explain Conditional GAN and why it is used in Pix2Pix for image-to-image translation.',
+    tag: 'Unit V', pyq: 'PYQ Dec25',
+    plan: '2M cGAN · 2M why conditional · 2M pix2pix diagram + working · 2M U-Net / PatchGAN / loss',
+    fig: figPix2Pix,
+    cap: 'pix2pix: U-Net generator, PatchGAN discriminator, paired data, L1 + cGAN loss.',
+    a: [
+      '<b>Conditional GAN (cGAN):</b> a GAN where extra information <b>y</b> (class label, text, or an image) is given to <b>both G and D</b>.',
+      'Generator: <b>G(z, y)</b> → a sample of the chosen class / condition. Discriminator: <b>D(x, y)</b> → real or fake.',
+      '<b>Why conditional:</b> a plain GAN gives a random output; a cGAN controls what is generated — the output must match the given input (a photo of this sketch, not any photo).',
+      '<b>pix2pix</b> = a cGAN for <b>image-to-image translation</b>: input image → output image.',
+      '<b>Condition y</b> = the input image (edge map, sketch, map, grayscale).',
+      '<b>Generator = U-Net:</b> encoder + decoder with <b>skip connections</b> → skips pass fine details to the decoder.',
+      '<b>Discriminator = PatchGAN:</b> classifies each small patch of the image as real or fake → sharper local details.',
+      '<b>Training data = paired images</b> (input image + target image).',
+      '<b>Loss:</b> L = L_cGAN + λ·L1. The cGAN loss makes the output look real; the L1 loss keeps the output close to the target image (λ ≈ 100).',
+      'Uses: edges → photo, map → satellite, day → night, sketch → colour.'
+    ],
+    kw: 'conditional · y · paired data · U-Net · skip connections · PatchGAN · L1 loss · λ'
+  },
+  {
+    q: 'Analyze the challenges in training GANs and suggest methods to improve convergence and output quality.',
+    tag: 'Unit V', pyq: 'PYQ Dec25',
+    plan: '3M problems · 3M fixes · 2M loss changes · 2M evaluation / architecture',
+    fig: figGANFixes,
+    cap: 'Three problems, three fixes.',
+    a: [
+      '<b>Problem 1 — Mode collapse:</b> G produces only one or a few outputs for every z; the other data modes are never generated.',
+      '<b>Problem 2 — Unstable training:</b> G and D keep pushing against each other; the loss oscillates and never converges.',
+      '<b>Problem 3 — Vanishing gradient for G:</b> if D becomes too strong, D(G(z)) ≈ 0 and the gradient for G vanishes.',
+      '<b>Problem 4 — No clear metric:</b> the loss value does not measure image quality; there is no clear stopping point.',
+      '<b>Fix 1 — Non-saturating generator loss:</b> train G to maximise log D(G(z)) instead of minimising log(1 − D(G(z))).',
+      '<b>Fix 2 — Stabilise training:</b> label smoothing, batch norm in G, Leaky ReLU, Adam with β1 = 0.5, lower learning rate, and <b>do not over-train D</b> (TTUR: higher learning rate for G).',
+      '<b>Fix 3 — Better loss:</b> <b>Wasserstein loss (WGAN)</b> with gradient penalty, or hinge loss → smoother gradients, less mode collapse.',
+      '<b>Fix 4 — Architecture:</b> DCGAN guidelines; mini-batch features to encourage diversity; more capacity or more data.',
+      '<b>Fix 5 — Evaluation:</b> use <b>FID</b> (Fréchet Inception Distance) or Inception Score instead of loss to judge image quality.'
+    ],
+    kw: 'mode collapse · oscillation · vanishing gradient · non-saturating · label smoothing · TTUR · WGAN · FID'
+  }
+];
+
+const UNITS = ['I','II','III','IV','V'];
+document.getElementById('items').innerHTML = QA.map((it,i)=>{
+  const ui = UNITS.indexOf((it.tag||'Unit I').replace('Unit ','')) + 1;
+  return `
+  <article class="item u${ui}">
+    <div class="q">
+      <div class="num">${i+1}</div>
+      <div class="qhead">
+        <div class="qt">${it.q}</div>
+        <div class="tags">${it.tag?`<span class="tag">${it.tag}</span>`:''}${it.pyq?`<span class="tag pyq">&#9733; ${it.pyq}</span>`:''}</div>
+      </div>
+    </div>
+    <div class="split"><span class="planlab">8M plan</span><span class="plantxt">${it.plan}</span></div>
+    <div class="fig">${it.fig()}</div>
+    <div class="cap">${it.cap}</div>
+    <div class="ans"><span class="lab">Write this</span><ol>${it.a.map(b=>`<li>${b}</li>`).join('')}</ol></div>
+    ${it.kw?`<div class="kw"><span class="kwlab">Keywords</span>${it.kw.split(' · ').map(k=>`<span class="kc">${k.trim()}</span>`).join('')}</div>`:''}
+  </article>`;
+}).join('');
+</script>
+</div>
+</body>
+</html>

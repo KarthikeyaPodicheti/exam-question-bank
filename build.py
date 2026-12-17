@@ -56,6 +56,9 @@ HTML_PAGES = [
     ("dl/dl-gaps-partA", "1PC713AD-gaps-partA-full.html", "Deep Learning - Gap fillers Part A",
      "Unit II + Unit III gap-filler questions - 8 two-mark answers with diagrams",
      "1PC713AD", "#84cc16"),
+    ("dl/dl-partB-highyield", "1PC713AD-partB-highyield.html", "Deep Learning - Part B high-yield",
+     "16 likely LAQs, units I-V - 8-mark plan, diagram and write-this bullets on each",
+     "1PC713AD", "#84cc16"),
 ]
 
 WRAP_CSS = """<style>
