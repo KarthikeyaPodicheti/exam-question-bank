@@ -17,7 +17,6 @@
     --fc: var(--chart-1, #65a30d);
     --out: var(--success, #16a34a);
     --skip: var(--warning, #d97706);
-    --red: var(--destructive, #dc2626);
   }
   html, body { margin:0; padding:0; background:transparent; color:var(--ink);
     font-family:var(--font-sans, system-ui, sans-serif); font-size:14px; line-height:1.5; }
@@ -40,7 +39,10 @@
   svg { display:block; width:100%; height:auto; font-family:var(--font-mono, ui-monospace, monospace); }
   .ans { font-size:13px; margin-top:9px; }
   .ans .lab { font-size:10.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
-    color:var(--key); display:block; margin-bottom:3px; }
+    color:var(--key); display:block; margin-bottom:5px; }
+  .ans ul { margin:0; padding-left:18px; }
+  .ans li { margin-bottom:3px; }
+  .ans li::marker { color:var(--key); }
   .ans b { font-weight:650; }
 </style>
 <style>
@@ -88,8 +90,8 @@ html body{background:#0e1117;padding:0}
 <div class="wrapbody">
 <div class="wrap">
   <div class="head">
-    <h1>Unit II — Training &amp; generalization &middot; Part A (2 marks)</h1>
-    <p>17 questions &middot; full written answer + the exact diagram to reproduce &middot; Deep Learning 1PC713AD</p>
+    <h1>Unit II — Training &amp; generalization · Part A (2 marks)</h1>
+    <p>17 questions · simple bullet answer + diagram to copy · Deep Learning 1PC713AD</p>
   </div>
   <div id="items"></div>
 </div>
@@ -123,7 +125,7 @@ function chain(items,H){
   });
   return s+'</svg>';
 }
-/* multi-curve plot: series = [{fn,color,label,dash}] */
+/* multi-curve plot: series = [{fn,color,label}] */
 function plot(series, lo, hi, opts){
   opts = opts || {};
   const W=VW, H=opts.h||170, pad=28, xmin=0, xmax=10, N=200;
@@ -139,8 +141,7 @@ function plot(series, lo, hi, opts){
     for(let i=0;i<N;i++){ const x=xmin+(xmax-xmin)*i/(N-1); let v=sr.fn(x);
       if(!isFinite(v)) v=hi;
       pts.push(`${sx(i).toFixed(1)},${Math.max(pad-10,Math.min(H-pad,sy(v))).toFixed(1)}`); }
-    s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sr.color}" stroke-width="2.4"
-      ${sr.dash?'stroke-dasharray="6 4"':''}/>`;
+    s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sr.color}" stroke-width="2.4"/>`;
     s+=`<text x="${W-pad-4}" y="${pad-14+si*15}" text-anchor="end" font-size="10" font-weight="600" fill="${sr.color}">${sr.label}</text>`;
   });
   return s+'</svg>';
@@ -149,8 +150,8 @@ function plot(series, lo, hi, opts){
 /* ---------- diagrams ---------- */
 function figConfusion(){
   const s=54, x0=24, y0=40;
-  const cells=[['TP','correct positive','var(--out)'],['FN','missed','var(--red)'],
-               ['FP','false alarm','var(--red)'],['TN','correct negative','var(--out)']];
+  const cells=[['TP','correct positive','var(--out)'],['FN','missed','var(--destructive, #dc2626)'],
+               ['FP','false alarm','var(--destructive, #dc2626)'],['TN','correct negative','var(--out)']];
   let g=`<svg viewBox="0 0 ${VW} 160">${defs()}`;
   g+=`<text x="${x0}" y="24" font-size="10" fill="var(--mut)">predicted →</text>`;
   g+=`<text x="6" y="${y0+70}" font-size="10" fill="var(--mut)" transform="rotate(-90 12 ${y0+70})">actual</text>`;
@@ -180,12 +181,12 @@ function figBackprop(){
     if(i<2) s+=arrow(x+bw,x+bw+gap,y+h/2);
     x+=bw+gap;
   });
-  s+=`<text x="10" y="118" font-size="10.5" font-weight="700" fill="var(--red)">backward pass ← send the error back</text>`;
+  s+=`<text x="10" y="118" font-size="10.5" font-weight="700" fill="var(--destructive, #dc2626)">backward pass ← send the error back</text>`;
   const y2=128;
   x=10+2*(bw+gap);
-  [['Loss L','var(--red)'],['∂L/∂w','var(--skip)'],['update w','var(--out)']].forEach((it,i)=>{
+  [['Loss L','var(--destructive, #dc2626)'],['∂L/∂w','var(--skip)'],['update w','var(--out)']].forEach((it,i)=>{
     s+=node(x,y2,bw,h,it[0],'',it[1]);
-    if(i<2) s+=`<line x1="${x}" y1="${y2+h/2}" x2="${x-bw-gap}" y2="${y2+h/2}" stroke="var(--red)" stroke-width="1.6" marker-end="url(#${AR})"/>`;
+    if(i<2) s+=`<line x1="${x}" y1="${y2+h/2}" x2="${x-bw-gap}" y2="${y2+h/2}" stroke="var(--destructive, #dc2626)" stroke-width="1.6" marker-end="url(#${AR})"/>`;
     x-=bw+gap;
   });
   s+=`<text x="10" y="${y2+h/2+4}" font-size="10" fill="var(--ink)">w ← w − η ∂L/∂w</text>`;
@@ -238,8 +239,8 @@ function figGradientFlow(){
     s+=`<text x="${x}" y="57" text-anchor="middle" font-size="10" fill="var(--conv)">L${i+1}</text>`;
     if(i<xs.length-1) s+=arrow(x+15,xs[i+1]-15,52);
   });
-  s+=`<path d="M550 76 L70 76" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#${AR})" fill="none"/>`;
-  s+=`<text x="300" y="98" text-anchor="middle" font-size="10" fill="var(--red)">δ propagated backwards by the chain rule</text>`;
+  s+=`<path d="M550 76 L70 76" stroke="var(--destructive, #dc2626)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#${AR})" fill="none"/>`;
+  s+=`<text x="300" y="98" text-anchor="middle" font-size="10" fill="var(--destructive, #dc2626)">δ propagated backwards by the chain rule</text>`;
   s+=`<text x="300" y="122" text-anchor="middle" font-size="10" fill="var(--ink)">each layer's gradient = local error × its input</text>`;
   return s+'</svg>';
 }
@@ -247,7 +248,7 @@ function figGradientFlow(){
 function figOverfit(){
   return plot([
     {fn:x=>0.85*Math.exp(-x/1.4)+0.03,color:'var(--out)',label:'training error'},
-    {fn:x=>0.62*Math.exp(-x/1.9)+0.34*Math.exp((x-10)/3.4)+0.06,color:'var(--red)',label:'validation error'}
+    {fn:x=>0.62*Math.exp(-x/1.9)+0.34*Math.exp((x-10)/3.4)+0.06,color:'var(--destructive, #dc2626)',label:'validation error'}
   ],0,1.0,{y:'error',x:'epochs / capacity →'});
 }
 
@@ -269,7 +270,7 @@ function figGdVsSgd(){
 
 function figUnderfit(){
   return plot([
-    {fn:x=>0.78+0.02*Math.sin(x),color:'var(--red)',label:'training error — high'},
+    {fn:x=>0.78+0.02*Math.sin(x),color:'var(--destructive, #dc2626)',label:'training error — high'},
     {fn:x=>0.80+0.015*Math.cos(x),color:'var(--skip)',label:'test error — high'}
   ],0,1.0,{y:'error',x:'epochs →'});
 }
@@ -291,7 +292,7 @@ function figOptimize(){
   let s=`<svg viewBox="0 0 ${VW} 140">${defs()}`;
   s+=node(12,44,150,50,'parameters w, b','current guess','var(--mut)');
   s+=arrow(162,214,69);
-  s+=node(220,44,150,50,'loss L(w,b)','how wrong','var(--red)');
+  s+=node(220,44,150,50,'loss L(w,b)','how wrong','var(--destructive, #dc2626)');
   s+=arrow(370,422,69);
   s+=node(428,44,150,50,'update','GD / SGD / Adam','var(--out)');
   s+=`<path d="M503 94 L503 112 L87 112 L87 94" fill="none" stroke="var(--conv)" stroke-width="1.6" marker-end="url(#${AR})"/>`;
@@ -317,7 +318,7 @@ function figL1(){
   s+=`<polygon points="90,34 140,74 90,114 40,74" fill="var(--conv)" opacity="0.16" stroke="var(--conv)" stroke-width="2"/>`;
   s+=`<text x="90" y="78" text-anchor="middle" font-size="9" fill="var(--conv)">diamond</text>`;
   s+=`<text x="180" y="52" font-size="10" fill="var(--ink)">weights hit the corners →</text>`;
-  s+=`<text x="180" y="70" font-size="10.5" font-weight="700" fill="var(--red)">some weights become exactly 0</text>`;
+  s+=`<text x="180" y="70" font-size="10.5" font-weight="700" fill="var(--destructive, #dc2626)">some weights become exactly 0</text>`;
   s+=`<text x="180" y="90" font-size="9.5" fill="var(--sub)">sparse model = automatic feature selection</text>`;
   s+=`<text x="180" y="112" font-size="9.5" fill="var(--sub)">useful when many inputs are irrelevant</text>`;
   return s+'</svg>';
@@ -389,73 +390,186 @@ function figHyperparams(){
 
 /* ---------- content ---------- */
 const QA = [
-  { q:'What is a confusion matrix?', fig:figConfusion,
-    cap:'2×2 table: actual rows, predicted columns.',
-    a:'A confusion matrix is a table that compares <b>actual and predicted classes</b>, showing true positives, true negatives, false positives and false negatives. It is used to evaluate a classifier through <b>accuracy, precision, recall and F1-score</b>, and it shows which class the model confuses with which.' },
-
-  { q:'Outline the main steps involved in Backpropagation.', fig:figBackprop,
-    cap:'Forward to get the error, backward to get the gradients.',
-    a:'(1) <b>Forward pass</b> — feed the input and compute the output. (2) <b>Compute the loss</b> by comparing the output with the target. (3) <b>Backward pass</b> — propagate the error backwards and compute each gradient by the chain rule. (4) <b>Update the weights</b> with w ← w − η ∂L/∂w. These steps are repeated over the epochs.' },
-
-  { q:'Define the bias–variance trade-off.', fig:figBiasVar,
-    cap:'One curve falls, one rises; the total is a U.',
-    a:'<b>Bias</b> is the error caused by an over-simple model (underfitting); <b>variance</b> is the error caused by a model that is too sensitive to the training data (overfitting). Total error = bias² + variance + noise. Reducing bias usually increases variance and vice versa, so the model must be tuned to <b>balance both</b>.' },
-
-  { q:'State the basic purpose of the Adam optimizer.', fig:figAdam,
-    cap:'Momentum + RMSProp fused into one update.',
-    a:'Adam is an adaptive optimizer that combines <b>momentum and RMSProp</b>. It keeps a running average of the gradients (first moment) and of their squares (second moment) for every parameter, giving a <b>per-parameter adaptive learning rate</b> — which produces fast, stable convergence with little tuning.' },
-
-  { q:'State the purpose of Gradient Descent in optimisation.', fig:figDescent,
-    cap:'Walk downhill on the loss surface.',
-    a:'Gradient descent is used to <b>minimise the loss function</b> by iteratively updating the weights in the direction opposite to the gradient: <b>w ← w − η∇L</b>. Repeating this moves the parameters towards the minimum of the loss, which is how a network is trained.' },
-
-  { q:'State the role of backpropagation in training a neural network.', fig:figGradientFlow,
-    cap:'Error flows right to left; each layer gets its gradient.',
-    a:'Backpropagation <b>computes the gradient of the loss with respect to every weight</b> efficiently, by propagating the error from the output layer back through the network using the <b>chain rule</b>. Gradient descent then uses these gradients to update the weights, so backpropagation is the core learning algorithm of neural networks.' },
-
-  { q:'What is overfitting? Mention one way to reduce it.', fig:figOverfit,
-    cap:'Training error keeps falling while validation error turns up.',
-    a:'Overfitting is when the model fits the training data too closely — it has <b>high variance</b> — and therefore performs poorly on unseen data: training error is low while validation error rises. One way to reduce it is <b>dropout</b> (other options: L1/L2 regularisation, more training data, early stopping, data augmentation).' },
-
-  { q:'Differentiate between Gradient Descent and Stochastic Gradient Descent.', fig:figGdVsSgd,
-    cap:'Smooth curve vs a jagged one.',
-    a:'<b>Gradient descent (batch)</b> computes the gradient over the <b>whole dataset</b> before each update — stable but slow and memory-heavy. <b>Stochastic gradient descent</b> updates the weights after <b>each individual sample</b> — much faster per epoch and noisier, and the noise can help it escape shallow local minima.' },
-
-  { q:'Define Underfitting and state one cause.', fig:figUnderfit,
-    cap:'Both errors stay high and flat.',
-    a:'Underfitting is when the model is <b>too simple to capture the pattern</b> in the data — it has <b>high bias</b> and performs poorly on both training and test data. One cause is a model with <b>too few parameters</b> (or too few epochs) for the complexity of the problem.' },
-
-  { q:'What is momentum-based gradient descent?', fig:figMomentum,
-    cap:'Dashed = plain GD, solid = with momentum.',
-    a:'Momentum adds a fraction of the previous update to the current one: <b>v = γv + η∇L, then w ← w − v</b>, with γ ≈ 0.9. This <b>smooths out oscillations</b> in steep directions and <b>accelerates convergence</b> along consistent directions, like a ball rolling downhill with inertia.' },
-
-  { q:'What do you mean by optimization?', fig:figOptimize,
-    cap:'Loop: guess → loss → update → repeat.',
-    a:'Optimisation is the process of adjusting the model parameters (weights and biases) so that the <b>loss function is minimised</b>, using algorithms such as gradient descent, SGD or Adam. It is the loop that turns a randomly initialised network into a trained one.' },
-
-  { q:'Explain the concept of regularization.', fig:figRegularize,
-    cap:'Total loss = data loss + complexity penalty.',
-    a:'Regularisation is a technique that adds a <b>penalty for model complexity</b> to the loss function, so the model prefers smaller weights and a simpler fit. This reduces overfitting and improves <b>generalisation</b> to unseen data. L1 and L2 penalties and dropout are common forms.' },
-
-  { q:'Write about L1 regularization.', fig:figL1,
-    cap:'Diamond constraint; the optimum lands on a corner.',
-    a:'L1 regularisation adds <b>λΣ|w|</b> to the loss. Because the constraint region is a diamond, the optimum tends to land on a corner, which drives <b>some weights exactly to zero</b> — giving a sparse model and automatic <b>feature selection</b>. It is also called <b>Lasso</b>.' },
-
-  { q:'Write about L2 regularization.', fig:figL2,
-    cap:'Circular constraint; weights shrink but stay non-zero.',
-    a:'L2 regularisation adds <b>λΣw²</b> to the loss. It <b>shrinks all weights smoothly towards zero</b> (weight decay) and strongly penalises large weights, which reduces variance. It is also called <b>Ridge</b> regression, and the weights rarely become exactly zero.' },
-
-  { q:'What is model selection?', fig:figModelSel,
-    cap:'Train / validation / test split.',
-    a:'Model selection is the process of choosing the best model, architecture and hyperparameters by comparing their performance on <b>validation data</b> — using techniques such as cross-validation and grid search — so that the choice is based on <b>generalisation</b> performance rather than on the training error.' },
-
-  { q:'What is grid search?', fig:figGridSearch,
-    cap:'A grid of candidate values, each cell scored.',
-    a:'Grid search is an <b>exhaustive search</b> over a predefined set of hyperparameter values: every combination in the grid is trained and evaluated, usually by cross-validation, and the combination with the <b>best validation score</b> is selected. It is simple and reliable but computationally expensive.' },
-
-  { q:'What are hyperparameters? Give examples.', fig:figHyperparams,
-    cap:'Knobs you set; weights are what training sets.',
-    a:'Hyperparameters are settings that control the training process and are fixed <b>before learning begins</b> — they are not learned from the data. Examples: <b>learning rate, number of epochs, batch size, number of layers/units, and dropout rate</b>.' }
+  {
+    q: 'What is a confusion matrix?',
+    fig: figConfusion,
+    cap: '2×2 table: actual rows, predicted columns.',
+    a: [
+      'A table that compares <b>actual class</b> and <b>predicted class</b>.',
+      'It gives four numbers: <b>TP, TN, FP and FN</b>.',
+      'Used to find <b>accuracy, precision, recall and F1-score</b>.',
+      'It shows which classes the model confuses.'
+    ]
+  },
+  {
+    q: 'Outline the main steps involved in Backpropagation.',
+    fig: figBackprop,
+    cap: 'Forward to get the error, backward to get the gradients.',
+    a: [
+      '<b>Step 1 – Forward pass:</b> feed the input and compute the output.',
+      '<b>Step 2 – Loss:</b> compare the output with the target and compute the loss.',
+      '<b>Step 3 – Backward pass:</b> send the error back using the <b>chain rule</b> and find the gradients.',
+      '<b>Step 4 – Update:</b> <b>w ← w − η ∂L/∂w</b>.',
+      'Repeat these steps for many <b>epochs</b>.'
+    ]
+  },
+  {
+    q: 'Define the bias–variance trade-off.',
+    fig: figBiasVar,
+    cap: 'One curve falls, one rises; the total is a U.',
+    a: [
+      '<b>Bias</b> = error from a too-simple model (<b>underfitting</b>).',
+      '<b>Variance</b> = error from a too-sensitive model (<b>overfitting</b>).',
+      'Total error = <b>bias² + variance + noise</b>.',
+      'Lowering one usually raises the other → the model must <b>balance both</b>.'
+    ]
+  },
+  {
+    q: 'State the basic purpose of the Adam optimizer.',
+    fig: figAdam,
+    cap: 'Momentum + RMSProp fused into one update.',
+    a: [
+      'Adam = <b>Momentum + RMSProp</b> combined.',
+      'It keeps a running average of gradients (1st moment) and squared gradients (2nd moment).',
+      'So it gives a <b>per-parameter adaptive learning rate</b>.',
+      'Result: <b>fast, stable convergence</b> with little tuning.'
+    ]
+  },
+  {
+    q: 'State the purpose of Gradient Descent in optimisation.',
+    fig: figDescent,
+    cap: 'Walk downhill on the loss surface.',
+    a: [
+      'Gradient descent <b>minimises the loss function</b>.',
+      'It moves the weights opposite the gradient: <b>w ← w − η∇L</b>.',
+      'Repeating this step reaches the minimum loss → the network gets trained.'
+    ]
+  },
+  {
+    q: 'State the role of backpropagation in training a neural network.',
+    fig: figGradientFlow,
+    cap: 'Error flows right to left; each layer gets its gradient.',
+    a: [
+      'It <b>computes the gradient of the loss for every weight</b>.',
+      'It sends the error backwards using the <b>chain rule</b>.',
+      'These gradients let gradient descent update the weights.',
+      'It is the <b>core learning algorithm</b> of neural networks.'
+    ]
+  },
+  {
+    q: 'What is overfitting? Mention one way to reduce it.',
+    fig: figOverfit,
+    cap: 'Training error keeps falling while validation error turns up.',
+    a: [
+      'The model fits the training data <b>too closely</b> (<b>high variance</b>).',
+      'Training error is low, but <b>test error is high</b>.',
+      'One fix: <b>dropout</b> (also L1/L2, more data, early stopping).'
+    ]
+  },
+  {
+    q: 'Differentiate between Gradient Descent and Stochastic Gradient Descent.',
+    fig: figGdVsSgd,
+    cap: 'Smooth curve vs a jagged one.',
+    a: [
+      '<b>GD (batch):</b> updates once after the <b>whole dataset</b> → slow but smooth.',
+      '<b>SGD:</b> updates after <b>every sample</b> → fast but noisy.',
+      'SGD does more updates per epoch, and its noise can escape shallow local minima.'
+    ]
+  },
+  {
+    q: 'Define Underfitting and state one cause.',
+    fig: figUnderfit,
+    cap: 'Both errors stay high and flat.',
+    a: [
+      'The model is <b>too simple</b> to learn the pattern (<b>high bias</b>).',
+      'Error is high on <b>both training and test</b> data.',
+      'Cause: too few parameters, too few epochs, or a model that is too simple.'
+    ]
+  },
+  {
+    q: 'What is momentum-based gradient descent?',
+    fig: figMomentum,
+    cap: 'Dashed = plain GD, solid = with momentum.',
+    a: [
+      'It adds a fraction of the <b>previous update</b> to the current one.',
+      '<b>v = γv + η∇L</b>, then <b>w ← w − v</b> (γ ≈ 0.9).',
+      'It <b>smooths oscillations</b> and <b>speeds up convergence</b>.'
+    ]
+  },
+  {
+    q: 'What do you mean by optimization?',
+    fig: figOptimize,
+    cap: 'Loop: guess → loss → update → repeat.',
+    a: [
+      'Adjusting the <b>weights and biases</b> to <b>minimise the loss</b>.',
+      'Done using algorithms like <b>GD, SGD or Adam</b>.',
+      'Goal: the best parameters for the data.'
+    ]
+  },
+  {
+    q: 'Explain the concept of regularization.',
+    fig: figRegularize,
+    cap: 'Total loss = data loss + complexity penalty.',
+    a: [
+      'It adds a <b>penalty for model complexity</b> to the loss function.',
+      'This keeps the weights small and the model simple.',
+      'It <b>reduces overfitting</b> and improves generalisation.',
+      'Main types: <b>L1, L2 and dropout</b>.'
+    ]
+  },
+  {
+    q: 'Write about L1 regularization.',
+    fig: figL1,
+    cap: 'Diamond constraint; the optimum lands on a corner.',
+    a: [
+      'Adds <b>λΣ|w|</b> to the loss.',
+      'The constraint is a <b>diamond</b> → the optimum hits a corner.',
+      'So <b>some weights become exactly 0</b> → sparse model.',
+      'Gives <b>automatic feature selection</b>; also called <b>Lasso</b>.'
+    ]
+  },
+  {
+    q: 'Write about L2 regularization.',
+    fig: figL2,
+    cap: 'Circular constraint; weights shrink but stay non-zero.',
+    a: [
+      'Adds <b>λΣw²</b> to the loss.',
+      'The constraint is a <b>circle</b> → smooth shrinkage.',
+      '<b>All weights become small but not exactly 0</b> (weight decay).',
+      'Also called <b>Ridge</b>.'
+    ]
+  },
+  {
+    q: 'What is model selection?',
+    fig: figModelSel,
+    cap: 'Train / validation / test split.',
+    a: [
+      'Choosing the <b>best model and hyperparameters</b>.',
+      'Done by comparing them on <b>validation data</b> (cross-validation, grid search).',
+      'The choice is based on <b>generalisation</b>, not training error.'
+    ]
+  },
+  {
+    q: 'What is grid search?',
+    fig: figGridSearch,
+    cap: 'A grid of candidate values, each cell scored.',
+    a: [
+      '<b>Exhaustive search</b> over a set of hyperparameter combinations.',
+      'Each combination is evaluated by <b>cross-validation</b>.',
+      'The one with the <b>best validation score</b> is chosen.',
+      'Simple and reliable, but <b>expensive</b>.'
+    ]
+  },
+  {
+    q: 'What are hyperparameters? Give examples.',
+    fig: figHyperparams,
+    cap: 'Knobs you set; weights are what training sets.',
+    a: [
+      'Settings fixed <b>before training</b>; not learned from data.',
+      'Examples: <b>learning rate, epochs, batch size, number of layers, dropout rate</b>.',
+      'Weights are <b>learned</b>; hyperparameters are <b>chosen</b>.'
+    ]
+  }
 ];
 
 document.getElementById('items').innerHTML = QA.map((it,i)=>`
@@ -466,7 +580,7 @@ document.getElementById('items').innerHTML = QA.map((it,i)=>`
     </div>
     <div class="fig">${it.fig()}</div>
     <div class="cap">${it.cap}</div>
-    <div class="ans"><span class="lab">Answer</span>${it.a}</div>
+    <div class="ans"><span class="lab">Answer</span><ul>${it.a.map(b=>`<li>${b}</li>`).join('')}</ul></div>
   </div>
 `).join('');
 </script>
