@@ -17,7 +17,6 @@
     --fc: var(--chart-1, #65a30d);
     --out: var(--success, #16a34a);
     --skip: var(--warning, #d97706);
-    --red: var(--destructive, #dc2626);
   }
   html, body { margin:0; padding:0; background:transparent; color:var(--ink);
     font-family:var(--font-sans, system-ui, sans-serif); font-size:14px; line-height:1.5; }
@@ -40,7 +39,10 @@
   svg { display:block; width:100%; height:auto; font-family:var(--font-mono, ui-monospace, monospace); }
   .ans { font-size:13px; margin-top:9px; }
   .ans .lab { font-size:10.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
-    color:var(--key); display:block; margin-bottom:3px; }
+    color:var(--key); display:block; margin-bottom:5px; }
+  .ans ul { margin:0; padding-left:18px; }
+  .ans li { margin-bottom:3px; }
+  .ans li::marker { color:var(--key); }
   .ans b { font-weight:650; }
 </style>
 <style>
@@ -89,7 +91,7 @@ html body{background:#0e1117;padding:0}
 <div class="wrap">
   <div class="head">
     <h1>Unit III — CNNs &amp; Computer Vision · Part A (2 marks)</h1>
-    <p>17 questions · full written answer + the exact diagram to reproduce · Deep Learning 1PC713AD</p>
+    <p>17 questions · simple bullet answer + diagram to copy · Deep Learning 1PC713AD</p>
   </div>
   <div id="items"></div>
 </div>
@@ -152,7 +154,7 @@ function figConvPool(){
   a+=`<text x="${14+2.5*s}" y="${28+2.5*s+4}" text-anchor="middle" font-size="9" fill="var(--conv)">3×3</text>`;
   a+=arrow(118,168,70);
   a+=`<text x="143" y="60" text-anchor="middle" font-size="8.5" fill="var(--mut)">slides</text>`;
-  a+=grid(178,52,3,3,s,'var(--conv)','var(--conv)');
+  a+=grid(178,52,3,3,s,'var(--panel)','var(--conv)');
   a+=`<text x="203" y="46" text-anchor="middle" font-size="8.5" fill="var(--mut)">feature map</text>`;
 
   let b=`<text x="352" y="17" font-size="10.5" font-weight="700" fill="var(--pool)">POOLING — fixed down-sample</text>`;
@@ -164,7 +166,7 @@ function figConvPool(){
   b+=`<rect x="352" y="28" width="${2*s}" height="${2*s}" fill="none" stroke="var(--pool)" stroke-width="2"/>`;
   b+=arrow(432,478,70);
   b+=`<text x="455" y="60" text-anchor="middle" font-size="8.5" fill="var(--mut)">max 2×2</text>`;
-  b+=grid(488,52,2,2,s,'var(--pool)','var(--pool)');
+  b+=grid(488,52,2,2,s,'var(--panel)','var(--pool)');
   b+=`<text x="505" y="46" text-anchor="middle" font-size="8.5" fill="var(--mut)">shrunk</text>`;
   return `<svg viewBox="0 0 ${VW} 128">${defs()}${a}${b}</svg>`;
 }
@@ -392,105 +394,201 @@ const QA = [
     q: 'List the seven layers of the LeNet architecture.',
     fig: figLeNet,
     cap: 'LeNet-5: two conv–pool blocks, then three fully-connected layers.',
-    a: 'LeNet has seven layers: <b>Conv1 (C1)</b> with 6 filters producing 28×28 maps → <b>Pool2 (S2)</b> reducing to 14×14 → <b>Conv3 (C3)</b> with 16 filters producing 10×10 → <b>Pool4 (S4)</b> reducing to 5×5 → <b>Conv5 (C5)</b> with 120 neurons → <b>FC6 (F6)</b> with 84 neurons → <b>Output</b> layer with 10 classes. It uses two convolution–pooling blocks followed by three fully-connected layers, and was designed for handwritten digit recognition.'
+    a: [
+      'LeNet has <b>7 layers</b>.',
+      '<b>Layer 1: C1</b> – convolution layer with 6 filters. Output size 28×28.',
+      '<b>Layer 2: S2</b> – pooling layer. Output size 14×14.',
+      '<b>Layer 3: C3</b> – convolution layer with 16 filters. Output size 10×10.',
+      '<b>Layer 4: S4</b> – pooling layer. Output size 5×5.',
+      '<b>Layer 5: C5</b> – fully-connected layer with 120 neurons.',
+      '<b>Layer 6: F6</b> – fully-connected layer with 84 neurons.',
+      '<b>Layer 7: Output</b> layer with 10 classes.',
+      'It has <b>2 conv–pool blocks + 3 fully-connected layers</b>.',
+      'It is used for <b>handwritten digit recognition</b>.'
+    ]
   },
   {
     q: 'Distinguish between convolution and pooling operations in a CNN.',
     fig: figConvPool,
-    cap: 'Convolution learns filters and creates maps; pooling just shrinks them.',
-    a: '<b>Convolution</b> applies <b>learnable filters</b> over the input to detect features such as edges and textures, producing feature maps; its weights are learned during training. <b>Pooling</b> is a <b>fixed down-sampling</b> operation (max or average) that reduces the spatial size of the feature map without learning any weights. So convolution performs <b>feature extraction</b>, while pooling performs <b>dimensionality reduction</b> and adds a degree of translation invariance.'
+    cap: 'Convolution learns filters and makes maps; pooling just shrinks them.',
+    a: [
+      '<b>Convolution</b> uses <b>learnable filters</b> to find features like edges and shapes.',
+      'It gives <b>feature maps</b> as output.',
+      'The same filter is used at every position (<b>weight sharing</b>).',
+      '<b>Pooling</b> is a <b>fixed</b> operation (max or average). It has <b>no weights</b>.',
+      'Pooling <b>shrinks</b> the size of the feature map.',
+      'So: convolution = <b>find features</b>; pooling = <b>reduce size</b>.'
+    ]
   },
   {
     q: 'What is the purpose of a convolution layer in a CNN?',
     fig: figConvSlide,
     cap: 'One 3×3 filter slides over the image → one feature map.',
-    a: 'A convolution layer slides learnable filters over the input to extract <b>local spatial features</b> such as edges, corners and textures, producing feature maps. Because the same filter is reused at every position (<b>weight sharing</b>), it captures a pattern anywhere in the image with far fewer parameters than a fully-connected layer.'
+    a: [
+      'It <b>slides small filters</b> over the input image.',
+      'It finds <b>local features</b> like edges, corners and textures.',
+      'It gives <b>feature maps</b> as output.',
+      'The same filter is used at every position (<b>weight sharing</b>).',
+      'So it uses <b>very few parameters</b> compared to a fully-connected layer.'
+    ]
   },
   {
     q: 'What is the purpose of pooling in a CNN?',
     fig: figMaxPool,
-    cap: 'Max pooling: each 2×2 block collapses to its largest value.',
-    a: 'Pooling <b>down-samples</b> the feature maps by summarising each small region (e.g. the maximum of each 2×2 block) into a single value. This reduces spatial dimensions and parameters, lowers computation, gives a degree of <b>translation invariance</b>, and helps control overfitting.'
+    cap: 'Max pooling: each 2×2 block becomes its largest value.',
+    a: [
+      'Pooling <b>shrinks</b> the size of feature maps.',
+      'It takes the <b>max</b> (max pooling) or <b>average</b> (average pooling) of each small block.',
+      'It reduces the number of parameters and computation.',
+      'It gives some <b>translation invariance</b> – small shifts in the image do not change the output much.',
+      'It helps to <b>control overfitting</b>.'
+    ]
   },
   {
     q: 'What are the key layers of a Convolutional Neural Network?',
     fig: figCnnLayers,
     cap: 'The standard order to draw in the exam.',
-    a: 'A CNN consists of a <b>convolution layer</b> that extracts features, an <b>activation layer (ReLU)</b> that adds non-linearity, a <b>pooling layer</b> that reduces spatial size, and one or more <b>fully-connected layers</b> that perform the final classification, ending with a <b>softmax output</b> layer.'
+    a: [
+      '<b>Convolution layer</b> – finds features.',
+      '<b>Activation layer (ReLU)</b> – adds non-linearity.',
+      '<b>Pooling layer</b> – shrinks the size.',
+      '<b>Fully-connected layer</b> – does the classification.',
+      '<b>Output layer (softmax)</b> – gives the class probabilities.'
+    ]
   },
   {
     q: 'How do skip connections in ResNet help in addressing the vanishing gradient problem?',
     fig: figResNet,
     cap: 'Residual block: output = F(x) + x.',
-    a: 'A skip (residual) connection adds the input of a block directly to its output, so the block learns the residual: <b>H(x) = F(x) + x</b>. During backpropagation the gradient flows straight through the <b>identity path</b> without being repeatedly multiplied by small weights, so it does not vanish and reaches the earlier layers. This allows very deep networks (100+ layers) to be trained.'
+    a: [
+      'A skip connection sends the input <b>directly</b> to the output of the block.',
+      'The block output is <b>H(x) = F(x) + x</b>.',
+      'In backpropagation, the gradient flows back through this <b>direct path</b>.',
+      'So the gradient does not become very small (<b>does not vanish</b>).',
+      'So <b>very deep networks (100+ layers)</b> can be trained.'
+    ]
   },
   {
     q: 'What are the key components of object detection, and the purpose of each?',
     fig: figObjDet,
     cap: 'The five-stage detection pipeline.',
-    a: '<b>Region proposal</b> — generates candidate regions that may contain objects; <b>feature extraction (CNN)</b> — describes each region; <b>classification</b> — assigns a class label; <b>bounding-box regression</b> — refines the box coordinates; <b>non-maximum suppression</b> — removes duplicate overlapping boxes. Together they locate and label every object in the image.'
+    a: [
+      '<b>Region proposal</b> – suggests boxes that may contain an object.',
+      '<b>Feature extraction (CNN)</b> – describes each box.',
+      '<b>Classification</b> – gives the class name.',
+      '<b>Bounding-box regression</b> – corrects the box position and size.',
+      '<b>Non-max suppression</b> – removes extra duplicate boxes.'
+    ]
   },
   {
     q: 'Define pooling in the context of CNNs.',
     fig: figMaxPool,
-    cap: 'Same figure works here — show numbers so it looks like a real operation.',
-    a: 'Pooling is a <b>down-sampling</b> operation that replaces each small region of a feature map with a single summary value — the maximum (<b>max pooling</b>) or the average (<b>average pooling</b>). It reduces spatial size and computation while retaining the most important information.'
+    cap: 'Same figure works here – show numbers so it looks like a real operation.',
+    a: [
+      'Pooling is a <b>down-sampling</b> operation.',
+      'It replaces a small block of a feature map with <b>one value</b>.',
+      '<b>Max pooling</b> takes the largest value. <b>Average pooling</b> takes the average.',
+      'It reduces <b>size</b> and <b>computation</b>.'
+    ]
   },
   {
     q: 'Compare LeNet and AlexNet in terms of architecture.',
     fig: figCompare,
-    cap: 'Two bars — depth/size on the same scale makes the jump obvious.',
-    a: '<b>LeNet</b> has 7 layers and ~60,000 parameters, takes 32×32 grayscale images, and uses tanh/sigmoid activations for digit recognition. <b>AlexNet</b> has 8 layers and ~60 million parameters, takes 227×227 RGB images, and introduces <b>ReLU and dropout</b>; it is much deeper and wider and won the <b>ImageNet 2012</b> challenge.'
+    cap: 'Two bars – depth/size on the same scale makes the jump obvious.',
+    a: [
+      '<b>LeNet</b>: 7 layers, about 60,000 parameters, 32×32 grey images, tanh/sigmoid, for digit recognition.',
+      '<b>AlexNet</b>: 8 layers, about 60 million parameters, 227×227 colour (RGB) images, ReLU and dropout, won ImageNet 2012.',
+      'AlexNet is much <b>deeper and wider</b> than LeNet.'
+    ]
   },
   {
     q: 'List the major components of the YOLO architecture.',
     fig: figYolo,
     cap: 'Single CNN → grid → per-cell box + class, then NMS.',
-    a: 'YOLO consists of a single <b>CNN backbone</b> that extracts features from the whole image, a <b>detection head</b> that divides the image into a grid and predicts bounding boxes, object confidence and class probabilities for each cell, and <b>non-maximum suppression</b> to remove duplicate detections. Because it processes the image in one pass it is a fast <b>one-stage</b> detector suitable for real-time detection.'
+    a: [
+      '<b>One CNN backbone</b> – extracts features from the whole image.',
+      '<b>Detection head</b> – divides the image into a grid. Each cell predicts box position, confidence and class.',
+      '<b>Non-max suppression</b> – removes duplicate boxes.',
+      'It works in <b>one pass</b>, so it is fast and real-time (<b>one-stage</b> detector).'
+    ]
   },
   {
     q: 'List the differences between R-CNN and YOLO.',
     fig: figRcnnVsYolo,
     cap: 'Two rows: four boxes for R-CNN, three for YOLO.',
-    a: '<b>R-CNN</b> is a <b>two-stage</b> detector: it first generates region proposals and then runs a CNN on each region — accurate but slow. <b>YOLO</b> is a <b>one-stage</b> detector: a single CNN pass over a grid predicts bounding boxes and class probabilities directly — much faster and suitable for real-time detection, at some cost in accuracy on small objects.'
+    a: [
+      '<b>R-CNN</b> is <b>two-stage</b>: first makes region proposals, then runs a CNN on each region. It is slow but accurate.',
+      '<b>YOLO</b> is <b>one-stage</b>: one CNN pass on the whole image. A grid predicts boxes and classes directly.',
+      'YOLO is <b>faster</b> and real-time. R-CNN is <b>slower</b> but better for small objects.'
+    ]
   },
   {
     q: 'State the role of region proposals in object detection.',
     fig: figProposals,
     cap: 'Image with candidate boxes → list of ~2000 regions.',
-    a: 'Region proposals generate a set of <b>candidate regions likely to contain an object</b>. The detector then classifies and refines only these regions instead of scanning the entire image, which greatly <b>reduces computation</b>.'
+    a: [
+      'Region proposals give <b>candidate boxes</b> that may contain an object.',
+      'Only these boxes are classified and corrected, <b>not the whole image</b>.',
+      'So it <b>reduces computation</b> a lot.'
+    ]
   },
   {
     q: 'Identify one important feature of the ResNet architecture.',
     fig: figResNet,
-    cap: 'The residual block is the answer — draw it.',
-    a: 'The most important feature is its <b>residual (skip) connection</b>, which adds the block input to its output (<b>H(x) = F(x) + x</b>). This lets gradients flow directly through the network, so very deep networks with over a hundred layers can be trained without the vanishing-gradient problem.'
+    cap: 'The residual block is the answer – draw it.',
+    a: [
+      'The main feature is the <b>residual (skip) connection</b>.',
+      'It adds the input to the output: <b>H(x) = F(x) + x</b>.',
+      'The gradient flows directly through this path.',
+      'So very deep networks (100+ layers) train without the <b>vanishing gradient</b> problem.'
+    ]
   },
   {
     q: 'Identify the role of the R-CNN architecture in object detection.',
     fig: figRcnnPipeline,
     cap: 'R-CNN pipeline: selective search → CNN → SVM → box regression.',
-    a: 'R-CNN uses <b>selective search</b> to generate about 2000 region proposals, runs a CNN on each region to extract features, classifies each region with an <b>SVM</b>, and refines the bounding boxes with regression. It was one of the first architectures to apply deep learning successfully to object detection.'
+    a: [
+      'It uses <b>selective search</b> to make about 2000 region proposals.',
+      'It runs a <b>CNN</b> on each region to get features.',
+      'It classifies each region with an <b>SVM</b>.',
+      'It corrects the box with <b>regression</b>.',
+      'It was one of the first deep learning methods for object detection.'
+    ]
   },
   {
     q: 'List two key characteristics of the VGGNet architecture.',
     fig: figVgg,
     cap: 'Blocks of 3×3 convs, each block followed by a pool.',
-    a: 'VGGNet uses only <b>small 3×3 convolution filters</b> stacked one after another, which increases depth while keeping the receptive field effective, and it has a <b>simple, uniform structure</b> of convolution blocks followed by max-pooling. Its main drawback is a very large number of parameters due to the fully-connected layers.'
+    a: [
+      'It uses only <b>small 3×3 filters</b>, stacked one after another.',
+      'It has a <b>simple and same design</b> in all blocks: conv block + max-pooling.',
+      'It is <b>16–19 layers</b> deep.',
+      'Drawback: it has a <b>very large number of parameters</b> in the fully-connected layers.'
+    ]
   },
   {
     q: 'What is the purpose of convolution layers in CNNs?',
     pyq: 'PYQ',
     fig: figConvSlide,
     cap: 'Filter sliding + weight sharing.',
-    a: 'Convolution layers extract <b>local spatial features</b> such as edges and textures by sliding learnable filters over the input, producing feature maps. <b>Weight sharing</b> means the same filter is reused at every position, so the network learns location-independent features with far fewer parameters.'
+    a: [
+      'It slides filters over the input to find <b>local features</b> like edges and textures.',
+      'It gives <b>feature maps</b> as output.',
+      'The same filter is used at every position (<b>weight sharing</b>).',
+      'So it needs <b>very few parameters</b>.'
+    ]
   },
   {
     q: 'What is the significance of skip connections in ResNet?',
     pyq: 'PYQ',
     fig: figResNet,
     cap: 'Identity shortcut carrying x forward and gradient backward.',
-    a: 'Skip connections provide an <b>identity shortcut</b> that carries the input directly to a later layer, so the gradient can bypass the intermediate layers during backpropagation. This <b>prevents the vanishing-gradient problem</b> and enables training of very deep networks.'
+    a: [
+      'A skip connection sends the input <b>directly</b> to a later layer.',
+      'The gradient can flow through this direct path during backpropagation.',
+      'So the <b>vanishing gradient</b> problem is avoided.',
+      'So <b>very deep networks</b> can be trained.'
+    ]
   }
 ];
 
@@ -502,7 +600,7 @@ document.getElementById('items').innerHTML = QA.map((it,i)=>`
     </div>
     <div class="fig">${it.fig()}</div>
     <div class="cap">${it.cap}</div>
-    <div class="ans"><span class="lab">Answer</span>${it.a}</div>
+    <div class="ans"><span class="lab">Answer</span><ul>${it.a.map(b=>`<li>${b}</li>`).join('')}</ul></div>
   </div>
 `).join('');
 </script>
