@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --ink: var(--foreground, #111827);
+    --mut: var(--muted-foreground, #4b5563);
+    --sub: var(--subtle-foreground, #6b7280);
+    --line: var(--border, #d1d5db);
+    --panel: var(--card, #ffffff);
+    --raised: var(--surface-raised, #f3f4f6);
+    --key: var(--primary, #65a30d);
+    --conv: var(--chart-2, #2563eb);
+    --pool: var(--chart-3, #7c3aed);
+    --fc: var(--chart-1, #65a30d);
+    --out: var(--success, #16a34a);
+    --skip: var(--warning, #d97706);
+    --red: var(--destructive, #dc2626);
+  }
+  html, body { margin:0; padding:0; background:transparent; color:var(--ink);
+    font-family:var(--font-sans, system-ui, sans-serif); font-size:14px; line-height:1.5; }
+  .head { border-bottom:2px solid var(--key); padding-bottom:10px; margin-bottom:6px; }
+  .head h1 { font-size:17px; margin:0 0 4px; letter-spacing:-0.01em; }
+  .head p { margin:0; font-size:12px; color:var(--mut); }
+  .wrap { display:flex; flex-direction:column; gap:0; }
+  .item { padding:16px 0 18px; border-bottom:1px solid var(--line); }
+  .item:last-child { border-bottom:0; }
+  .q { display:flex; gap:9px; align-items:flex-start; margin-bottom:10px; }
+  .num { flex:0 0 auto; width:22px; height:22px; border-radius:6px; background:var(--key);
+    color:#fff; font-size:11.5px; font-weight:700; display:flex; align-items:center; justify-content:center;
+    margin-top:1px; }
+  .qt { font-weight:650; font-size:14px; }
+  .pyq { font-family:var(--font-mono, ui-monospace, monospace); font-size:10px; color:var(--sub);
+    border:1px solid var(--line); border-radius:999px; padding:1px 6px; margin-left:6px; vertical-align:middle;
+    font-weight:500; }
+  .fig { background:var(--raised); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .cap { font-size:10.5px; color:var(--sub); margin:5px 2px 0; font-style:italic; }
+  svg { display:block; width:100%; height:auto; font-family:var(--font-mono, ui-monospace, monospace); }
+  .ans { font-size:13px; margin-top:9px; }
+  .ans .lab { font-size:10.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--key); display:block; margin-bottom:3px; }
+  .ans b { font-weight:650; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Unit II — Training &amp; generalization &middot; Part A (2 marks)</h1>
+    <p>17 questions &middot; full written answer + the exact diagram to reproduce &middot; Deep Learning 1PC713AD</p>
+  </div>
+  <div id="items"></div>
+</div>
+
+<script>
+const VW = 680;
+const AR = 'ar' + Math.random().toString(36).slice(2, 6);
+
+function defs(){
+  return `<defs><marker id="${AR}" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+    <path d="M0,0 L7,3 L0,6 z" fill="var(--ink)"/></marker></defs>`;
+}
+function arrow(x1,x2,y){
+  return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#${AR})"/>`;
+}
+function node(x,y,w,h,label,sub,color){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--panel)" stroke="${color}" stroke-width="2"/>
+    <text x="${x+w/2}" y="${y+(sub?h/2-3:h/2+4)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">${label}</text>
+    ${sub?`<text x="${x+w/2}" y="${y+h/2+12}" text-anchor="middle" font-size="9" fill="var(--mut)">${sub}</text>`:''}`;
+}
+function chain(items,H){
+  H = H || 128;
+  const pad=10, gap=14, n=items.length;
+  const bw=Math.min(112,(VW-2*pad-(n-1)*gap)/n), h=46, y=(H-46)/2;
+  let s=`<svg viewBox="0 0 ${VW} ${H}">${defs()}`;
+  let x=pad;
+  items.forEach((it,i)=>{
+    s+=node(x,y,bw,h,it.label,it.sub,it.color);
+    if(i<n-1) s+=arrow(x+bw,x+bw+gap,y+h/2);
+    x+=bw+gap;
+  });
+  return s+'</svg>';
+}
+/* multi-curve plot: series = [{fn,color,label,dash}] */
+function plot(series, lo, hi, opts){
+  opts = opts || {};
+  const W=VW, H=opts.h||170, pad=28, xmin=0, xmax=10, N=200;
+  const sy = v => { const t=(v-lo)/((hi-lo)||1); return (H-pad) - t*(H-2*pad); };
+  const sx = i => pad + i/(N-1)*(W-2*pad);
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  s+=`<line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="var(--line)" stroke-width="1"/>`;
+  s+=`<line x1="${pad}" y1="${pad-10}" x2="${pad}" y2="${H-pad}" stroke="var(--line)" stroke-width="1"/>`;
+  s+=`<text x="${W-pad}" y="${H-8}" text-anchor="end" font-size="9.5" fill="var(--sub)">${opts.x||'training time / model complexity'}</text>`;
+  s+=`<text x="${pad+4}" y="${pad-14}" font-size="9.5" fill="var(--sub)">${opts.y||'error'}</text>`;
+  series.forEach((sr,si)=>{
+    let pts=[];
+    for(let i=0;i<N;i++){ const x=xmin+(xmax-xmin)*i/(N-1); let v=sr.fn(x);
+      if(!isFinite(v)) v=hi;
+      pts.push(`${sx(i).toFixed(1)},${Math.max(pad-10,Math.min(H-pad,sy(v))).toFixed(1)}`); }
+    s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sr.color}" stroke-width="2.4"
+      ${sr.dash?'stroke-dasharray="6 4"':''}/>`;
+    s+=`<text x="${W-pad-4}" y="${pad-14+si*15}" text-anchor="end" font-size="10" font-weight="600" fill="${sr.color}">${sr.label}</text>`;
+  });
+  return s+'</svg>';
+}
+
+/* ---------- diagrams ---------- */
+function figConfusion(){
+  const s=54, x0=24, y0=40;
+  const cells=[['TP','correct positive','var(--out)'],['FN','missed','var(--red)'],
+               ['FP','false alarm','var(--red)'],['TN','correct negative','var(--out)']];
+  let g=`<svg viewBox="0 0 ${VW} 160">${defs()}`;
+  g+=`<text x="${x0}" y="24" font-size="10" fill="var(--mut)">predicted →</text>`;
+  g+=`<text x="6" y="${y0+70}" font-size="10" fill="var(--mut)" transform="rotate(-90 12 ${y0+70})">actual</text>`;
+  cells.forEach((c,i)=>{
+    const r=Math.floor(i/2), col=i%2, x=x0+col*s, y=y0+r*s;
+    g+=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${c[2]}" opacity="0.14" stroke="${c[2]}" stroke-width="2"/>`;
+    g+=`<text x="${x+s/2}" y="${y+s/2-2}" text-anchor="middle" font-size="12" font-weight="700" fill="${c[2]}">${c[0]}</text>`;
+    g+=`<text x="${x+s/2}" y="${y+s/2+13}" text-anchor="middle" font-size="8" fill="var(--mut)">${c[1]}</text>`;
+  });
+  g+=`<text x="${x0}" y="${y0-6}" text-anchor="middle" font-size="9" fill="var(--mut)">P</text>`;
+  g+=`<text x="${x0+s}" y="${y0-6}" text-anchor="middle" font-size="9" fill="var(--mut)">N</text>`;
+  g+=`<text x="${x0-8}" y="${y0+s/2+4}" text-anchor="end" font-size="9" fill="var(--mut)">P</text>`;
+  g+=`<text x="${x0-8}" y="${y0+s+s/2+4}" text-anchor="end" font-size="9" fill="var(--mut)">N</text>`;
+  g+=`<text x="170" y="70" font-size="10.5" fill="var(--ink)">accuracy = (TP+TN)/(TP+TN+FP+FN)</text>`;
+  g+=`<text x="170" y="88" font-size="10.5" fill="var(--ink)">precision = TP/(TP+FP) · recall = TP/(TP+FN)</text>`;
+  g+=`<text x="170" y="112" font-size="9.5" fill="var(--sub)">F1 = harmonic mean of precision and recall</text>`;
+  return g+'</svg>';
+}
+
+function figBackprop(){
+  const y=54, h=44, bw=112, gap=16;
+  let s=`<svg viewBox="0 0 ${VW} 190">${defs()}`;
+  s+=`<text x="10" y="24" font-size="10.5" font-weight="700" fill="var(--conv)">forward pass → compute output</text>`;
+  let x=10;
+  [['Input x','var(--mut)'],['Hidden','var(--conv)'],['Output ŷ','var(--conv)']].forEach((it,i)=>{
+    s+=node(x,y,bw,h,it[0],'',it[1]);
+    if(i<2) s+=arrow(x+bw,x+bw+gap,y+h/2);
+    x+=bw+gap;
+  });
+  s+=`<text x="10" y="118" font-size="10.5" font-weight="700" fill="var(--red)">backward pass ← send the error back</text>`;
+  const y2=128;
+  x=10+2*(bw+gap);
+  [['Loss L','var(--red)'],['∂L/∂w','var(--skip)'],['update w','var(--out)']].forEach((it,i)=>{
+    s+=node(x,y2,bw,h,it[0],'',it[1]);
+    if(i<2) s+=`<line x1="${x}" y1="${y2+h/2}" x2="${x-bw-gap}" y2="${y2+h/2}" stroke="var(--red)" stroke-width="1.6" marker-end="url(#${AR})"/>`;
+    x-=bw+gap;
+  });
+  s+=`<text x="10" y="${y2+h/2+4}" font-size="10" fill="var(--ink)">w ← w − η ∂L/∂w</text>`;
+  return s+'</svg>';
+}
+
+function figBiasVar(){
+  return plot([
+    {fn:x=>0.9*Math.exp(-x/1.6)+0.02,color:'var(--conv)',label:'bias² falls'},
+    {fn:x=>0.05*Math.exp((x-10)/2.2),color:'var(--pool)',label:'variance rises'},
+    {fn:x=>0.55*Math.exp(-x/1.6)+0.06*Math.exp((x-10)/2.4)+0.08,color:'var(--out)',label:'total error — U shape'}
+  ],0,1.0,{y:'error',x:'model complexity →'});
+}
+
+function figAdam(){
+  let s=`<svg viewBox="0 0 ${VW} 150">${defs()}`;
+  s+=node(10,52,150,46,'Momentum','1st moment m','var(--conv)');
+  s+=node(10,10,150,34,'RMSProp','2nd moment v','var(--pool)');
+  s+=`<path d="M160 69 L246 69" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#${AR})" fill="none"/>`;
+  s+=`<path d="M160 27 L212 27 L212 60" stroke="var(--ink)" stroke-width="1.6" fill="none"/>`;
+  s+=node(252,40,150,58,'Adam','adaptive step','var(--out)');
+  s+=`<text x="418" y="52" font-size="10.5" fill="var(--ink)">per-parameter learning rate:</text>`;
+  s+=`<text x="418" y="70" font-size="10.5" fill="var(--conv)">w ← w − η·m̂ / (√v̂ + ε)</text>`;
+  s+=`<text x="418" y="92" font-size="9.5" fill="var(--sub)">fast + stable convergence,</text>`;
+  s+=`<text x="418" y="106" font-size="9.5" fill="var(--sub)">little tuning needed.</text>`;
+  return s+'</svg>';
+}
+
+function figDescent(){
+  let s=`<svg viewBox="0 0 ${VW} 170">${defs()}`;
+  s+=`<path d="M20 30 Q170 170 340 96 T660 40" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+  s+=`<text x="24" y="24" font-size="9.5" fill="var(--mut)">loss surface L(w)</text>`;
+  const pts=[[40,42],[110,88],[175,120],[240,112],[300,98],[330,96]];
+  pts.forEach((p,i)=>{
+    s+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--conv)"/>`;
+    if(i<pts.length-1) s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${pts[i+1][0]}" y2="${pts[i+1][1]}" stroke="var(--conv)" stroke-width="1.6" marker-end="url(#${AR})"/>`;
+  });
+  s+=`<circle cx="330" cy="96" r="8" fill="none" stroke="var(--out)" stroke-width="2.4"/>`;
+  s+=`<text x="344" y="100" font-size="10" fill="var(--out)">minimum</text>`;
+  s+=`<text x="400" y="130" font-size="10.5" fill="var(--ink)">step opposite the gradient:</text>`;
+  s+=`<text x="400" y="148" font-size="11" fill="var(--conv)">w ← w − η ∇L(w)</text>`;
+  return s+'</svg>';
+}
+
+function figGradientFlow(){
+  let s=`<svg viewBox="0 0 ${VW} 150">${defs()}`;
+  const xs=[70,190,310,430,550];
+  xs.forEach((x,i)=>{
+    s+=`<circle cx="${x}" cy="52" r="15" fill="var(--panel)" stroke="var(--conv)" stroke-width="2"/>`;
+    s+=`<text x="${x}" y="57" text-anchor="middle" font-size="10" fill="var(--conv)">L${i+1}</text>`;
+    if(i<xs.length-1) s+=arrow(x+15,xs[i+1]-15,52);
+  });
+  s+=`<path d="M550 76 L70 76" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#${AR})" fill="none"/>`;
+  s+=`<text x="300" y="98" text-anchor="middle" font-size="10" fill="var(--red)">δ propagated backwards by the chain rule</text>`;
+  s+=`<text x="300" y="122" text-anchor="middle" font-size="10" fill="var(--ink)">each layer's gradient = local error × its input</text>`;
+  return s+'</svg>';
+}
+
+function figOverfit(){
+  return plot([
+    {fn:x=>0.85*Math.exp(-x/1.4)+0.03,color:'var(--out)',label:'training error'},
+    {fn:x=>0.62*Math.exp(-x/1.9)+0.34*Math.exp((x-10)/3.4)+0.06,color:'var(--red)',label:'validation error'}
+  ],0,1.0,{y:'error',x:'epochs / capacity →'});
+}
+
+function figGdVsSgd(){
+  let s=`<svg viewBox="0 0 ${VW} 180">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10.5" font-weight="700" fill="var(--conv)">GD — whole dataset per step: smooth, slow</text>`;
+  s+=`<path d="M20 52 Q120 96 220 60 T420 54" fill="none" stroke="var(--conv)" stroke-width="2.4"/>`;
+  s+=`<circle cx="220" cy="60" r="4" fill="var(--conv)"/>`;
+  s+=`<text x="440" y="60" font-size="10" fill="var(--mut)">1 update / epoch</text>`;
+
+  s+=`<text x="10" y="106" font-size="10.5" font-weight="700" fill="var(--pool)">SGD — one sample per step: noisy, fast</text>`;
+  let d='M20 140';
+  const jit=[6,-8,10,-5,9,-11,7,-6,10,-8,6,-9,8,-7];
+  for(let i=0;i<jit.length;i++){ d+=` L${20+(i+1)*28} ${140+jit[i]}`; }
+  s+=`<path d="${d}" fill="none" stroke="var(--pool)" stroke-width="2.2"/>`;
+  s+=`<text x="440" y="148" font-size="10" fill="var(--mut)">N updates / epoch</text>`;
+  return s+'</svg>';
+}
+
+function figUnderfit(){
+  return plot([
+    {fn:x=>0.78+0.02*Math.sin(x),color:'var(--red)',label:'training error — high'},
+    {fn:x=>0.80+0.015*Math.cos(x),color:'var(--skip)',label:'test error — high'}
+  ],0,1.0,{y:'error',x:'epochs →'});
+}
+
+function figMomentum(){
+  let s=`<svg viewBox="0 0 ${VW} 160">${defs()}`;
+  s+=`<path d="M30 40 Q150 130 300 70" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  s+=`<text x="34" y="32" font-size="9.5" fill="var(--mut)">plain GD zig-zags</text>`;
+  s+=`<path d="M30 40 Q160 96 300 70" fill="none" stroke="var(--conv)" stroke-width="2.6" marker-end="url(#${AR})"/>`;
+  s+=`<text x="150" y="118" font-size="9.5" fill="var(--conv)">momentum smooths the path</text>`;
+  s+=`<text x="340" y="52" font-size="10.5" fill="var(--ink)">v = γv + η∇L</text>`;
+  s+=`<text x="340" y="72" font-size="10.5" fill="var(--ink)">w ← w − v</text>`;
+  s+=`<text x="340" y="96" font-size="9.5" fill="var(--sub)">γ ≈ 0.9 · keeps 90% of the</text>`;
+  s+=`<text x="340" y="110" font-size="9.5" fill="var(--sub)">previous direction</text>`;
+  return s+'</svg>';
+}
+
+function figOptimize(){
+  let s=`<svg viewBox="0 0 ${VW} 140">${defs()}`;
+  s+=node(12,44,150,50,'parameters w, b','current guess','var(--mut)');
+  s+=arrow(162,214,69);
+  s+=node(220,44,150,50,'loss L(w,b)','how wrong','var(--red)');
+  s+=arrow(370,422,69);
+  s+=node(428,44,150,50,'update','GD / SGD / Adam','var(--out)');
+  s+=`<path d="M503 94 L503 112 L87 112 L87 94" fill="none" stroke="var(--conv)" stroke-width="1.6" marker-end="url(#${AR})"/>`;
+  s+=`<text x="295" y="128" text-anchor="middle" font-size="9.5" fill="var(--conv)">repeat until the loss stops falling</text>`;
+  return s+'</svg>';
+}
+
+function figRegularize(){
+  let s=`<svg viewBox="0 0 ${VW} 150">${defs()}`;
+  s+=node(12,46,150,46,'data loss','fit the data','var(--conv)');
+  s+=`<text x="178" y="74" font-size="16" fill="var(--ink)">+</text>`;
+  s+=node(196,46,170,46,'λ · penalty(‖w‖)','model complexity','var(--skip)');
+  s+=`<text x="382" y="74" font-size="16" fill="var(--ink)">=</text>`;
+  s+=node(402,46,150,46,'total loss','minimised','var(--out)');
+  s+=`<text x="12" y="122" font-size="9.5" fill="var(--sub)">large weights → complex curve → overfit; the penalty keeps them small.</text>`;
+  s+=`<text x="12" y="138" font-size="9.5" fill="var(--sub)">λ = 0 gives no regularisation, very large λ gives underfitting.</text>`;
+  return s+'</svg>';
+}
+
+function figL1(){
+  let s=`<svg viewBox="0 0 ${VW} 150">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10.5" font-weight="700" fill="var(--conv)">L1 (Lasso) · penalty λΣ|w|</text>`;
+  s+=`<polygon points="90,34 140,74 90,114 40,74" fill="var(--conv)" opacity="0.16" stroke="var(--conv)" stroke-width="2"/>`;
+  s+=`<text x="90" y="78" text-anchor="middle" font-size="9" fill="var(--conv)">diamond</text>`;
+  s+=`<text x="180" y="52" font-size="10" fill="var(--ink)">weights hit the corners →</text>`;
+  s+=`<text x="180" y="70" font-size="10.5" font-weight="700" fill="var(--red)">some weights become exactly 0</text>`;
+  s+=`<text x="180" y="90" font-size="9.5" fill="var(--sub)">sparse model = automatic feature selection</text>`;
+  s+=`<text x="180" y="112" font-size="9.5" fill="var(--sub)">useful when many inputs are irrelevant</text>`;
+  return s+'</svg>';
+}
+
+function figL2(){
+  let s=`<svg viewBox="0 0 ${VW} 150">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10.5" font-weight="700" fill="var(--pool)">L2 (Ridge) · penalty λΣw²</text>`;
+  s+=`<circle cx="90" cy="74" r="40" fill="var(--pool)" opacity="0.16" stroke="var(--pool)" stroke-width="2"/>`;
+  s+=`<text x="90" y="78" text-anchor="middle" font-size="9" fill="var(--pool)">circle</text>`;
+  s+=`<text x="180" y="52" font-size="10" fill="var(--ink)">smooth round boundary →</text>`;
+  s+=`<text x="180" y="70" font-size="10.5" font-weight="700" fill="var(--ink)">weights shrink towards 0, never exactly 0</text>`;
+  s+=`<text x="180" y="90" font-size="9.5" fill="var(--sub)">weight decay · keeps all features, small</text>`;
+  s+=`<text x="180" y="112" font-size="9.5" fill="var(--sub)">best default when most inputs matter a little</text>`;
+  return s+'</svg>';
+}
+
+function figModelSel(){
+  let s=`<svg viewBox="0 0 ${VW} 150">${defs()}`;
+  const parts=[['Train','60%','fit the model','var(--conv)'],['Validation','20%','choose model / λ','var(--skip)'],['Test','20%','final report','var(--out)']];
+  let x=14;
+  parts.forEach(p=>{
+    const w=Math.round(650*parseFloat(p[1])/100)-14;
+    s+=`<rect x="${x}" y="34" width="${w}" height="46" rx="6" fill="var(--panel)" stroke="${p[3]}" stroke-width="2"/>`;
+    s+=`<text x="${x+w/2}" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="${p[3]}">${p[0]} ${p[1]}</text>`;
+    s+=`<text x="${x+w/2}" y="70" text-anchor="middle" font-size="8.5" fill="var(--mut)">${p[2]}</text>`;
+    x+=w+8;
+  });
+  s+=`<text x="14" y="106" font-size="9.5" fill="var(--sub)">k-fold cross-validation rotates the validation block over the training data,</text>`;
+  s+=`<text x="14" y="122" font-size="9.5" fill="var(--sub)">so every fold is used for both fitting and judging the model.</text>`;
+  return s+'</svg>';
+}
+
+function figGridSearch(){
+  const s=26, x0=22, y0=42;
+  let g=`<svg viewBox="0 0 ${VW} 160">${defs()}`;
+  g+=`<text x="10" y="20" font-size="10.5" font-weight="700" fill="var(--conv)">every combination is tried</text>`;
+  const best=[2,2];
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+    const on=(r===best[0]&&c===best[1]);
+    g+=`<rect x="${x0+c*s}" y="${y0+r*s}" width="${s}" height="${s}" fill="${on?'var(--out)':'var(--panel)'}" opacity="${on?0.35:1}" stroke="${on?'var(--out)':'var(--line)'}" stroke-width="${on?2.4:1}"/>`;
+  }
+  g+=`<text x="${x0}" y="${y0-8}" font-size="9" fill="var(--mut)">learning rate →</text>`;
+  g+=`<text x="${x0-8}" y="${y0+s*2}" font-size="9" fill="var(--mut)" text-anchor="end">batch size →</text>`;
+  g+=`<text x="160" y="66" font-size="10" fill="var(--ink)">4 × 4 = 16 combinations,</text>`;
+  g+=`<text x="160" y="84" font-size="10" fill="var(--ink)">each scored by cross-validation</text>`;
+  g+=`<text x="160" y="106" font-size="9.5" fill="var(--out)">green = best mean score</text>`;
+  g+=`<text x="160" y="126" font-size="9.5" fill="var(--sub)">simple but expensive — cost grows fast</text>`;
+  return g+'</svg>';
+}
+
+function figHyperparams(){
+  const rows=[['learning rate','η','how big each step is'],['epochs','E','how long we train'],
+              ['batch size','B','samples per update'],['layers / units','L','capacity'],
+              ['dropout rate','p','regularisation strength']];
+  let s=`<svg viewBox="0 0 ${VW} 160">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10.5" font-weight="700" fill="var(--ink)">set by you before training — not learned</text>`;
+  rows.forEach((r,i)=>{
+    const y=40+i*24;
+    s+=`<circle cx="20" cy="${y-3}" r="6" fill="none" stroke="var(--skip)" stroke-width="2"/>`;
+    s+=`<text x="36" y="${y}" font-size="10.5" font-weight="650" fill="var(--ink)">${r[0]}</text>`;
+    s+=`<text x="196" y="${y}" font-size="10" fill="var(--conv)">${r[1]}</text>`;
+    s+=`<text x="230" y="${y}" font-size="10" fill="var(--mut)">${r[2]}</text>`;
+  });
+  s+=`<text x="470" y="60" font-size="10" fill="var(--sub)">weights are learned;</text>`;
+  s+=`<text x="470" y="76" font-size="10" fill="var(--sub)">hyperparameters are chosen.</text>`;
+  return s+'</svg>';
+}
+
+/* ---------- content ---------- */
+const QA = [
+  { q:'What is a confusion matrix?', fig:figConfusion,
+    cap:'2×2 table: actual rows, predicted columns.',
+    a:'A confusion matrix is a table that compares <b>actual and predicted classes</b>, showing true positives, true negatives, false positives and false negatives. It is used to evaluate a classifier through <b>accuracy, precision, recall and F1-score</b>, and it shows which class the model confuses with which.' },
+
+  { q:'Outline the main steps involved in Backpropagation.', fig:figBackprop,
+    cap:'Forward to get the error, backward to get the gradients.',
+    a:'(1) <b>Forward pass</b> — feed the input and compute the output. (2) <b>Compute the loss</b> by comparing the output with the target. (3) <b>Backward pass</b> — propagate the error backwards and compute each gradient by the chain rule. (4) <b>Update the weights</b> with w ← w − η ∂L/∂w. These steps are repeated over the epochs.' },
+
+  { q:'Define the bias–variance trade-off.', fig:figBiasVar,
+    cap:'One curve falls, one rises; the total is a U.',
+    a:'<b>Bias</b> is the error caused by an over-simple model (underfitting); <b>variance</b> is the error caused by a model that is too sensitive to the training data (overfitting). Total error = bias² + variance + noise. Reducing bias usually increases variance and vice versa, so the model must be tuned to <b>balance both</b>.' },
+
+  { q:'State the basic purpose of the Adam optimizer.', fig:figAdam,
+    cap:'Momentum + RMSProp fused into one update.',
+    a:'Adam is an adaptive optimizer that combines <b>momentum and RMSProp</b>. It keeps a running average of the gradients (first moment) and of their squares (second moment) for every parameter, giving a <b>per-parameter adaptive learning rate</b> — which produces fast, stable convergence with little tuning.' },
+
+  { q:'State the purpose of Gradient Descent in optimisation.', fig:figDescent,
+    cap:'Walk downhill on the loss surface.',
+    a:'Gradient descent is used to <b>minimise the loss function</b> by iteratively updating the weights in the direction opposite to the gradient: <b>w ← w − η∇L</b>. Repeating this moves the parameters towards the minimum of the loss, which is how a network is trained.' },
+
+  { q:'State the role of backpropagation in training a neural network.', fig:figGradientFlow,
+    cap:'Error flows right to left; each layer gets its gradient.',
+    a:'Backpropagation <b>computes the gradient of the loss with respect to every weight</b> efficiently, by propagating the error from the output layer back through the network using the <b>chain rule</b>. Gradient descent then uses these gradients to update the weights, so backpropagation is the core learning algorithm of neural networks.' },
+
+  { q:'What is overfitting? Mention one way to reduce it.', fig:figOverfit,
+    cap:'Training error keeps falling while validation error turns up.',
+    a:'Overfitting is when the model fits the training data too closely — it has <b>high variance</b> — and therefore performs poorly on unseen data: training error is low while validation error rises. One way to reduce it is <b>dropout</b> (other options: L1/L2 regularisation, more training data, early stopping, data augmentation).' },
+
+  { q:'Differentiate between Gradient Descent and Stochastic Gradient Descent.', fig:figGdVsSgd,
+    cap:'Smooth curve vs a jagged one.',
+    a:'<b>Gradient descent (batch)</b> computes the gradient over the <b>whole dataset</b> before each update — stable but slow and memory-heavy. <b>Stochastic gradient descent</b> updates the weights after <b>each individual sample</b> — much faster per epoch and noisier, and the noise can help it escape shallow local minima.' },
+
+  { q:'Define Underfitting and state one cause.', fig:figUnderfit,
+    cap:'Both errors stay high and flat.',
+    a:'Underfitting is when the model is <b>too simple to capture the pattern</b> in the data — it has <b>high bias</b> and performs poorly on both training and test data. One cause is a model with <b>too few parameters</b> (or too few epochs) for the complexity of the problem.' },
+
+  { q:'What is momentum-based gradient descent?', fig:figMomentum,
+    cap:'Dashed = plain GD, solid = with momentum.',
+    a:'Momentum adds a fraction of the previous update to the current one: <b>v = γv + η∇L, then w ← w − v</b>, with γ ≈ 0.9. This <b>smooths out oscillations</b> in steep directions and <b>accelerates convergence</b> along consistent directions, like a ball rolling downhill with inertia.' },
+
+  { q:'What do you mean by optimization?', fig:figOptimize,
+    cap:'Loop: guess → loss → update → repeat.',
+    a:'Optimisation is the process of adjusting the model parameters (weights and biases) so that the <b>loss function is minimised</b>, using algorithms such as gradient descent, SGD or Adam. It is the loop that turns a randomly initialised network into a trained one.' },
+
+  { q:'Explain the concept of regularization.', fig:figRegularize,
+    cap:'Total loss = data loss + complexity penalty.',
+    a:'Regularisation is a technique that adds a <b>penalty for model complexity</b> to the loss function, so the model prefers smaller weights and a simpler fit. This reduces overfitting and improves <b>generalisation</b> to unseen data. L1 and L2 penalties and dropout are common forms.' },
+
+  { q:'Write about L1 regularization.', fig:figL1,
+    cap:'Diamond constraint; the optimum lands on a corner.',
+    a:'L1 regularisation adds <b>λΣ|w|</b> to the loss. Because the constraint region is a diamond, the optimum tends to land on a corner, which drives <b>some weights exactly to zero</b> — giving a sparse model and automatic <b>feature selection</b>. It is also called <b>Lasso</b>.' },
+
+  { q:'Write about L2 regularization.', fig:figL2,
+    cap:'Circular constraint; weights shrink but stay non-zero.',
+    a:'L2 regularisation adds <b>λΣw²</b> to the loss. It <b>shrinks all weights smoothly towards zero</b> (weight decay) and strongly penalises large weights, which reduces variance. It is also called <b>Ridge</b> regression, and the weights rarely become exactly zero.' },
+
+  { q:'What is model selection?', fig:figModelSel,
+    cap:'Train / validation / test split.',
+    a:'Model selection is the process of choosing the best model, architecture and hyperparameters by comparing their performance on <b>validation data</b> — using techniques such as cross-validation and grid search — so that the choice is based on <b>generalisation</b> performance rather than on the training error.' },
+
+  { q:'What is grid search?', fig:figGridSearch,
+    cap:'A grid of candidate values, each cell scored.',
+    a:'Grid search is an <b>exhaustive search</b> over a predefined set of hyperparameter values: every combination in the grid is trained and evaluated, usually by cross-validation, and the combination with the <b>best validation score</b> is selected. It is simple and reliable but computationally expensive.' },
+
+  { q:'What are hyperparameters? Give examples.', fig:figHyperparams,
+    cap:'Knobs you set; weights are what training sets.',
+    a:'Hyperparameters are settings that control the training process and are fixed <b>before learning begins</b> — they are not learned from the data. Examples: <b>learning rate, number of epochs, batch size, number of layers/units, and dropout rate</b>.' }
+];
+
+document.getElementById('items').innerHTML = QA.map((it,i)=>`
+  <div class="item">
+    <div class="q">
+      <div class="num">${i+1}</div>
+      <div class="qt">${it.q}${it.pyq?`<span class="pyq">${it.pyq}</span>`:''}</div>
+    </div>
+    <div class="fig">${it.fig()}</div>
+    <div class="cap">${it.cap}</div>
+    <div class="ans"><span class="lab">Answer</span>${it.a}</div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>

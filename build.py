@@ -43,6 +43,16 @@ HTML_PAGES = [
      "R programming - six Tier 1 long answers, worked", "1PC509AD", "#4c8dff"),
     ("ds-part-a-all-units", "1PC509AD-ds-partA-all-units.html", "Data Science - Part A, all 50",
      "Two-mark answers, unit by unit, 10 per unit", "1PC509AD", "#4c8dff"),
+    # Deep Learning pages live under /dl/
+    ("dl/dl-unit1-partA", "1PC713AD-unit1-partA-full.html", "Deep Learning - Unit I Part A",
+     "Neurons, perceptron vs MLP, activation functions - 15 two-mark answers with diagrams",
+     "1PC713AD", "#84cc16"),
+    ("dl/dl-unit2-partA", "1PC713AD-unit2-partA-full.html", "Deep Learning - Unit II Part A",
+     "Backprop, optimizers, bias-variance, regularization - 17 two-mark answers with diagrams",
+     "1PC713AD", "#84cc16"),
+    ("dl/dl-unit3-partA", "1PC713AD-unit3-partA-full.html", "Deep Learning - Unit III Part A",
+     "CNNs, LeNet to ResNet, object detection - 17 two-mark answers with diagrams",
+     "1PC713AD", "#84cc16"),
 ]
 
 WRAP_CSS = """<style>
@@ -81,10 +91,26 @@ html body{background:#0e1117;padding:0}
 BAR = ('<div class="wrapbar"><a href="index.html">&larr; All papers</a>'
        '<span class="code">%s</span></div>\n<div class="wrapbody">')
 
+# The DL pages use --card / --primary / status colours that the shared wrap
+# should supply so the cards read correctly on the site background.
+NL_VARS = """<style>
+:root{--card:#151a23;--surface-raised:#1c2230;--primary:#84cc16;
+  --subtle-foreground:#96a0b5;--success:#3fbf8f;--warning:#f0b357;--destructive:#f87171}
+@media (prefers-color-scheme:light){
+  :root{--card:#fff;--surface-raised:#f2f4f9;--primary:#4d7c0f;
+    --subtle-foreground:#6b7280;--success:#12805c;--warning:#8a5a00;--destructive:#b91c1c}
+}
+</style>
+"""
 
-def wrap_html(raw, code):
-    raw = raw.replace("</head>", WRAP_CSS + "</head>", 1)
-    raw = raw.replace("<body>", "<body>\n" + BAR % code, 1)
+
+def wrap_html(raw, code, nested=False):
+    extra = NL_VARS if nested else ""
+    raw = raw.replace("</head>", WRAP_CSS + extra + "</head>", 1)
+    bar = BAR % code
+    if nested:
+        bar = bar.replace('href="index.html"', 'href="../index.html"')
+    raw = raw.replace("<body>", "<body>\n" + bar, 1)
     return raw.replace("</body>", "</div>\n</body>", 1)
 
 
@@ -458,7 +484,10 @@ def main():
     for slug_, src, title, sub, code, accent in HTML_PAGES:
         raw = (SRC / src).read_text(encoding="utf-8").replace("\ufffd", "-")
         (OUT / "source" / src).write_text(raw, encoding="utf-8")
-        (OUT / (slug_ + ".html")).write_text(wrap_html(raw, code), encoding="utf-8")
+        out = OUT / (slug_ + ".html")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        nested = "/" in slug_
+        out.write_text(wrap_html(raw, code, nested), encoding="utf-8")
         cards.append(CARD.format(slug=slug_, code=code, title=title,
                                  sub=html.escape(sub), accent=accent))
 

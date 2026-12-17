@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --ink: var(--foreground, #111827);
+    --mut: var(--muted-foreground, #4b5563);
+    --sub: var(--subtle-foreground, #6b7280);
+    --line: var(--border, #d1d5db);
+    --panel: var(--card, #ffffff);
+    --raised: var(--surface-raised, #f3f4f6);
+    --key: var(--primary, #65a30d);
+    --conv: var(--chart-2, #2563eb);
+    --pool: var(--chart-3, #7c3aed);
+    --fc: var(--chart-1, #65a30d);
+    --out: var(--success, #16a34a);
+    --skip: var(--warning, #d97706);
+    --red: var(--destructive, #dc2626);
+  }
+  html, body { margin:0; padding:0; background:transparent; color:var(--ink);
+    font-family:var(--font-sans, system-ui, sans-serif); font-size:14px; line-height:1.5; }
+  .head { border-bottom:2px solid var(--key); padding-bottom:10px; margin-bottom:6px; }
+  .head h1 { font-size:17px; margin:0 0 4px; letter-spacing:-0.01em; }
+  .head p { margin:0; font-size:12px; color:var(--mut); }
+  .wrap { display:flex; flex-direction:column; gap:0; }
+  .item { padding:16px 0 18px; border-bottom:1px solid var(--line); }
+  .item:last-child { border-bottom:0; }
+  .q { display:flex; gap:9px; align-items:flex-start; margin-bottom:10px; }
+  .num { flex:0 0 auto; width:22px; height:22px; border-radius:6px; background:var(--key);
+    color:#fff; font-size:11.5px; font-weight:700; display:flex; align-items:center; justify-content:center;
+    margin-top:1px; }
+  .qt { font-weight:650; font-size:14px; }
+  .pyq { font-family:var(--font-mono, ui-monospace, monospace); font-size:10px; color:var(--sub);
+    border:1px solid var(--line); border-radius:999px; padding:1px 6px; margin-left:6px; vertical-align:middle;
+    font-weight:500; }
+  .fig { background:var(--raised); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .cap { font-size:10.5px; color:var(--sub); margin:5px 2px 0; font-style:italic; }
+  svg { display:block; width:100%; height:auto; font-family:var(--font-mono, ui-monospace, monospace); }
+  .ans { font-size:13px; margin-top:9px; }
+  .ans .lab { font-size:10.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--key); display:block; margin-bottom:3px; }
+  .ans b { font-weight:650; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Unit I — Neural network basics &middot; Part A (2 marks)</h1>
+    <p>15 questions &middot; full written answer + the exact diagram to reproduce &middot; Deep Learning 1PC713AD</p>
+  </div>
+  <div id="items"></div>
+</div>
+
+<script>
+const VW = 680;
+const AR = 'ar' + Math.random().toString(36).slice(2, 6);
+
+function defs(){
+  return `<defs><marker id="${AR}" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+    <path d="M0,0 L7,3 L0,6 z" fill="var(--ink)"/></marker></defs>`;
+}
+function arrow(x1,x2,y){
+  return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#${AR})"/>`;
+}
+function node(x,y,w,h,label,sub,color){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--panel)" stroke="${color}" stroke-width="2"/>
+    <text x="${x+w/2}" y="${y+(sub?h/2-3:h/2+4)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">${label}</text>
+    ${sub?`<text x="${x+w/2}" y="${y+h/2+12}" text-anchor="middle" font-size="9" fill="var(--mut)">${sub}</text>`:''}`;
+}
+function chain(items,H){
+  H = H || 128;
+  const pad=10, gap=14, n=items.length;
+  const bw=Math.min(112,(VW-2*pad-(n-1)*gap)/n), h=46, y=(H-46)/2;
+  let s=`<svg viewBox="0 0 ${VW} ${H}">${defs()}`;
+  let x=pad;
+  items.forEach((it,i)=>{
+    s+=node(x,y,bw,h,it.label,it.sub,it.color);
+    if(i<n-1) s+=arrow(x+bw,x+bw+gap,y+h/2);
+    x+=bw+gap;
+  });
+  return s+'</svg>';
+}
+function curve(fn, lo, hi, color, note){
+  const W=VW, H=150, pad=26, xmin=-6, xmax=6, N=220;
+  const sy = v => { const t=(v-lo)/((hi-lo)||1); return (H-pad) - t*(H-2*pad); };
+  const sx = i => pad + i/(N-1)*(W-2*pad);
+  let pts=[];
+  for(let i=0;i<N;i++){ const x=xmin+(xmax-xmin)*i/(N-1); let v=fn(x);
+    if(!isFinite(v)) v=hi;
+    pts.push(`${sx(i).toFixed(1)},${Math.max(pad,Math.min(H-pad,sy(v))).toFixed(1)}`); }
+  const y0 = Math.max(pad,Math.min(H-pad,sy(0)));
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  s+=`<line x1="${pad}" y1="${y0.toFixed(1)}" x2="${W-pad}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`;
+  s+=`<line x1="${W/2}" y1="${pad-8}" x2="${W/2}" y2="${H-pad+8}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.6"/>`;
+  s+=`<text x="${W-6}" y="${pad-2}" text-anchor="end" font-size="10" font-weight="600" fill="${color}">${note||''}</text>`;
+  s+=`<text x="${W/2+6}" y="${H-8}" font-size="9.5" fill="var(--sub)">net input</text>`;
+  s+=`<text x="${pad}" y="${H-8}" font-size="9.5" fill="var(--sub)">output</text>`;
+  return s+'</svg>';
+}
+
+/* ---------- diagrams ---------- */
+function figMPNeuron(){
+  let s=`<svg viewBox="0 0 ${VW} 150">${defs()}`;
+  s+=`<text x="10" y="16" font-size="10.5" font-weight="700" fill="var(--conv)">McCulloch–Pitts neuron</text>`;
+  [['x₁',38],['x₂',76],['x₃',114]].forEach((v,i)=>{
+    s+=`<circle cx="40" cy="${38+i*32}" r="14" fill="none" stroke="var(--mut)" stroke-width="2"/>
+      <text x="40" y="${43+i*32}" text-anchor="middle" font-size="10.5" fill="var(--ink)">${v[0]}</text>`;
+    s+=`<line x1="54" y1="${38+i*32}" x2="128" y2="70" stroke="var(--conv)" stroke-width="1.8"/>`;
+    s+=`<text x="92" y="${(38+i*32+70)/2-6}" text-anchor="middle" font-size="9" fill="var(--conv)">w${i+1}</text>`;
+  });
+  s+=`<circle cx="150" cy="70" r="22" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+    <text x="150" y="77" text-anchor="middle" font-size="17" fill="var(--ink)">Σ</text>`;
+  s+=arrow(172,222,70);
+  s+=`<rect x="228" y="46" width="112" height="48" rx="8" fill="var(--panel)" stroke="var(--skip)" stroke-width="2"/>
+    <text x="284" y="68" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">threshold θ</text>
+    <text x="284" y="84" text-anchor="middle" font-size="9" fill="var(--mut)">step function</text>`;
+  s+=arrow(340,388,70);
+  s+=`<circle cx="412" cy="70" r="18" fill="none" stroke="var(--out)" stroke-width="2"/>
+    <text x="412" y="75" text-anchor="middle" font-size="11" fill="var(--out)">y</text>`;
+  s+=`<text x="448" y="60" font-size="10" fill="var(--ink)">y = 1 if Σwx ≥ θ,</text>`;
+  s+=`<text x="448" y="76" font-size="10" fill="var(--ink)">else 0 → binary output</text>`;
+  s+=`<text x="448" y="100" font-size="9.5" fill="var(--sub)">fixed weights, no learning;</text>`;
+  s+=`<text x="448" y="114" font-size="9.5" fill="var(--sub)">realises AND / OR gates.</text>`;
+  return s+'</svg>';
+}
+
+function figPercVsMlp(){
+  const y=34, h=52;
+  let s=`<svg viewBox="0 0 ${VW} 170">${defs()}`;
+  s+=`<text x="10" y="20" font-size="10.5" font-weight="700" fill="var(--mut)">Perceptron — single layer, step output, linear only</text>`;
+  s+=`<circle cx="40" cy="${y+h/2}" r="12" fill="none" stroke="var(--mut)" stroke-width="2"/>`;
+  s+=arrow(52,120,y+h/2);
+  s+=node(126,y,120,h,'1 output','step φ','var(--mut)');
+  s+=`<text x="262" y="${y+h/2+4}" font-size="10" fill="var(--red)">fails XOR</text>`;
+
+  s+=`<text x="10" y="106" font-size="10.5" font-weight="700" fill="var(--conv)">MLP — hidden layer, non-linear, learns curves</text>`;
+  const y2=118, h2=40;
+  s+=`<circle cx="40" cy="${y2+h2/2}" r="12" fill="none" stroke="var(--mut)" stroke-width="2"/>`;
+  s+=arrow(52,86,y2+h2/2);
+  [0,1,2].forEach(i=>{
+    s+=`<rect x="92" y="${y2-6+i*18}" width="62" height="16" rx="4" fill="var(--panel)" stroke="var(--conv)" stroke-width="1.6"/>
+      <text x="123" y="${y2+5+i*18}" text-anchor="middle" font-size="8.5" fill="var(--conv)">hidden</text>`;
+  });
+  s+=arrow(154,206,y2+h2/2);
+  s+=node(212,y2,112,h2,'output','ReLU/sigmoid','var(--conv)');
+  s+=`<text x="336" y="${y2+h2/2+4}" font-size="10" fill="var(--out)">learns XOR</text>`;
+  return s+'</svg>';
+}
+
+function figFFN(){
+  return chain([
+    {label:'Input',sub:'features',color:'var(--mut)'},
+    {label:'Hidden 1',sub:'Σ + φ',color:'var(--conv)'},
+    {label:'Hidden 2',sub:'Σ + φ',color:'var(--conv)'},
+    {label:'Output',sub:'prediction',color:'var(--out)'}
+  ]);
+}
+
+function figSoftmax(){
+  const bars=[[0.05,'class 1'],[0.12,'class 2'],[0.68,'class 3'],[0.15,'class 4']];
+  let s=`<svg viewBox="0 0 ${VW} 150">${defs()}`;
+  s+=`<text x="10" y="16" font-size="10.5" font-weight="700" fill="var(--pool)">softmax → probabilities that sum to 1</text>`;
+  bars.forEach((b,i)=>{
+    const x=26+i*118, hgt=b[0]*300;
+    s+=`<rect x="${x}" y="${116-hgt}" width="64" height="${hgt}" rx="4" fill="var(--pool)" opacity="0.75"/>`;
+    s+=`<text x="${x+32}" y="${110-hgt}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${b[0].toFixed(2)}</text>`;
+    s+=`<text x="${x+32}" y="132" text-anchor="middle" font-size="9" fill="var(--mut)">${b[1]}</text>`;
+  });
+  s+=`<text x="510" y="60" font-size="10.5" fill="var(--ink)">σ(z)ᵢ = e^zᵢ / Σ e^zⱼ</text>`;
+  s+=`<text x="510" y="78" font-size="9.5" fill="var(--sub)">Σ = 1.00</text>`;
+  s+=`<text x="510" y="98" font-size="9.5" fill="var(--sub)">multi-class output</text>`;
+  return s+'</svg>';
+}
+
+function figApps(){
+  let s=`<svg viewBox="0 0 ${VW} 130">${defs()}`;
+  s+=node(14,30,190,64,'Computer Vision','image classification, face recognition','var(--conv)');
+  s+=node(238,30,190,64,'NLP','translation, text generation','var(--pool)');
+  s+=node(462,30,196,64,'Speech / others','speech-to-text, recommendation','var(--out)');
+  s+=`<text x="14" y="20" font-size="10.5" font-weight="700" fill="var(--ink)">two applications is enough for 2 marks — write the pair, not a list</text>`;
+  return s+'</svg>';
+}
+
+function figLayers(){
+  let s=`<svg viewBox="0 0 ${VW} 160">${defs()}`;
+  const cols=[[22,'Input',3,'var(--mut)'],[190,'Hidden',4,'var(--conv)'],[380,'Hidden',4,'var(--conv)'],[548,'Output',2,'var(--out)']];
+  const pts=[];
+  cols.forEach((c,ci)=>{
+    const n=c[2], x=c[0], y0=44, gap=30;
+    const arr=[];
+    for(let i=0;i<n;i++){
+      const cy=y0+i*gap;
+      s+=`<circle cx="${x}" cy="${cy}" r="11" fill="var(--panel)" stroke="${c[3]}" stroke-width="2"/>`;
+      arr.push([x,cy]);
+    }
+    pts.push(arr);
+    s+=`<text x="${x}" y="30" text-anchor="middle" font-size="9.5" fill="var(--mut)">${c[1]}</text>`;
+  });
+  for(let ci=0;ci<pts.length-1;ci++){
+    pts[ci].forEach(a=>pts[ci+1].forEach(b=>{
+      s+=`<line x1="${a[0]+11}" y1="${a[1]}" x2="${b[0]-11}" y2="${b[1]}" stroke="var(--line)" stroke-width="1"/>`;
+    }));
+  }
+  s+=`<text x="300" y="146" text-anchor="middle" font-size="9.5" fill="var(--sub)">weighted connections + biases + activation on every hidden/output node</text>`;
+  return s+'</svg>';
+}
+
+function figSigmoidNeuron(){
+  let s=`<svg viewBox="0 0 ${VW} 130">${defs()}`;
+  s+=node(14,34,120,54,'inputs x','weighted','var(--mut)');
+  s+=arrow(134,190,61);
+  s+=node(196,34,140,54,'net = Σwx + b','linear sum','var(--conv)');
+  s+=arrow(336,392,61);
+  s+=node(398,34,150,54,'σ(net)','1/(1+e⁻ⁿᵉᵗ)','var(--skip)');
+  s+=arrow(548,600,61);
+  s+=`<text x="612" y="65" font-size="11" font-weight="700" fill="var(--out)">y ∈ (0,1)</text>`;
+  s+=`<text x="14" y="112" font-size="9.5" fill="var(--sub)">the sigmoid neuron = a perceptron whose step is replaced by a smooth sigmoid</text>`;
+  return s+'</svg>';
+}
+
+function figRangeTable(){
+  const rows=[['Step','{0,1}','binary, non-differentiable'],['Sigmoid','(0,1)','probability-like, smooth'],
+              ['tanh','(−1,1)','zero-centred, faster'],['ReLU','[0,∞)','default in deep nets']];
+  let s=`<svg viewBox="0 0 ${VW} 130">${defs()}`;
+  rows.forEach((r,i)=>{
+    const y=24+i*26;
+    s+=`<text x="14" y="${y}" font-size="10.5" font-weight="700" fill="var(--ink)">${r[0]}</text>`;
+    s+=`<text x="96" y="${y}" font-size="10.5" fill="var(--conv)">${r[1]}</text>`;
+    s+=`<text x="186" y="${y}" font-size="10" fill="var(--mut)">${r[2]}</text>`;
+  });
+  s+=`<text x="470" y="24" font-size="10" fill="var(--sub)">learn this column pair —</text>`;
+  s+=`<text x="470" y="40" font-size="10" fill="var(--sub)">range questions repeat</text>`;
+  return s+'</svg>';
+}
+
+/* ---------- content ---------- */
+const QA = [
+  { q:'What is the basic function of a McCulloch–Pitts neuron?', fig:figMPNeuron,
+    cap:'Inputs × weights → Σ → threshold → binary output.',
+    a:'The McCulloch–Pitts neuron is the first mathematical model of a neuron. It computes a <b>weighted sum of its binary inputs</b> and passes it through a <b>threshold (step) activation</b>, giving a binary output. With fixed weights it can implement simple logic functions such as AND and OR, but it cannot learn.' },
+
+  { q:'Give any two differences between a Perceptron and a Multilayer Perceptron.', fig:figPercVsMlp,
+    cap:'One output layer above, hidden layer below.',
+    a:'(i) A perceptron has a <b>single layer with no hidden layer</b>, while an MLP has <b>one or more hidden layers</b>. (ii) The perceptron uses a <b>step</b> activation and can learn only <b>linearly separable</b> functions such as AND/OR, whereas an MLP uses <b>non-linear</b> activations and can learn non-linear functions such as XOR.' },
+
+  { q:'What is the purpose of the Sigmoid activation function?', fig:()=>curve(x=>1/(1+Math.exp(-x)),0,1,'var(--skip)','sigmoid · range (0,1)'),
+    cap:'S-shape, always between 0 and 1.',
+    a:'The sigmoid function σ(x) = 1/(1+e⁻ˣ) <b>squashes any real input into the range (0,1)</b>, producing a smooth, differentiable, probability-like output. Its purpose is to <b>introduce non-linearity</b> so the network can learn complex patterns by gradient descent.' },
+
+  { q:'What is a Feed-Forward Neural Network?', fig:figFFN,
+    cap:'Signal moves one way only: input → hidden → output.',
+    a:'A feed-forward neural network is a network in which information flows <b>only in the forward direction</b> — from the input layer through the hidden layer(s) to the output layer — with <b>no cycles or feedback connections</b>. The output of each layer becomes the input of the next layer.' },
+
+  { q:'Define the Softmax function and mention its use.', fig:figSoftmax,
+    cap:'Bars add to 1 — one bar dominates for a confident prediction.',
+    a:'Softmax is defined as σ(z)ᵢ = e^(zᵢ) / Σⱼ e^(zⱼ). It converts a vector of raw scores into a <b>probability distribution whose values lie in (0,1) and sum to 1</b>. It is used in the <b>output layer of multi-class classification</b> networks.' },
+
+  { q:'List hyperbolic activation functions and give one example.', fig:()=>curve(Math.tanh,-1,1,'var(--conv)','tanh · range (−1,1)'),
+    cap:'tanh is an S-curve through the origin.',
+    a:'Hyperbolic activation functions are based on the hyperbolic tangent; they are S-shaped and produce outputs in the range <b>(−1,1)</b>. Example: <b>tanh(x) = (eˣ − e⁻ˣ)/(eˣ + e⁻ˣ)</b>, which is zero-centred and therefore converges faster than sigmoid.' },
+
+  { q:'What is a sigmoid neuron? Write its purpose.', fig:figSigmoidNeuron,
+    cap:'A perceptron with the step replaced by σ.',
+    a:'A sigmoid neuron is a neuron whose output is computed with the sigmoid function: <b>y = 1/(1+e⁻ⁿᵉᵗ)</b>, where net = Σwx + b. Its purpose is to give a smooth <b>probability-like output in (0,1)</b> that stays differentiable, so the network can be trained by backpropagation.' },
+
+  { q:'What is a step activation function?', fig:()=>curve(x=>x>=0?1:0,0,1,'var(--mut)','step · range {0,1}'),
+    cap:'A hard jump at zero — no slope.',
+    a:'The step activation function gives output <b>1 if the input is ≥ 0 and 0 otherwise</b>. It is a hard threshold function: the output is <b>binary and non-differentiable</b> (gradient is zero everywhere except at the jump), so it is used in the MP neuron and perceptron but not in deep networks.' },
+
+  { q:'What is a tanh activation function?', fig:()=>curve(Math.tanh,-1,1,'var(--conv)','tanh · range (−1,1)'),
+    cap:'Same S-shape as sigmoid, but centred on zero.',
+    a:'tanh(x) = (eˣ − e⁻ˣ)/(eˣ + e⁻ˣ). Its output lies in <b>(−1,1)</b> and it is <b>zero-centred</b>, which keeps the gradients better balanced and gives <b>faster convergence</b> than the sigmoid in hidden layers.' },
+
+  { q:'What is a ReLU activation function?', fig:()=>curve(x=>Math.max(0,x),0,1,'var(--out)','ReLU · range [0,∞)'),
+    cap:'Flat for negatives, straight line for positives.',
+    a:'ReLU (Rectified Linear Unit) is <b>f(x) = max(0, x)</b>, with range <b>[0, ∞)</b>. It is very cheap to compute and does not saturate for positive inputs, so it avoids the vanishing-gradient problem — which makes it the <b>default activation in deep networks</b>.' },
+
+  { q:'What is a Leaky ReLU activation function?', fig:()=>curve(x=>x>0?x:0.1*x,-0.8,1,'var(--skip)','Leaky ReLU · small negative slope'),
+    cap:'Same as ReLU, but the left side is not flat.',
+    a:'Leaky ReLU is <b>f(x) = x if x &gt; 0, else αx</b> with α ≈ 0.01. Keeping a small slope for negative inputs means the gradient never becomes exactly zero, so neurons <b>do not die</b> — it fixes the dead-ReLU problem.' },
+
+  { q:'What is a Parameterized ReLU (PReLU)?', fig:()=>curve(x=>x>0?x:0.25*x,-0.8,1,'var(--pool)','PReLU · α is learned'),
+    cap:'The negative slope is a trainable parameter.',
+    a:'PReLU has the same shape as Leaky ReLU, but the negative slope <b>α is not fixed — it is learned during training</b> along with the weights. This lets the network decide how much negative signal to pass through.' },
+
+  { q:'Give two applications of Deep Learning.', fig:figApps,
+    cap:'Two named domains with one example each.',
+    a:'(i) <b>Computer vision</b> — image classification and face recognition. (ii) <b>Natural language processing</b> — machine translation and text generation.' },
+
+  { q:'List any two components of a feed-forward neural network.', pyq:'PYQ Dec25', fig:figLayers,
+    cap:'Nodes in layers, edges with weights.',
+    a:'(i) <b>Layers</b> — an input layer, one or more hidden layers and an output layer. (ii) <b>Weighted connections with biases and activation functions</b> between the neurons of consecutive layers.' },
+
+  { q:'Mention the function of a sigmoid neuron.', pyq:'PYQ Dec25', fig:()=>curve(x=>1/(1+Math.exp(-x)),0,1,'var(--skip)','σ(net) → probability-like'),
+    cap:'Input far left → 0, far right → 1.',
+    a:'A sigmoid neuron applies the sigmoid function to the weighted sum of its inputs, producing a smooth output in <b>(0,1)</b>. This gives a <b>probability-like, differentiable</b> value, so the neuron supports gradient-based learning and can represent a confidence score.' }
+];
+
+document.getElementById('items').innerHTML = QA.map((it,i)=>`
+  <div class="item">
+    <div class="q">
+      <div class="num">${i+1}</div>
+      <div class="qt">${it.q}${it.pyq?`<span class="pyq">${it.pyq}</span>`:''}</div>
+    </div>
+    <div class="fig">${it.fig()}</div>
+    <div class="cap">${it.cap}</div>
+    <div class="ans"><span class="lab">Answer</span>${it.a}</div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>

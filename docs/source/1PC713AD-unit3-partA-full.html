@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --ink: var(--foreground, #111827);
+    --mut: var(--muted-foreground, #4b5563);
+    --sub: var(--subtle-foreground, #6b7280);
+    --line: var(--border, #d1d5db);
+    --panel: var(--card, #ffffff);
+    --raised: var(--surface-raised, #f3f4f6);
+    --key: var(--primary, #65a30d);
+    --conv: var(--chart-2, #2563eb);
+    --pool: var(--chart-3, #7c3aed);
+    --fc: var(--chart-1, #65a30d);
+    --out: var(--success, #16a34a);
+    --skip: var(--warning, #d97706);
+    --red: var(--destructive, #dc2626);
+  }
+  html, body { margin:0; padding:0; background:transparent; color:var(--ink);
+    font-family:var(--font-sans, system-ui, sans-serif); font-size:14px; line-height:1.5; }
+  .head { border-bottom:2px solid var(--key); padding-bottom:10px; margin-bottom:6px; }
+  .head h1 { font-size:17px; margin:0 0 4px; letter-spacing:-0.01em; }
+  .head p { margin:0; font-size:12px; color:var(--mut); }
+  .wrap { display:flex; flex-direction:column; gap:0; }
+  .item { padding:16px 0 18px; border-bottom:1px solid var(--line); }
+  .item:last-child { border-bottom:0; }
+  .q { display:flex; gap:9px; align-items:flex-start; margin-bottom:10px; }
+  .num { flex:0 0 auto; width:22px; height:22px; border-radius:6px; background:var(--key);
+    color:#fff; font-size:11.5px; font-weight:700; display:flex; align-items:center; justify-content:center;
+    margin-top:1px; }
+  .qt { font-weight:650; font-size:14px; }
+  .pyq { font-family:var(--font-mono, ui-monospace, monospace); font-size:10px; color:var(--sub);
+    border:1px solid var(--line); border-radius:999px; padding:1px 6px; margin-left:6px; vertical-align:middle;
+    font-weight:500; }
+  .fig { background:var(--raised); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .cap { font-size:10.5px; color:var(--sub); margin:5px 2px 0; font-style:italic; }
+  svg { display:block; width:100%; height:auto; font-family:var(--font-mono, ui-monospace, monospace); }
+  .ans { font-size:13px; margin-top:9px; }
+  .ans .lab { font-size:10.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--key); display:block; margin-bottom:3px; }
+  .ans b { font-weight:650; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Unit III — CNNs &amp; Computer Vision · Part A (2 marks)</h1>
+    <p>17 questions · full written answer + the exact diagram to reproduce · Deep Learning 1PC713AD</p>
+  </div>
+  <div id="items"></div>
+</div>
+
+<script>
+const VW = 680;
+const AR = 'ar' + Math.random().toString(36).slice(2, 6);
+
+/* ---------- shared helpers ---------- */
+function defs(){
+  return `<defs><marker id="${AR}" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+    <path d="M0,0 L7,3 L0,6 z" fill="var(--ink)"/></marker></defs>`;
+}
+function arrow(x1,x2,y){
+  return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#${AR})"/>`;
+}
+function node(x,y,w,h,label,sub,color){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--panel)" stroke="${color}" stroke-width="2"/>
+    <text x="${x+w/2}" y="${y+(sub?h/2-3:h/2+4)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">${label}</text>
+    ${sub?`<text x="${x+w/2}" y="${y+h/2+12}" text-anchor="middle" font-size="9" fill="var(--mut)">${sub}</text>`:''}`;
+}
+function chain(items,H){
+  H = H || 128;
+  const pad=10, gap=14, n=items.length;
+  const bw=Math.min(112,(VW-2*pad-(n-1)*gap)/n), h=46, y=(H-46)/2;
+  let s=`<svg viewBox="0 0 ${VW} ${H}">${defs()}`;
+  let x=pad;
+  items.forEach((it,i)=>{
+    s+=node(x,y,bw,h,it.label,it.sub,it.color);
+    if(i<n-1) s+=arrow(x+bw,x+bw+gap,y+h/2);
+    x+=bw+gap;
+  });
+  return s+'</svg>';
+}
+function grid(x0,y0,cols,rows,s,fill,stroke){
+  let g='';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    g+=`<rect x="${x0+c*s}" y="${y0+r*s}" width="${s}" height="${s}" fill="${fill||'var(--panel)'}" stroke="${stroke||'var(--line)'}" stroke-width="1"/>`;
+  }
+  return g;
+}
+
+/* ---------- diagrams ---------- */
+function figCnnLayers(){
+  return chain([
+    {label:'Input',sub:'image',color:'var(--mut)'},
+    {label:'Conv',sub:'3×3 filters',color:'var(--conv)'},
+    {label:'ReLU',sub:'non-linear',color:'var(--conv)'},
+    {label:'Pool',sub:'2×2',color:'var(--pool)'},
+    {label:'FC',sub:'flatten',color:'var(--fc)'},
+    {label:'Softmax',sub:'output',color:'var(--out)'}
+  ]);
+}
+
+function figConvPool(){
+  const s=17;
+  let a=`<text x="14" y="17" font-size="10.5" font-weight="700" fill="var(--conv)">CONVOLUTION — learns filters</text>`;
+  a+=grid(14,28,5,5,s);
+  a+=`<rect x="${14+1*s}" y="${28+1*s}" width="${3*s}" height="${3*s}" fill="var(--conv)" opacity="0.2" stroke="var(--conv)" stroke-width="2"/>`;
+  a+=`<text x="${14+2.5*s}" y="${28+2.5*s+4}" text-anchor="middle" font-size="9" fill="var(--conv)">3×3</text>`;
+  a+=arrow(118,168,70);
+  a+=`<text x="143" y="60" text-anchor="middle" font-size="8.5" fill="var(--mut)">slides</text>`;
+  a+=grid(178,52,3,3,s,'var(--conv)','var(--conv)');
+  a+=`<text x="203" y="46" text-anchor="middle" font-size="8.5" fill="var(--mut)">feature map</text>`;
+
+  let b=`<text x="352" y="17" font-size="10.5" font-weight="700" fill="var(--pool)">POOLING — fixed down-sample</text>`;
+  b+=grid(352,28,4,4,s);
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+    if((Math.floor(r/2)+Math.floor(c/2))%2===0)
+      b+=`<rect x="${352+c*s}" y="${28+r*s}" width="${s}" height="${s}" fill="var(--pool)" opacity="0.18"/>`;
+  }
+  b+=`<rect x="352" y="28" width="${2*s}" height="${2*s}" fill="none" stroke="var(--pool)" stroke-width="2"/>`;
+  b+=arrow(432,478,70);
+  b+=`<text x="455" y="60" text-anchor="middle" font-size="8.5" fill="var(--mut)">max 2×2</text>`;
+  b+=grid(488,52,2,2,s,'var(--pool)','var(--pool)');
+  b+=`<text x="505" y="46" text-anchor="middle" font-size="8.5" fill="var(--mut)">shrunk</text>`;
+  return `<svg viewBox="0 0 ${VW} 128">${defs()}${a}${b}</svg>`;
+}
+
+function figConvSlide(){
+  const s=24;
+  let g=`<svg viewBox="0 0 ${VW} 150">${defs()}`;
+  g+=`<text x="60" y="20" text-anchor="middle" font-size="10" fill="var(--mut)">input image</text>`;
+  g+=grid(10,32,5,5,s);
+  g+=`<rect x="${10+1*s}" y="${32+1*s}" width="${3*s}" height="${3*s}" fill="var(--conv)" opacity="0.2" stroke="var(--conv)" stroke-width="2.4"/>`;
+  g+=`<text x="${10+2.5*s}" y="${32+2.5*s+5}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--conv)">3×3</text>`;
+  g+=arrow(145,225,92);
+  g+=`<text x="185" y="80" text-anchor="middle" font-size="9" fill="var(--mut)">same filter</text>`;
+  g+=`<text x="185" y="92" text-anchor="middle" font-size="9" fill="var(--mut)">at every position</text>`;
+  g+=`<text x="255" y="20" text-anchor="middle" font-size="10" fill="var(--mut)">feature map</text>`;
+  g+=grid(235,32,3,3,s,'var(--panel)','var(--conv)');
+  g+=`<text x="400" y="66" font-size="10.5" fill="var(--ink)">One filter → one feature map.</text>`;
+  g+=`<text x="400" y="82" font-size="10.5" fill="var(--ink)">Same weights reused = weight sharing</text>`;
+  g+=`<text x="400" y="98" font-size="10.5" fill="var(--ink)">→ far fewer parameters than FC.</text>`;
+  g+=`<text x="400" y="118" font-size="9.5" fill="var(--mut)">6 filters → 6 stacked feature maps.</text>`;
+  return g+'</svg>';
+}
+
+function figMaxPool(){
+  const s=30, x0=20, y0=34;
+  const vals=[[1,3,2,4],[5,6,7,8],[9,2,1,0],[3,4,5,6]];
+  let g=`<svg viewBox="0 0 ${VW} 170">${defs()}`;
+  g+=`<text x="80" y="22" text-anchor="middle" font-size="10.5" fill="var(--mut)">4×4 feature map</text>`;
+  g+=grid(x0,y0,4,4,s);
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+    g+=`<text x="${x0+c*s+s/2}" y="${y0+r*s+s/2+5}" text-anchor="middle" font-size="11" fill="var(--ink)">${vals[r][c]}</text>`;
+  }
+  for(let br=0;br<2;br++)for(let bc=0;bc<2;bc++){
+    g+=`<rect x="${x0+bc*2*s}" y="${y0+br*2*s}" width="${2*s}" height="${2*s}" fill="none"
+      stroke="${(br+bc)%2===0?'var(--pool)':'var(--conv)'}" stroke-width="2.4"/>`;
+  }
+  g+=arrow(158,225,94);
+  g+=`<text x="192" y="82" text-anchor="middle" font-size="9" fill="var(--mut)">max of</text>`;
+  g+=`<text x="192" y="94" text-anchor="middle" font-size="9" fill="var(--mut)">each 2×2</text>`;
+  g+=`<text x="262" y="22" text-anchor="middle" font-size="10.5" fill="var(--mut)">2×2 output</text>`;
+  g+=grid(232,y0+15,2,2,s,'var(--pool)','var(--pool)');
+  const out=[[6,8],[9,6]];
+  for(let r=0;r<2;r++)for(let c=0;c<2;c++){
+    g+=`<text x="${232+c*s+s/2}" y="${y0+15+r*s+s/2+5}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${out[r][c]}</text>`;
+  }
+  g+=`<text x="330" y="70" font-size="10.5" fill="var(--ink)">16 values → 4 values</text>`;
+  g+=`<text x="330" y="88" font-size="10.5" fill="var(--ink)">Spatial size halved,</text>`;
+  g+=`<text x="330" y="104" font-size="10.5" fill="var(--ink)">computation cut by 4×</text>`;
+  g+=`<text x="330" y="126" font-size="9.5" fill="var(--mut)">No weights — nothing is learned here.</text>`;
+  return g+'</svg>';
+}
+
+function figLeNet(){
+  const layers=[
+    ['Input','32×32','var(--mut)'],['C1','conv 6','var(--conv)'],['S2','pool','var(--pool)'],
+    ['C3','conv 16','var(--conv)'],['S4','pool','var(--pool)'],['C5','120','var(--fc)'],
+    ['F6','84','var(--fc)'],['Out','10','var(--out)']
+  ];
+  const H=170, gap=10, pad=8, n=layers.length;
+  const bw=(VW-2*pad-(n-1)*gap)/n, y=42, h=64;
+  let s=`<svg viewBox="0 0 ${VW} ${H}">${defs()}`;
+  let x=pad;
+  layers.forEach((L,i)=>{
+    s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="7" fill="var(--panel)" stroke="${L[2]}" stroke-width="2"/>
+      <text x="${x+bw/2}" y="${y+28}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${L[0]}</text>
+      <text x="${x+bw/2}" y="${y+45}" text-anchor="middle" font-size="8.5" fill="var(--mut)">${L[1]}</text>`;
+    if(i<n-1) s+=arrow(x+bw,x+bw+gap,y+h/2);
+    x+=bw+gap;
+  });
+  s+=`<text x="${VW/2}" y="24" text-anchor="middle" font-size="10.5" fill="var(--mut)">2 conv–pool blocks  +  3 fully-connected layers</text>`;
+  s+=`<text x="${VW/2}" y="132" text-anchor="middle" font-size="10" fill="var(--sub)">spatial size: 32 → 28 → 14 → 10 → 5 → flatten</text>`;
+  s+=`<text x="${VW/2}" y="150" text-anchor="middle" font-size="10" fill="var(--sub)">C1/C3/C5 = convolution · S2/S4 = pooling · F6/Out = dense</text>`;
+  return s+'</svg>';
+}
+
+function figResNet(){
+  let s=`<svg viewBox="0 0 ${VW} 190">${defs()}`;
+  s+=`<circle cx="40" cy="105" r="17" fill="var(--panel)" stroke="var(--mut)" stroke-width="2"/>
+    <text x="40" y="110" text-anchor="middle" font-size="11" fill="var(--ink)">x</text>`;
+  s+=arrow(57,118,105);
+  s+=`<rect x="120" y="70" width="160" height="52" rx="8" fill="var(--panel)" stroke="var(--conv)" stroke-width="2"/>
+    <text x="200" y="94" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">conv + ReLU</text>
+    <text x="200" y="110" text-anchor="middle" font-size="9.5" fill="var(--mut)">F(x)</text>`;
+  s+=arrow(280,352,96);
+  s+=`<path d="M57 105 L86 105 L86 26 L352 26 L352 116" fill="none" stroke="var(--skip)" stroke-width="2.2" stroke-dasharray="6 4"/>`;
+  s+=`<text x="215" y="19" text-anchor="middle" font-size="10" font-weight="600" fill="var(--skip)">identity skip — carries x</text>`;
+  s+=`<circle cx="368" cy="105" r="17" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+    <text x="368" y="112" text-anchor="middle" font-size="16" fill="var(--ink)">+</text>`;
+  s+=arrow(385,455,105);
+  s+=`<text x="470" y="96" font-size="12" font-weight="700" fill="var(--ink)">H(x) = F(x) + x</text>`;
+  s+=`<text x="470" y="116" font-size="9.5" fill="var(--mut)">gradient flows back through</text>`;
+  s+=`<text x="470" y="130" font-size="9.5" fill="var(--mut)">the identity path → never vanishes</text>`;
+  s+=`<text x="470" y="150" font-size="9.5" fill="var(--conv)">deep nets 100+ layers train fine</text>`;
+  return s+'</svg>';
+}
+
+function figYolo(){
+  const s=15, gx=478, gy=88;
+  let g=`<svg viewBox="0 0 ${VW} 210">${defs()}`;
+  g+=`<text x="10" y="20" font-size="10.5" font-weight="700" fill="var(--pool)">YOLO — one pass, whole image</text>`;
+  const bw=118, gap=16, y=34, h=42;
+  g+=node(10,y,bw,h,'Single CNN','backbone','var(--conv)');
+  g+=arrow(10+bw,10+bw+gap,y+h/2);
+  g+=node(10+bw+gap,y,bw,h,'Grid S×S','cells','var(--pool)');
+  g+=arrow(10+2*(bw+gap),10+2*(bw+gap)+gap,y+h/2);
+  g+=node(10+2*(bw+gap)+gap,y,bw,h,'Box + class','per cell','var(--out)');
+  g+=`<text x="10" y="112" font-size="9.5" fill="var(--mut)">Each cell predicts: 4 box coords + confidence + class probs</text>`;
+  g+=`<text x="10" y="130" font-size="9.5" fill="var(--mut)">Then non-max suppression removes duplicate boxes</text>`;
+  g+=`<text x="10" y="152" font-size="9.5" font-weight="600" fill="var(--ink)">One-stage → real-time detection</text>`;
+  g+=grid(gx,gy,5,5,s,'var(--panel)','var(--pool)');
+  g+=`<rect x="${gx+2*s}" y="${gy+2*s}" width="${s}" height="${s}" fill="var(--pool)" opacity="0.4"/>`;
+  g+=`<text x="${gx+37}" y="${gy-7}" text-anchor="middle" font-size="9" fill="var(--mut)">image → grid</text>`;
+  g+=`<text x="${gx+37}" y="${gy+5*s+15}" text-anchor="middle" font-size="9" fill="var(--mut)">cell with object</text>`;
+  return g+'</svg>';
+}
+
+function figCompare(){
+  const rows=[
+    {name:'LeNet',layers:'7 layers',params:'~60K params',input:'32×32 grayscale',act:'tanh / sigmoid',color:'var(--conv)',bar:0.16},
+    {name:'AlexNet',layers:'8 layers',params:'~60M params',input:'227×227 RGB',act:'ReLU + dropout',color:'var(--pool)',bar:1}
+  ];
+  let s=`<svg viewBox="0 0 ${VW} 170">`;
+  rows.forEach((r,i)=>{
+    const y=14+i*74;
+    s+=`<text x="10" y="${y+15}" font-size="11.5" font-weight="700" fill="${r.color}">${r.name}</text>`;
+    s+=`<rect x="88" y="${y}" width="230" height="21" rx="5" fill="var(--panel)" stroke="var(--line)"/>`;
+    s+=`<rect x="88" y="${y}" width="${230*r.bar}" height="21" rx="5" fill="${r.color}" opacity="0.8"/>`;
+    s+=`<text x="328" y="${y+15}" font-size="10.5" fill="var(--mut)">${r.layers} · ${r.params}</text>`;
+    s+=`<text x="10" y="${y+42}" font-size="10.5" fill="var(--mut)">${r.input} · ${r.act}</text>`;
+  });
+  s+=`<text x="88" y="166" font-size="9" fill="var(--sub)">bar = relative depth and size</text>`;
+  s+=`<text x="470" y="103" font-size="9.5" fill="var(--out)">won ImageNet 2012</text>`;
+  return s+'</svg>';
+}
+
+function figRcnnVsYolo(){
+  const bw=132, gap=14, h=38;
+  let s=`<svg viewBox="0 0 ${VW} 210">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10.5" font-weight="700" fill="var(--conv)">R-CNN — two-stage (slow, accurate)</text>`;
+  let x=10, y=28;
+  [['Image','var(--mut)'],['~2000 proposals','var(--conv)'],['CNN per region','var(--conv)'],['SVM classify','var(--fc)']].forEach((it,i)=>{
+    s+=node(x,y,bw,h,it[0],'',it[1]);
+    if(i<3) s+=arrow(x+bw,x+bw+gap,y+h/2);
+    x+=bw+gap;
+  });
+  s+=`<text x="10" y="94" font-size="10.5" font-weight="700" fill="var(--pool)">YOLO — one-stage (fast, real-time)</text>`;
+  y=104; x=10;
+  [['Image','var(--mut)'],['Single CNN','var(--pool)'],['Grid → boxes','var(--pool)'],['Class + conf.','var(--out)']].forEach((it,i)=>{
+    s+=node(x,y,bw,h,it[0],'',it[1]);
+    if(i<3) s+=arrow(x+bw,x+bw+gap,y+h/2);
+    x+=bw+gap;
+  });
+  s+=`<text x="10" y="172" font-size="9.5" fill="var(--mut)">R-CNN: one CNN forward pass per region → very expensive.</text>`;
+  s+=`<text x="10" y="188" font-size="9.5" fill="var(--mut)">YOLO: one forward pass for the entire image → real-time.</text>`;
+  return s+'</svg>';
+}
+
+function figProposals(){
+  const s=18, x0=20, y0=40;
+  let g=`<svg viewBox="0 0 ${VW} 170">${defs()}`;
+  g+=grid(x0,y0,9,5,s,'var(--panel)','var(--line)');
+  const boxes=[[1,1,3,2,'var(--conv)'],[4,0,3,3,'var(--pool)'],[6,2,2,2,'var(--out)']];
+  boxes.forEach(b=>{
+    g+=`<rect x="${x0+b[0]*s}" y="${y0+b[1]*s}" width="${b[2]*s}" height="${b[3]*s}" fill="${b[4]}" opacity="0.22" stroke="${b[4]}" stroke-width="2.2"/>`;
+  });
+  g+=`<text x="${x0+4.5*s}" y="${y0+5*s+16}" text-anchor="middle" font-size="9.5" fill="var(--mut)">candidate regions on the image</text>`;
+  g+=arrow(200,268,85);
+  g+=`<text x="234" y="74" text-anchor="middle" font-size="9" fill="var(--mut)">selective</text>`;
+  g+=`<text x="234" y="86" text-anchor="middle" font-size="9" fill="var(--mut)">search</text>`;
+  g+=`<rect x="278" y="30" width="150" height="110" rx="8" fill="var(--panel)" stroke="var(--conv)" stroke-width="2"/>`;
+  g+=`<text x="353" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">~2000 proposals</text>`;
+  g+=`<text x="353" y="74" text-anchor="middle" font-size="9.5" fill="var(--mut)">only these are</text>`;
+  g+=`<text x="353" y="88" text-anchor="middle" font-size="9.5" fill="var(--mut)">classified + refined</text>`;
+  g+=`<text x="353" y="110" text-anchor="middle" font-size="9.5" fill="var(--out)">not the whole image</text>`;
+  g+=`<text x="353" y="126" text-anchor="middle" font-size="9" fill="var(--sub)">→ big saving in compute</text>`;
+  g+=`<text x="452" y="70" font-size="10" fill="var(--ink)">Purpose: narrow the</text>`;
+  g+=`<text x="452" y="86" font-size="10" fill="var(--ink)">search to a few</text>`;
+  g+=`<text x="452" y="102" font-size="10" fill="var(--ink)">object-like boxes.</text>`;
+  return g+'</svg>';
+}
+
+function figRcnnPipeline(){
+  return chain([
+    {label:'Image',sub:'input',color:'var(--mut)'},
+    {label:'Selective',sub:'search',color:'var(--conv)'},
+    {label:'CNN',sub:'per region',color:'var(--conv)'},
+    {label:'SVM',sub:'classify',color:'var(--fc)'},
+    {label:'Box reg.',sub:'refine',color:'var(--skip)'}
+  ]);
+}
+
+function figObjDet(){
+  return chain([
+    {label:'Region',sub:'proposal',color:'var(--conv)'},
+    {label:'CNN',sub:'features',color:'var(--conv)'},
+    {label:'Classify',sub:'label',color:'var(--fc)'},
+    {label:'Box reg.',sub:'coords',color:'var(--skip)'},
+    {label:'NMS',sub:'dedupe',color:'var(--out)'}
+  ]);
+}
+
+function figVgg(){
+  let s=`<svg viewBox="0 0 ${VW} 150">`;
+  const blocks=[2,2,3,3,3];
+  let x=16, y=38, h=52;
+  s+=`<text x="16" y="22" font-size="10.5" font-weight="700" fill="var(--conv)">VGG — only 3×3 convs, stacked deep</text>`;
+  blocks.forEach((cnt)=>{
+    for(let k=0;k<cnt;k++){
+      s+=`<rect x="${x}" y="${y}" width="26" height="${h}" rx="3" fill="var(--panel)" stroke="var(--conv)" stroke-width="1.6"/>
+        <text x="${x+13}" y="${y+h/2+3}" text-anchor="middle" font-size="7.5" fill="var(--conv)">3×3</text>`;
+      x+=30;
+    }
+    s+=`<rect x="${x}" y="${y}" width="22" height="${h}" rx="3" fill="var(--panel)" stroke="var(--pool)" stroke-width="1.6"/>
+      <text x="${x+11}" y="${y+h/2+3}" text-anchor="middle" font-size="7" fill="var(--pool)">pool</text>`;
+    x+=32;
+  });
+  s+=`<text x="16" y="112" font-size="9.5" fill="var(--mut)">5 conv blocks · 16–19 layers · uniform design</text>`;
+  s+=`<text x="16" y="128" font-size="9.5" fill="var(--ink)">Simple + deep, but huge parameter count (dense layers)</text>`;
+  return s+'</svg>';
+}
+
+/* ---------- content ---------- */
+const QA = [
+  {
+    q: 'List the seven layers of the LeNet architecture.',
+    fig: figLeNet,
+    cap: 'LeNet-5: two conv–pool blocks, then three fully-connected layers.',
+    a: 'LeNet has seven layers: <b>Conv1 (C1)</b> with 6 filters producing 28×28 maps → <b>Pool2 (S2)</b> reducing to 14×14 → <b>Conv3 (C3)</b> with 16 filters producing 10×10 → <b>Pool4 (S4)</b> reducing to 5×5 → <b>Conv5 (C5)</b> with 120 neurons → <b>FC6 (F6)</b> with 84 neurons → <b>Output</b> layer with 10 classes. It uses two convolution–pooling blocks followed by three fully-connected layers, and was designed for handwritten digit recognition.'
+  },
+  {
+    q: 'Distinguish between convolution and pooling operations in a CNN.',
+    fig: figConvPool,
+    cap: 'Convolution learns filters and creates maps; pooling just shrinks them.',
+    a: '<b>Convolution</b> applies <b>learnable filters</b> over the input to detect features such as edges and textures, producing feature maps; its weights are learned during training. <b>Pooling</b> is a <b>fixed down-sampling</b> operation (max or average) that reduces the spatial size of the feature map without learning any weights. So convolution performs <b>feature extraction</b>, while pooling performs <b>dimensionality reduction</b> and adds a degree of translation invariance.'
+  },
+  {
+    q: 'What is the purpose of a convolution layer in a CNN?',
+    fig: figConvSlide,
+    cap: 'One 3×3 filter slides over the image → one feature map.',
+    a: 'A convolution layer slides learnable filters over the input to extract <b>local spatial features</b> such as edges, corners and textures, producing feature maps. Because the same filter is reused at every position (<b>weight sharing</b>), it captures a pattern anywhere in the image with far fewer parameters than a fully-connected layer.'
+  },
+  {
+    q: 'What is the purpose of pooling in a CNN?',
+    fig: figMaxPool,
+    cap: 'Max pooling: each 2×2 block collapses to its largest value.',
+    a: 'Pooling <b>down-samples</b> the feature maps by summarising each small region (e.g. the maximum of each 2×2 block) into a single value. This reduces spatial dimensions and parameters, lowers computation, gives a degree of <b>translation invariance</b>, and helps control overfitting.'
+  },
+  {
+    q: 'What are the key layers of a Convolutional Neural Network?',
+    fig: figCnnLayers,
+    cap: 'The standard order to draw in the exam.',
+    a: 'A CNN consists of a <b>convolution layer</b> that extracts features, an <b>activation layer (ReLU)</b> that adds non-linearity, a <b>pooling layer</b> that reduces spatial size, and one or more <b>fully-connected layers</b> that perform the final classification, ending with a <b>softmax output</b> layer.'
+  },
+  {
+    q: 'How do skip connections in ResNet help in addressing the vanishing gradient problem?',
+    fig: figResNet,
+    cap: 'Residual block: output = F(x) + x.',
+    a: 'A skip (residual) connection adds the input of a block directly to its output, so the block learns the residual: <b>H(x) = F(x) + x</b>. During backpropagation the gradient flows straight through the <b>identity path</b> without being repeatedly multiplied by small weights, so it does not vanish and reaches the earlier layers. This allows very deep networks (100+ layers) to be trained.'
+  },
+  {
+    q: 'What are the key components of object detection, and the purpose of each?',
+    fig: figObjDet,
+    cap: 'The five-stage detection pipeline.',
+    a: '<b>Region proposal</b> — generates candidate regions that may contain objects; <b>feature extraction (CNN)</b> — describes each region; <b>classification</b> — assigns a class label; <b>bounding-box regression</b> — refines the box coordinates; <b>non-maximum suppression</b> — removes duplicate overlapping boxes. Together they locate and label every object in the image.'
+  },
+  {
+    q: 'Define pooling in the context of CNNs.',
+    fig: figMaxPool,
+    cap: 'Same figure works here — show numbers so it looks like a real operation.',
+    a: 'Pooling is a <b>down-sampling</b> operation that replaces each small region of a feature map with a single summary value — the maximum (<b>max pooling</b>) or the average (<b>average pooling</b>). It reduces spatial size and computation while retaining the most important information.'
+  },
+  {
+    q: 'Compare LeNet and AlexNet in terms of architecture.',
+    fig: figCompare,
+    cap: 'Two bars — depth/size on the same scale makes the jump obvious.',
+    a: '<b>LeNet</b> has 7 layers and ~60,000 parameters, takes 32×32 grayscale images, and uses tanh/sigmoid activations for digit recognition. <b>AlexNet</b> has 8 layers and ~60 million parameters, takes 227×227 RGB images, and introduces <b>ReLU and dropout</b>; it is much deeper and wider and won the <b>ImageNet 2012</b> challenge.'
+  },
+  {
+    q: 'List the major components of the YOLO architecture.',
+    fig: figYolo,
+    cap: 'Single CNN → grid → per-cell box + class, then NMS.',
+    a: 'YOLO consists of a single <b>CNN backbone</b> that extracts features from the whole image, a <b>detection head</b> that divides the image into a grid and predicts bounding boxes, object confidence and class probabilities for each cell, and <b>non-maximum suppression</b> to remove duplicate detections. Because it processes the image in one pass it is a fast <b>one-stage</b> detector suitable for real-time detection.'
+  },
+  {
+    q: 'List the differences between R-CNN and YOLO.',
+    fig: figRcnnVsYolo,
+    cap: 'Two rows: four boxes for R-CNN, three for YOLO.',
+    a: '<b>R-CNN</b> is a <b>two-stage</b> detector: it first generates region proposals and then runs a CNN on each region — accurate but slow. <b>YOLO</b> is a <b>one-stage</b> detector: a single CNN pass over a grid predicts bounding boxes and class probabilities directly — much faster and suitable for real-time detection, at some cost in accuracy on small objects.'
+  },
+  {
+    q: 'State the role of region proposals in object detection.',
+    fig: figProposals,
+    cap: 'Image with candidate boxes → list of ~2000 regions.',
+    a: 'Region proposals generate a set of <b>candidate regions likely to contain an object</b>. The detector then classifies and refines only these regions instead of scanning the entire image, which greatly <b>reduces computation</b>.'
+  },
+  {
+    q: 'Identify one important feature of the ResNet architecture.',
+    fig: figResNet,
+    cap: 'The residual block is the answer — draw it.',
+    a: 'The most important feature is its <b>residual (skip) connection</b>, which adds the block input to its output (<b>H(x) = F(x) + x</b>). This lets gradients flow directly through the network, so very deep networks with over a hundred layers can be trained without the vanishing-gradient problem.'
+  },
+  {
+    q: 'Identify the role of the R-CNN architecture in object detection.',
+    fig: figRcnnPipeline,
+    cap: 'R-CNN pipeline: selective search → CNN → SVM → box regression.',
+    a: 'R-CNN uses <b>selective search</b> to generate about 2000 region proposals, runs a CNN on each region to extract features, classifies each region with an <b>SVM</b>, and refines the bounding boxes with regression. It was one of the first architectures to apply deep learning successfully to object detection.'
+  },
+  {
+    q: 'List two key characteristics of the VGGNet architecture.',
+    fig: figVgg,
+    cap: 'Blocks of 3×3 convs, each block followed by a pool.',
+    a: 'VGGNet uses only <b>small 3×3 convolution filters</b> stacked one after another, which increases depth while keeping the receptive field effective, and it has a <b>simple, uniform structure</b> of convolution blocks followed by max-pooling. Its main drawback is a very large number of parameters due to the fully-connected layers.'
+  },
+  {
+    q: 'What is the purpose of convolution layers in CNNs?',
+    pyq: 'PYQ',
+    fig: figConvSlide,
+    cap: 'Filter sliding + weight sharing.',
+    a: 'Convolution layers extract <b>local spatial features</b> such as edges and textures by sliding learnable filters over the input, producing feature maps. <b>Weight sharing</b> means the same filter is reused at every position, so the network learns location-independent features with far fewer parameters.'
+  },
+  {
+    q: 'What is the significance of skip connections in ResNet?',
+    pyq: 'PYQ',
+    fig: figResNet,
+    cap: 'Identity shortcut carrying x forward and gradient backward.',
+    a: 'Skip connections provide an <b>identity shortcut</b> that carries the input directly to a later layer, so the gradient can bypass the intermediate layers during backpropagation. This <b>prevents the vanishing-gradient problem</b> and enables training of very deep networks.'
+  }
+];
+
+document.getElementById('items').innerHTML = QA.map((it,i)=>`
+  <div class="item">
+    <div class="q">
+      <div class="num">${i+1}</div>
+      <div class="qt">${it.q}${it.pyq?`<span class="pyq">${it.pyq}</span>`:''}</div>
+    </div>
+    <div class="fig">${it.fig()}</div>
+    <div class="cap">${it.cap}</div>
+    <div class="ans"><span class="lab">Answer</span>${it.a}</div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>
