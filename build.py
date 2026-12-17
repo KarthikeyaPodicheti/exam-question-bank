@@ -53,6 +53,9 @@ HTML_PAGES = [
     ("dl/dl-unit3-partA", "1PC713AD-unit3-partA-full.html", "Deep Learning - Unit III Part A",
      "CNNs, LeNet to ResNet, object detection - 17 two-mark answers with diagrams",
      "1PC713AD", "#84cc16"),
+    ("dl/dl-gaps-partA", "1PC713AD-gaps-partA-full.html", "Deep Learning - Gap fillers Part A",
+     "Unit II + Unit III gap-filler questions - 8 two-mark answers with diagrams",
+     "1PC713AD", "#84cc16"),
 ]
 
 WRAP_CSS = """<style>

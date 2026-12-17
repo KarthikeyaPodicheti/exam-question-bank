@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --ink: var(--foreground, #111827);
+    --mut: var(--muted-foreground, #4b5563);
+    --sub: var(--subtle-foreground, #6b7280);
+    --line: var(--border, #d1d5db);
+    --panel: var(--card, #ffffff);
+    --raised: var(--surface-raised, #f3f4f6);
+    --key: var(--primary, #65a30d);
+    --conv: var(--chart-2, #2563eb);
+    --pool: var(--chart-3, #7c3aed);
+    --fc: var(--chart-1, #65a30d);
+    --out: var(--success, #16a34a);
+    --skip: var(--warning, #d97706);
+    --red: var(--destructive, #dc2626);
+  }
+  html, body { margin:0; padding:0; background:transparent; color:var(--ink);
+    font-family:var(--font-sans, system-ui, sans-serif); font-size:14px; line-height:1.5; }
+  .head { border-bottom:2px solid var(--key); padding-bottom:10px; margin-bottom:6px; }
+  .head h1 { font-size:17px; margin:0 0 4px; letter-spacing:-0.01em; }
+  .head p { margin:0; font-size:12px; color:var(--mut); }
+  .wrap { display:flex; flex-direction:column; gap:0; }
+  .item { padding:16px 0 18px; border-bottom:1px solid var(--line); }
+  .item:last-child { border-bottom:0; }
+  .q { display:flex; gap:9px; align-items:flex-start; margin-bottom:10px; }
+  .num { flex:0 0 auto; width:22px; height:22px; border-radius:6px; background:var(--key);
+    color:#fff; font-size:11.5px; font-weight:700; display:flex; align-items:center; justify-content:center;
+    margin-top:1px; }
+  .qt { font-weight:650; font-size:14px; }
+  .tag { font-family:var(--font-mono, ui-monospace, monospace); font-size:10px; color:var(--sub);
+    border:1px solid var(--line); border-radius:999px; padding:1px 6px; margin-left:6px; vertical-align:middle;
+    font-weight:500; }
+  .fig { background:var(--raised); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .cap { font-size:10.5px; color:var(--sub); margin:5px 2px 0; font-style:italic; }
+  svg { display:block; width:100%; height:auto; font-family:var(--font-mono, ui-monospace, monospace); }
+  .ans { font-size:13px; margin-top:9px; }
+  .ans .lab { font-size:10.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--key); display:block; margin-bottom:5px; }
+  .ans ul { margin:0; padding-left:18px; }
+  .ans li { margin-bottom:3px; }
+  .ans li::marker { color:var(--key); }
+  .ans b { font-weight:650; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Gap fillers &mdash; Unit II + Unit III &middot; Part A (2 marks)</h1>
+    <p>8 questions &middot; simple bullet answer + diagram to copy &middot; Deep Learning 1PC713AD</p>
+  </div>
+  <div id="items"></div>
+</div>
+
+<script>
+const VW = 680;
+const AR = 'ar' + Math.random().toString(36).slice(2, 6);
+
+function defs(){
+  return `<defs><marker id="${AR}" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+    <path d="M0,0 L7,3 L0,6 z" fill="var(--ink)"/></marker></defs>`;
+}
+function arrow(x1,x2,y){
+  return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#${AR})"/>`;
+}
+function arrowV(x,y1,y2){
+  return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#${AR})"/>`;
+}
+function arrowP(x1,y1,x2,y2,color){
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color||'var(--ink)'}" stroke-width="1.5" marker-end="url(#${AR})"/>`;
+}
+function box(x,y,w,h,label,sub,color,fs){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--panel)" stroke="${color||'var(--conv)'}" stroke-width="2"/>
+    <text x="${x+w/2}" y="${y+(sub?h/2-2:h/2+4)}" text-anchor="middle" font-size="${fs||10}" font-weight="600" fill="var(--ink)">${label}</text>
+    ${sub?`<text x="${x+w/2}" y="${y+h/2+12}" text-anchor="middle" font-size="8" fill="var(--mut)">${sub}</text>`:''}`;
+}
+
+/* ---------- Unit II figures ---------- */
+function figFeatureSel(){
+  let s=`<svg viewBox="0 0 ${VW} 236">${defs()}`;
+  s+=`<rect x="12" y="24" width="160" height="168" rx="9" fill="var(--panel)" stroke="var(--mut)" stroke-width="1.6"/>`;
+  s+=`<text x="92" y="42" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--mut)">ALL FEATURES (6)</text>`;
+  const feats=['Height','Width','Colour','Noise','Area','Edge'];
+  feats.forEach((f,i)=>{
+    const y=50+i*23;
+    const keep=[0,1,4].includes(i);
+    s+=`<rect x="24" y="${y}" width="136" height="18" rx="4" fill="${keep?'var(--out)':'var(--red)'}" opacity="0.14"/>`;
+    s+=`<text x="32" y="${y+13}" font-size="9" fill="var(--ink)">${f}</text>`;
+    s+=`<text x="154" y="${y+13}" font-size="9" text-anchor="end" fill="${keep?'var(--out)':'var(--red)'}">${keep?'KEEP':'drop'}</text>`;
+  });
+  s+=arrow(172,224,110);
+  s+=`<rect x="224" y="40" width="200" height="136" rx="9" fill="var(--panel)" stroke="var(--conv)" stroke-width="1.6"/>`;
+  s+=`<text x="324" y="58" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--conv)">FEATURE SELECTION</text>`;
+  ['filter: score each feature','wrapper: try subsets','embedded: L1 / Lasso','keep the best 3 only'].forEach((t,i)=>{
+    s+=`<text x="238" y="${80+i*22}" font-size="9.5" fill="var(--ink)">${t}</text>`;
+  });
+  s+=arrow(424,476,110);
+  s+=`<rect x="476" y="64" width="190" height="92" rx="9" fill="var(--panel)" stroke="var(--out)" stroke-width="1.6"/>`;
+  s+=`<text x="571" y="96" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">MODEL</text>`;
+  s+=`<text x="571" y="114" text-anchor="middle" font-size="8.5" fill="var(--mut)">fewer inputs → faster</text>`;
+  s+=`<text x="571" y="128" text-anchor="middle" font-size="8.5" fill="var(--mut)">→ less overfitting</text>`;
+  s+=`<text x="340" y="222" text-anchor="middle" font-size="9.5" fill="var(--sub)">Selection keeps a subset of the ORIGINAL features. No new features are created.</text>`;
+  return s+'</svg>';
+}
+
+function figDotNet(ox, dropNeuron, dropEdge){
+  // 3-3-3 network inside a 300-wide panel starting at ox+?; node coords relative to ox
+  const xs=[ox+36, ox+150, ox+264];
+  const ys=[58,100,142];
+  let s='';
+  // lines input -> hidden
+  for(let i=0;i<3;i++) for(let j=0;j<3;j++){
+    const isDropped = dropEdge && i===0 && j===1;
+    if(dropNeuron && j===1) continue;
+    s+=`<line x1="${xs[0]}" y1="${ys[i]}" x2="${xs[1]}" y2="${ys[j]}" stroke="${isDropped?'var(--red)':'var(--ink)'}" stroke-width="${isDropped?2:1}" stroke-dasharray="${isDropped?'4 3':''}" opacity="${isDropped?1:0.45}"/>`;
+  }
+  // lines hidden -> output
+  for(let i=0;i<3;i++) for(let j=0;j<3;j++){
+    if(dropNeuron && i===1) continue;
+    s+=`<line x1="${xs[1]}" y1="${ys[i]}" x2="${xs[2]}" y2="${ys[j]}" stroke="var(--ink)" stroke-width="1" opacity="0.45"/>`;
+  }
+  // nodes
+  for(let l=0;l<3;l++) for(let r=0;r<3;r++){
+    const dropped = dropNeuron && l===1 && r===1;
+    if(dropped){
+      s+=`<circle cx="${xs[l]}" cy="${ys[r]}" r="10" fill="var(--panel)" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      s+=`<line x1="${xs[l]-8}" y1="${ys[r]-8}" x2="${xs[l]+8}" y2="${ys[r]+8}" stroke="var(--red)" stroke-width="1.6"/>`;
+    } else {
+      s+=`<circle cx="${xs[l]}" cy="${ys[r]}" r="10" fill="var(--panel)" stroke="var(--conv)" stroke-width="1.6"/>`;
+    }
+  }
+  if(dropEdge){
+    const mx=(xs[0]+xs[1])/2 + 4, my=(ys[0]+ys[1])/2 - 6;
+    s+=`<text x="${mx}" y="${my}" font-size="12" font-weight="700" fill="var(--red)">×</text>`;
+  }
+  return s;
+}
+function figDropVsConnect(){
+  let s=`<svg viewBox="0 0 ${VW} 232">${defs()}`;
+  s+=`<rect x="10" y="26" width="322" height="170" rx="9" fill="var(--panel)" stroke="var(--conv)" stroke-width="1.6"/>`;
+  s+=`<text x="171" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="var(--conv)">DROPOUT — drop neurons</text>`;
+  s+=figDotNet(10, true, false);
+  s+=`<text x="171" y="182" text-anchor="middle" font-size="9" fill="var(--mut)">one neuron is switched off (with all its edges)</text>`;
+  s+=`<rect x="348" y="26" width="322" height="170" rx="9" fill="var(--panel)" stroke="var(--skip)" stroke-width="1.6"/>`;
+  s+=`<text x="509" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="var(--skip)">DROPCONNECT — drop weights</text>`;
+  s+=figDotNet(348, false, true);
+  s+=`<text x="509" y="182" text-anchor="middle" font-size="9" fill="var(--mut)">only that connection is removed; all neurons stay</text>`;
+  s+=`<text x="340" y="222" text-anchor="middle" font-size="9.5" fill="var(--sub)">Both are regularization: they stop the network from depending on any one unit or weight.</text>`;
+  return s+'</svg>';
+}
+
+/* ---------- Unit III figures ---------- */
+function figZFNet(){
+  let s=`<svg viewBox="0 0 ${VW} 246">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10" font-weight="700" fill="var(--conv)">ZF-Net — AlexNet made better</text>`;
+  const items=[
+    ['Input','224×224×3','var(--mut)'],
+    ['7×7 conv','stride 2','var(--conv)'],
+    ['Pool','3×3 s2','var(--pool)'],
+    ['5×5 conv','stride 1','var(--conv)'],
+    ['Pool','3×3 s2','var(--pool)'],
+    ['3×3 conv','×3 layers','var(--conv)'],
+    ['FC','4096 × 2','var(--skip)'],
+    ['Softmax','1000 classes','var(--out)']
+  ];
+  const w=76, gap=9, y=40, h=54;
+  let x=8;
+  items.forEach((it,i)=>{
+    s+=box(x,y,w,h,it[0],it[1],it[2],9);
+    if(i<items.length-1) s+=arrow(x+w,x+w+gap,y+h/2);
+    x+=w+gap;
+  });
+  s+=`<rect x="10" y="120" width="400" height="58" rx="8" fill="var(--panel)" stroke="var(--skip)" stroke-width="1.6"/>`;
+  s+=`<text x="22" y="141" font-size="9.5" font-weight="700" fill="var(--skip)">Deconvolution — look inside</text>`;
+  s+=`<text x="22" y="156" font-size="8.5" fill="var(--ink)">Maps features back to pixels → shows what each layer learned</text>`;
+  s+=`<text x="22" y="170" font-size="8.5" fill="var(--mut)">layer 1 = edges, layer 2 = parts, layer 5 = objects</text>`;
+  arrowP(210,94,210,120);
+  s+=`<rect x="424" y="120" width="246" height="58" rx="8" fill="var(--panel)" stroke="var(--out)" stroke-width="1.6"/>`;
+  s+=`<text x="436" y="141" font-size="9.5" font-weight="700" fill="var(--out)">Changed from AlexNet</text>`;
+  s+=`<text x="436" y="156" font-size="8.5" fill="var(--ink)">7×7 conv with stride 2 → smaller maps</text>`;
+  s+=`<text x="436" y="170" font-size="8.5" fill="var(--ink)">5×5 and 3×3 convs → deeper feature stack</text>`;
+  s+=`<text x="340" y="204" text-anchor="middle" font-size="9.5" fill="var(--sub)">Won ILSVRC 2013. Same family as AlexNet: Conv → ReLU → Pool → FC → Softmax.</text>`;
+  s+=`<text x="340" y="226" text-anchor="middle" font-size="9.5" fill="var(--sub)">Difference: smaller filters, smaller stride-2 first conv, and clear visual proof of what each layer sees.</text>`;
+  return s+'</svg>';
+}
+
+function figInceptionModule(){
+  let s=`<svg viewBox="0 0 ${VW} 242">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10" font-weight="700" fill="var(--pool)">GoogleNet — the Inception module</text>`;
+  s+=box(8,96,74,46,'Input','28×28×256','var(--mut)',10);
+  const col1=112, col2=252, w=112, h=36;
+  const rows=[30,80,130,180];
+  const c1=['1×1 conv','1×1 conv','1×1 conv','3×3 max pool'];
+  const c2=[null,'3×3 conv','5×5 conv','1×1 conv'];
+  // arrows from input to each col1
+  rows.forEach((ry,i)=>{
+    s+=arrowP(82,119,col1,ry+h/2,'var(--ink)');
+    s+=box(col1,ry,w,h,c1[i],'','var(--conv)',9.5);
+    if(c2[i]){
+      s+=arrow(col1+w, col2, ry+h/2);
+      s+=box(col2,ry,w,h,c2[i],'','var(--pool)',9.5);
+      s+=arrowP(col2+w, ry+h/2, 540, 110+ (i-1)*18,'var(--ink)');
+    } else {
+      s+=arrowP(col1+w, ry+h/2, 540, 88,'var(--ink)');
+    }
+  });
+  s+=`<rect x="540" y="70" width="132" height="120" rx="8" fill="var(--panel)" stroke="var(--out)" stroke-width="2"/>`;
+  s+=`<text x="606" y="108" text-anchor="middle" font-size="10" font-weight="700" fill="var(--out)">Concatenate</text>`;
+  s+=`<text x="606" y="124" text-anchor="middle" font-size="8.5" fill="var(--mut)">channels</text>`;
+  s+=`<text x="606" y="140" text-anchor="middle" font-size="8.5" fill="var(--mut)">stacked side</text>`;
+  s+=`<text x="606" y="154" text-anchor="middle" font-size="8.5" fill="var(--mut)">by side</text>`;
+  s+=`<text x="290" y="232" text-anchor="middle" font-size="9.5" fill="var(--sub)">4 branches run in PARALLEL on the same input → outputs are joined into one tensor.</text>`;
+  return s+'</svg>';
+}
+
+function figConv1x1(){
+  let s=`<svg viewBox="0 0 ${VW} 236">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10" font-weight="700" fill="var(--skip)">Why 1×1 conv? — cut the channels first</text>`;
+  // left: without
+  s+=`<rect x="10" y="30" width="322" height="140" rx="9" fill="var(--panel)" stroke="var(--red)" stroke-width="1.6"/>`;
+  s+=`<text x="171" y="49" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--red)">WITHOUT 1×1</text>`;
+  s+=box(20,64,86,52,'28×28×256','input','var(--mut)',9);
+  s+=box(128,64,86,52,'5×5 conv','256 filters','var(--conv)',9);
+  s+=box(236,64,86,52,'28×28×256','output','var(--out)',9);
+  s+=arrow(106,128,90); s+=arrow(214,236,90);
+  s+=`<text x="171" y="142" text-anchor="middle" font-size="9" fill="var(--red)">params = 28·28·5·5·256·256 ≈ 1.28 billion</text>`;
+  s+=`<text x="171" y="158" text-anchor="middle" font-size="8.5" fill="var(--mut)">too heavy — slow training</text>`;
+
+  // right: with
+  s+=`<rect x="348" y="30" width="322" height="140" rx="9" fill="var(--panel)" stroke="var(--out)" stroke-width="1.6"/>`;
+  s+=`<text x="509" y="49" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--out)">WITH 1×1 (reduce)</text>`;
+  s+=box(356,64,64,56,'28×28×256','input','var(--mut)',8.5);
+  s+=box(430,64,68,56,'1×1 conv','64 filters','var(--skip)',8.5);
+  s+=box(508,64,68,56,'28×28×64','smaller','var(--pool)',8.5);
+  s+=box(586,64,78,56,'5×5 conv','256 filters','var(--conv)',8.5);
+  s+=arrow(420,430,92); s+=arrow(498,508,92); s+=arrow(576,586,92);
+  s+=`<text x="509" y="142" text-anchor="middle" font-size="9" fill="var(--out)">params ≈ 12.8M + 321M ≈ 334 million</text>`;
+  s+=`<text x="509" y="158" text-anchor="middle" font-size="8.5" fill="var(--mut)">about 4× fewer — fast and still deep</text>`;
+
+  s+=`<text x="340" y="198" text-anchor="middle" font-size="9.5" fill="var(--ink)">1×1 conv mixes channels point by point and shrinks 256 → 64 before the big filter.</text>`;
+  s+=`<text x="340" y="218" text-anchor="middle" font-size="9.5" fill="var(--mut)">It is cheap (1×1) and adds a ReLU, so the network also gets more non-linearity.</text>`;
+  return s+'</svg>';
+}
+
+function figYOLO(){
+  let s=`<svg viewBox="0 0 ${VW} 250">${defs()}`;
+  s+=`<text x="10" y="18" font-size="10" font-weight="700" fill="var(--skip)">YOLO — one look, whole image, all boxes</text>`;
+  // image with 7x7 grid
+  const gx=14, gy=56, gw=126, gh=126;
+  s+=`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="4" fill="var(--panel)" stroke="var(--mut)" stroke-width="1.6"/>`;
+  for(let i=1;i<7;i++){
+    const d=i*(gw/7);
+    s+=`<line x1="${gx+d}" y1="${gy}" x2="${gx+d}" y2="${gy+gh}" stroke="var(--line)" stroke-width="1"/>`;
+    s+=`<line x1="${gx}" y1="${gy+d}" x2="${gx+gw}" y2="${gy+d}" stroke="var(--line)" stroke-width="1"/>`;
+  }
+  // one highlighted cell + box
+  s+=`<rect x="${gx+2*(gw/7)}" y="${gy+3*(gh/7)}" width="${gw/7}" height="${gh/7}" fill="var(--skip)" opacity="0.30"/>`;
+  s+=`<rect x="${gx+2*(gw/7)-8}" y="${gy+3*(gh/7)-4}" width="${gw/7+22}" height="${gh/7+12}" fill="none" stroke="var(--red)" stroke-width="1.6"/>`;
+  s+=`<text x="${gx}" y="${gy-6}" font-size="8.5" fill="var(--mut)">image + S×S grid (7×7)</text>`;
+
+  s+=arrow(140,168,119);
+  s+=box(168,90,112,58,'One CNN','single pass','var(--conv)',10);
+
+  s+=arrow(280,300,119);
+  s+=`<rect x="300" y="70" width="140" height="96" rx="7" fill="var(--panel)" stroke="var(--skip)" stroke-width="2"/>`;
+  s+=`<text x="370" y="90" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">7×7×30</text>`;
+  s+=`<text x="370" y="108" text-anchor="middle" font-size="8" fill="var(--mut)">each cell predicts:</text>`;
+  s+=`<text x="370" y="122" text-anchor="middle" font-size="8" fill="var(--mut)">2 boxes × (x, y, w, h, conf)</text>`;
+  s+=`<text x="370" y="136" text-anchor="middle" font-size="8" fill="var(--mut)">+ 20 class probabilities</text>`;
+  s+=`<text x="370" y="152" text-anchor="middle" font-size="8" fill="var(--mut)">= 2×5 + 20 = 30 values</text>`;
+
+  s+=arrow(440,472,119);
+  s+=box(472,90,196,58,'Boxes + NMS','final detections','var(--out)',10);
+
+  s+=`<text x="340" y="196" text-anchor="middle" font-size="9.5" fill="var(--ink)">One forward pass gives boxes + class scores for the WHOLE image → real-time (~45 FPS).</text>`;
+  s+=`<text x="340" y="216" text-anchor="middle" font-size="9.5" fill="var(--mut)">Case study — traffic: cars, pedestrians and signs detected live for self-driving / CCTV / counting.</text>`;
+  s+=`<text x="340" y="238" text-anchor="middle" font-size="9.5" fill="var(--sub)">R-CNN looks twice (proposals, then classify) and is slower. YOLO looks once (single-stage).</text>`;
+  return s+'</svg>';
+}
+
+/* ---------- content ---------- */
+const QA = [
+  {
+    q: 'What is feature selection?',
+    tag: 'Unit II',
+    fig: figFeatureSel,
+    cap: 'Keep the useful features, drop the rest, then train the model.',
+    a: [
+      'Feature selection picks the <b>most useful input features</b> and drops the rest.',
+      'Fewer features → <b>less overfitting</b>, faster training, simpler model.',
+      'It keeps a <b>subset of the original features</b>; no new features are made.',
+      'Three ways: <b>filter</b> (score each feature), <b>wrapper</b> (try feature subsets), <b>embedded</b> (L1 / Lasso).',
+      'Done before training the network.'
+    ]
+  },
+  {
+    q: 'Differentiate between feature selection and feature extraction.',
+    tag: 'Unit II',
+    fig: figFeatureSel,
+    cap: 'Selection drops columns; extraction builds new ones.',
+    a: [
+      'Selection keeps a <b>subset of original features</b>. Extraction makes <b>new features</b> from the old ones.',
+      'Selection <b>drops</b> features. Extraction <b>combines</b> them (example: PCA).',
+      'Selection is easy to read. Extraction changes the feature meaning.',
+      'Both reduce input size and fight overfitting.'
+    ]
+  },
+  {
+    q: 'What is drop connect?',
+    tag: 'Unit II',
+    fig: figDropVsConnect,
+    cap: 'DropConnect removes single weights (connections), not neurons.',
+    a: [
+      'DropConnect is a <b>regularization</b> method for neural networks.',
+      'It randomly sets some <b>connections (weights) to zero</b> during training.',
+      'Each weight is dropped with probability <b>p</b>; those weights do not update in that step.',
+      'All <b>neurons stay</b>; only edges are missing.',
+      'At test time all weights are used again (scaled).'
+    ]
+  },
+  {
+    q: 'Differentiate between dropout and drop connect.',
+    tag: 'Unit II',
+    fig: figDropVsConnect,
+    cap: 'Dropout drops a node. DropConnect drops an edge.',
+    a: [
+      '<b>Dropout</b> drops neurons (nodes). <b>DropConnect</b> drops weights (connections).',
+      'Dropout removes <b>all edges</b> of a node. DropConnect removes <b>one edge</b> at a time.',
+      'DropConnect is finer and stronger. Dropout is simpler and faster.',
+      'Both regularize and reduce overfitting.'
+    ]
+  },
+  {
+    q: 'What is ZF-Net?',
+    tag: 'Unit III',
+    fig: figZFNet,
+    cap: 'AlexNet-style CNN with smaller filters + deconv visualisation.',
+    a: [
+      '<b>ZF-Net</b> = Zeiler and Fergus network (2013, <b>ILSVRC 2013 winner</b>).',
+      'It is an <b>improved AlexNet</b>.',
+      'Changes: first 7×7 conv with <b>stride 2</b> (smaller maps), then 5×5 and 3×3 conv layers; ReLU and dropout kept.',
+      'It uses <b>deconvolution</b> to map features back to pixels and show what each layer learned.',
+      'Result: clearer features and better accuracy.'
+    ]
+  },
+  {
+    q: 'What is GoogleNet (Inception)?',
+    tag: 'Unit III',
+    fig: figInceptionModule,
+    cap: 'Inception module: four parallel branches, joined at the end.',
+    a: [
+      '<b>GoogLeNet</b> = Inception network (2014, <b>ILSVRC 2014 winner</b>).',
+      'It is <b>22 layers deep</b> but uses very few parameters.',
+      'Main block: <b>Inception module</b>.',
+      'Module: <b>1×1, 3×3 and 5×5 convs + 3×3 max pool</b> run in parallel; their outputs are <b>concatenated</b>.',
+      '1×1 convs first <b>reduce channels</b> to keep the cost low.',
+      'Global average pooling replaces the big FC layers (≈ 5M params vs AlexNet ≈ 60M).'
+    ]
+  },
+  {
+    q: 'Why are 1×1 convolutions used in the Inception module?',
+    tag: 'Unit III',
+    fig: figConv1x1,
+    cap: '1×1 conv shrinks channels before the expensive 5×5 conv.',
+    a: [
+      'They <b>reduce the number of channels</b> (dimension reduction).',
+      'Fewer channels → <b>fewer parameters</b> in the 3×3 and 5×5 convs.',
+      'Example: 256 → 64 channels cuts the 5×5 cost about 4×.',
+      'That makes the network <b>faster</b> and less likely to overfit.',
+      'They also add <b>non-linearity</b> (ReLU after the 1×1 conv).'
+    ]
+  },
+  {
+    q: 'What is YOLO? Why is it used for real-time detection? (case study)',
+    tag: 'Unit III',
+    fig: figYOLO,
+    cap: 'Grid → one CNN pass → tensor → boxes + NMS.',
+    a: [
+      '<b>YOLO = You Only Look Once</b>, a <b>single-stage</b> object detector.',
+      'It looks at the <b>whole image once</b>, in one forward pass.',
+      'It divides the image into an <b>S×S grid</b>; each cell predicts <b>B boxes</b> (x, y, w, h, confidence) + <b>C class probabilities</b>.',
+      'Output: tensor of size <b>S×S×(B×5+C)</b>; non-max suppression removes duplicate boxes.',
+      'Very fast (≈ <b>45 FPS</b>), so it works on live video.',
+      'Case study — traffic: cars, people and signs detected live for self-driving, CCTV and vehicle counting.',
+      'R-CNN is two-stage (proposals, then classify) → more accurate but slower.'
+    ]
+  }
+];
+
+document.getElementById('items').innerHTML = QA.map((it,i)=>`
+  <div class="item">
+    <div class="q">
+      <div class="num">${i+1}</div>
+      <div class="qt">${it.q}${it.tag?`<span class="tag">${it.tag}</span>`:''}</div>
+    </div>
+    <div class="fig">${it.fig()}</div>
+    <div class="cap">${it.cap}</div>
+    <div class="ans"><span class="lab">Answer</span><ul>${it.a.map(b=>`<li>${b}</li>`).join('')}</ul></div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>
